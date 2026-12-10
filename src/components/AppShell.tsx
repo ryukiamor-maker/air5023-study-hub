@@ -9,6 +9,7 @@ import {
   Moon,
   Printer,
   Search,
+  Sparkles,
   Sun,
 } from '@/registry/qi/lib/icons';
 import { Button } from '@/registry/qi/ui/button';
@@ -41,6 +42,9 @@ import {
 } from '@/src/context/StudyContext';
 import { VideoDialog } from '@/src/components/VideoDialog';
 import { CommandSearch } from '@/src/components/CommandSearch';
+import { SelectionAiToolbar } from '@/src/components/SelectionAiToolbar';
+import { DeepSeekSettingsDialog } from '@/src/components/DeepSeekSettingsDialog';
+import { useDeepSeekConfig } from '@/src/lib/deepseek';
 
 interface NavEntry {
   id: RouteId;
@@ -53,34 +57,81 @@ interface NavEntry {
 const NAV_BY_SPACE: Record<WorkspaceSpace, { group: string; items: NavEntry[] }[]> = {
   blog: [
     {
-      group: '零基础图文精讲',
-      items: [
-        { id: 'blog-index', label: '课程精讲总览', group: '零基础图文精讲', badge: '前 3 章' },
-      ],
+      group: '目录',
+      items: [{ id: 'blog-index', label: '课程精讲总览', group: '目录' }],
     },
     {
-      group: '已上线精讲章节',
+      group: '章节',
       items: [
         {
           id: 'blog-ch1',
           label: '第 1 章 · 证明方法',
-          group: '已上线精讲章节',
+          group: '章节',
           dotColor: 'var(--qi-k-chat)',
           badge: 'L1',
         },
         {
           id: 'blog-ch2',
           label: '第 2 章 · 线代基变换',
-          group: '已上线精讲章节',
+          group: '章节',
           dotColor: 'var(--qi-k-files)',
           badge: 'L2',
         },
         {
           id: 'blog-ch3',
           label: '第 3 章 · 内积最小二乘',
-          group: '已上线精讲章节',
+          group: '章节',
           dotColor: 'var(--qi-k-mem)',
           badge: 'L3',
+        },
+        {
+          id: 'blog-ch4',
+          label: '第 4 章 · 矩阵分解 SVD',
+          group: '章节',
+          dotColor: 'var(--qi-k-tools)',
+          badge: 'L4',
+        },
+        {
+          id: 'blog-ch5',
+          label: '第 5 章 · 位姿与标准 DH',
+          group: '章节',
+          dotColor: 'var(--qi-k-sys)',
+          badge: 'L5',
+        },
+        {
+          id: 'blog-ch6',
+          label: '第 6 章 · 逆运动学雅可比',
+          group: '章节',
+          dotColor: 'var(--qi-k-chat)',
+          badge: 'L6',
+        },
+        {
+          id: 'blog-ch7',
+          label: '第 7 章 · 刚体动力学',
+          group: '章节',
+          dotColor: 'var(--qi-k-files)',
+          badge: 'L7',
+        },
+        {
+          id: 'blog-ch8',
+          label: '第 8 章 · 控制与稳定性',
+          group: '章节',
+          dotColor: 'var(--qi-k-mem)',
+          badge: 'L8',
+        },
+        {
+          id: 'blog-ch9',
+          label: '第 9 章 · 状态观测器',
+          group: '章节',
+          dotColor: 'var(--qi-k-tools)',
+          badge: 'L9',
+        },
+        {
+          id: 'blog-ch10',
+          label: '第 10 章 · 随机估计高斯',
+          group: '章节',
+          dotColor: 'var(--qi-k-sys)',
+          badge: 'L10',
         },
       ],
     },
@@ -117,6 +168,13 @@ const ROUTE_META: Record<RouteId, { spaceLabel: string; group: string; title: st
   'blog-ch1': { spaceLabel: '精讲博客', group: 'Lecture 1', title: '第 1 章 · 数学语言与五大证明法' },
   'blog-ch2': { spaceLabel: '精讲博客', group: 'Lecture 2 + A1', title: '第 2 章 · 向量空间、基变换与特征值' },
   'blog-ch3': { spaceLabel: '精讲博客', group: 'Lecture 3 + A1', title: '第 3 章 · 内积、正交投影与最小二乘' },
+  'blog-ch4': { spaceLabel: '精讲博客', group: 'Lecture 4 + A1 Q5', title: '第 4 章 · 矩阵分解全家桶与 SVD' },
+  'blog-ch5': { spaceLabel: '精讲博客', group: 'Lecture 5', title: '第 5 章 · 刚体位姿、齐次变换与标准 DH' },
+  'blog-ch6': { spaceLabel: '精讲博客', group: 'Lecture 6', title: '第 6 章 · 解析逆运动学、雅可比与数值 IK' },
+  'blog-ch7': { spaceLabel: '精讲博客', group: 'Lecture 7', title: '第 7 章 · 刚体动力学：虚功、牛顿–欧拉与拉格朗日' },
+  'blog-ch8': { spaceLabel: '精讲博客', group: 'Lecture 8', title: '第 8 章 · 机器人控制、PID、计算力矩与 Lyapunov' },
+  'blog-ch9': { spaceLabel: '精讲博客', group: 'Lecture 9', title: '第 9 章 · 可观测性、Luenberger 观测器与分离原理' },
+  'blog-ch10': { spaceLabel: '精讲博客', group: 'Lecture 10', title: '第 10 章 · 全维观测器、贝叶斯高斯融合与随机估计' },
   'plan-overview': { spaceLabel: '五天计划', group: '作战全局', title: '五天零基础作战地图' },
   'plan-day1': { spaceLabel: '五天计划', group: 'Day 1', title: 'Day 1 · 证明与线代' },
   'plan-day2': { spaceLabel: '五天计划', group: 'Day 2', title: 'Day 2 · 矩阵分解与位姿' },
@@ -304,6 +362,8 @@ function SidebarInner() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { theme, setTheme, route, space, switchSpace, setSearchOpen } = useStudy();
+  const { hasUsableKey } = useDeepSeekConfig();
+  const [aiSettingsOpen, setAiSettingsOpen] = React.useState(false);
   const meta = ROUTE_META[route];
 
   React.useEffect(() => {
@@ -335,12 +395,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 {meta.spaceLabel}
               </button>
-              <span className="hidden shrink-0 text-small text-muted-foreground lg:inline">
-                {meta.group}
-              </span>
               <span
                 aria-hidden="true"
-                className="hidden shrink-0 text-small text-muted-foreground lg:inline"
+                className="hidden shrink-0 text-small text-muted-foreground md:inline"
               >
                 /
               </span>
@@ -349,6 +406,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* All controls strictly sm (32px) with >= 8px gap */}
             <div className="ml-auto flex shrink-0 items-center gap-2">
+              <Button
+                size="sm"
+                material="clear"
+                pull={false}
+                className="gap-1.5 px-3"
+                aria-label="配置 DeepSeek 划词 AI 解释与翻译"
+                onClick={() => setAiSettingsOpen(true)}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`size-1.5 shrink-0 rounded-full ${
+                    hasUsableKey ? 'bg-(--qi-success)' : 'bg-(--qi-ink-4)'
+                  }`}
+                />
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                <span className="hidden text-xs xl:inline">划词 AI</span>
+              </Button>
+
               <Button
                 size="sm"
                 material="clear"
@@ -402,6 +477,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <VideoDialog />
       <CommandSearch />
+      <SelectionAiToolbar
+        pageTitle={meta.title}
+        onOpenSettings={() => setAiSettingsOpen(true)}
+      />
+      <DeepSeekSettingsDialog open={aiSettingsOpen} onOpenChange={setAiSettingsOpen} />
 
       <Toaster
         side="bottom"

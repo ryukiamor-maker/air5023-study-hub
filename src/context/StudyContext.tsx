@@ -10,6 +10,13 @@ export type RouteId =
   | 'blog-ch1'
   | 'blog-ch2'
   | 'blog-ch3'
+  | 'blog-ch4'
+  | 'blog-ch5'
+  | 'blog-ch6'
+  | 'blog-ch7'
+  | 'blog-ch8'
+  | 'blog-ch9'
+  | 'blog-ch10'
   | 'plan-overview'
   | 'plan-day1'
   | 'plan-day2'
@@ -37,6 +44,13 @@ const VALID_ROUTES = new Set<RouteId>([
   'blog-ch1',
   'blog-ch2',
   'blog-ch3',
+  'blog-ch4',
+  'blog-ch5',
+  'blog-ch6',
+  'blog-ch7',
+  'blog-ch8',
+  'blog-ch9',
+  'blog-ch10',
   'plan-overview',
   'plan-day1',
   'plan-day2',

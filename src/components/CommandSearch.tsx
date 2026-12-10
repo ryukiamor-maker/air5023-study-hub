@@ -35,6 +35,48 @@ const BLOG_ENTRIES: { route: RouteId; label: string; description: string; keywor
     description: '范数、柯西不等式、内积公理、正交投影、单位正交基、Gram-Schmidt、正规方程与 A1 Q2/Q3/Q4(2) 精解',
     keywords: ['ch3', 'lecture 3', '内积', '范数', '投影', '正交', 'gram-schmidt', '最小二乘', '正规方程', 'a1', 'q2', 'q3', 'q4', 'least squares'],
   },
+  {
+    route: 'blog-ch4',
+    label: '第 4 章 · 矩阵分解全家桶与 SVD（Lecture 4 + A1 Q5 40 分）',
+    description: 'LU / PA=LU、对称正定与 Cholesky LLᵀ、QR 分解、谱分解 QΛQᵀ、SVD 奇异值分解与 A1 Q5 全 5 问精解',
+    keywords: ['ch4', 'lecture 4', 'lu', 'cholesky', 'qr', 'spectral', '谱分解', 'svd', '奇异值', '正定', 'spd', 'q5', 'a1', 'matrix decomposition'],
+  },
+  {
+    route: 'blog-ch5',
+    label: '第 5 章 · 刚体位姿、齐次变换与标准 DH 正运动学（Lecture 5）',
+    description: '旋转矩阵 SO(3)、左右乘铁律、Z-Y-X 欧拉角与万向锁、轴角与四元数、齐次变换 SE(3) 求逆、标准 DH 四步法与 2R/RPP/SCARA 例题',
+    keywords: ['ch5', 'lecture 5', '位姿', '旋转矩阵', 'so3', 'se3', '欧拉角', '万向锁', 'gimbal', '齐次变换', 'dh', 'sdh', '正运动学', 'forward kinematics'],
+  },
+  {
+    route: 'blog-ch6',
+    label: '第 6 章 · 解析逆运动学、Pieper 准则、雅可比与伪逆数值 IK（Lecture 6）',
+    description: '2R/3R 解析逆解与 atan2、工作空间与多解性、Pieper 球形腕解耦、几何雅可比、奇异点 det(J)=0 与伪逆/DLS 数值迭代',
+    keywords: ['ch6', 'lecture 6', '逆运动学', 'ik', 'inverse kinematics', 'atan2', 'pieper', '雅可比', 'jacobian', '奇异点', 'singularity', '伪逆', 'pseudoinverse', 'dls'],
+  },
+  {
+    route: 'blog-ch7',
+    label: '第 7 章 · 刚体动力学：虚功静力、牛顿–欧拉与欧拉–拉格朗日（Lecture 7）',
+    description: '虚功原理 τ=JᵀF、动系求导与 L7P1·21 反对称矩阵勘误、惯性张量与平行轴定理、Newton-Euler 递推、2R 拉格朗日 5 步法与 Ṁ−2C 反对称证明',
+    keywords: ['ch7', 'lecture 7', '动力学', 'dynamics', '虚功', 'virtual work', '惯性张量', 'inertia', '牛顿欧拉', 'newton-euler', '拉格朗日', 'lagrangian', '科氏力', '反对称'],
+  },
+  {
+    route: 'blog-ch8',
+    label: '第 8 章 · 机器人控制、阻尼 ODE、PID、计算力矩与 Lyapunov（Lecture 8）',
+    description: '视觉伺服 IBVS/PBVS、三类阻尼 ODE 全手算（含 L8P1·22 相角勘误）、PD/PID 消静差、控制律划分、计算力矩（含 L8P2·13 勘误）与 Lyapunov/LaSalle',
+    keywords: ['ch8', 'lecture 8', '控制', 'control', '视觉伺服', 'visual servoing', '阻尼', 'ode', 'pid', '稳态误差', '计算力矩', 'computed torque', 'lyapunov', '李雅普诺夫', 'lasalle'],
+  },
+  {
+    route: 'blog-ch9',
+    label: '第 9 章 · 可观测性、Luenberger 状态观测器与分离原理（Lecture 9）',
+    description: '状态空间、双水箱不可观反例、可观测性矩阵 O、对偶与可检性、Luenberger 观测器极点配置与分离原理分块相似证明',
+    keywords: ['ch9', 'lecture 9', '可观测性', 'observability', '观测器', 'observer', 'luenberger', '双水箱', '对偶', '可检性', '分离原理', 'separation principle', '极点配置'],
+  },
+  {
+    route: 'blog-ch10',
+    label: '第 10 章 · 全维状态观测器、贝叶斯高斯融合与随机估计（Lecture 10）',
+    description: '全维观测器极点配置 (k₁=53, k₂=32)、汽轮机不可观诊断、含噪声状态空间、PDF/贝叶斯高斯融合、多元高斯协方差椭球与卡尔曼 5 公式衔接',
+    keywords: ['ch10', 'lecture 10', '全维观测器', '汽轮机', '概率', '贝叶斯', 'bayes', '高斯', 'gaussian', '协方差', '椭球', '随机估计', '卡尔曼', 'kalman'],
+  },
 ];
 
 export function CommandSearch() {

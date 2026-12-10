@@ -1,87 +1,130 @@
 import * as React from 'react';
-import { ArrowRight, ArrowUpRight, BookOpen, Calendar, Sparkles } from '@/registry/qi/lib/icons';
-import { StatusBadge } from '@/registry/qi/ui/badge';
+import { ArrowUpRight, BookOpen, Calendar } from '@/registry/qi/lib/icons';
 import { Button } from '@/registry/qi/ui/button';
 import { Panel } from '@/registry/qi/ui/panel';
 import { useStudy, type RouteId } from '@/src/context/StudyContext';
 
-const PUBLISHED_CHAPTERS: {
+interface ChapterCardMeta {
   route: RouteId;
   num: string;
+  phase: 'math' | 'kinematics' | 'dynamics' | 'estimation';
   dotColor: string;
   lecture: string;
   title: string;
   summary: string;
-  readTime: string;
-  highlights: string[];
-  exercises: string;
-}[] = [
+}
+
+const PUBLISHED_CHAPTERS: ChapterCardMeta[] = [
   {
     route: 'blog-ch1',
     num: '01',
+    phase: 'math',
     dotColor: 'var(--qi-k-chat)',
-    lecture: 'Lecture 1 (Part 1 & 2)',
-    title: '数学语言与五大证明法：从零读懂机器人论文与证明题',
-    summary:
-      '把符号读法、公理/定理/引理层级、5 种证明方法的“选型决策树”一次讲透；内置 L 形方块归纳法交互实验与逆否命题真值表，逐行拆解课件全部 5 道经典证明例题与开卷英文写作模板。',
-    readTime: '精读约 18 分钟 · 2 个交互图示',
-    highlights: ['逻辑符号与 8 大术语图谱', 'L 形瓷砖数学归纳法交互', '5 类证明英文万能句式'],
-    exercises: '全覆盖 Lecture 1 全部 5 道证明例题（含 √2 无理数与奇数和）',
+    lecture: 'Lecture 1',
+    title: '数学语言与五大证明法',
+    summary: '逻辑量词、直接证明、穷举法、逆否命题、数学归纳法与反证法，覆盖课件全部 5 道证明例题。',
   },
   {
     route: 'blog-ch2',
     num: '02',
+    phase: 'math',
     dotColor: 'var(--qi-k-files)',
-    lecture: 'Lecture 2 (Part 1 & 2) + A1 Q1, Q4(1)',
-    title: '向量空间、基变换、线性算子与特征值：看懂「矩阵就是运动」',
-    summary:
-      '告别死背公理！用“坐标系换尺子”讲透域、子空间、线性无关、基变换矩阵 P、线性算子矩阵表示与复特征值；内置 2D 移动机器人坐标系旋转实验与特征方向探索器，手把手搞定 Assignment 1 Q1 与 Q4(1)。',
-    readTime: '精读约 25 分钟 · 2 个交互实验',
-    highlights: ['移动机器人旋转基变换交互实验', '特征向量方向探测器 (含 ±j 复根)', 'A1 Q1 线性相关陷阱拆解'],
-    exercises: '全覆盖 Lecture 2 核心例题 + Assignment 1 Q1 (10分) & Q4(1) (10分)',
+    lecture: 'Lecture 2 · A1 Q1, Q4(1)',
+    title: '向量空间、基变换、线性算子与特征值',
+    summary: '域、子空间、线性无关、基变换矩阵 P、线性算子矩阵表示与复特征值，含 Assignment 1 Q1 与 Q4(1) 推导。',
   },
   {
     route: 'blog-ch3',
     num: '03',
+    phase: 'math',
     dotColor: 'var(--qi-k-mem)',
-    lecture: 'Lecture 3 (Part 1 & 2) + A1 Q2, Q3, Q4(2)',
-    title: '内积空间、正交投影、Gram–Schmidt 与最小二乘：机器人拟合的核心武器',
-    summary:
-      '从曼哈顿距离 vs 欧氏距离出发，用“太阳打影子”建立正交投影与最短误差的几何直觉；一步步走通 Gram–Schmidt 正交化与正规方程 AᵀAx̂ = Aᵀb，并手把手完整推导 Assignment 1 Q2、Q3 与 Q4(2)（40 分核心题）。',
-    readTime: '精读约 28 分钟 · 2 个交互实验',
-    highlights: ['正交投影 & Gram-Schmidt 拉直实验', 'A1 Q4(2) 残差平方和实时压榨器', 'L3P2 课件小笔误核验'],
-    exercises: '全覆盖 Lecture 3 全部例题 + Assignment 1 Q2 (15分)、Q3 (15分)、Q4(2) (10分)',
+    lecture: 'Lecture 3 · A1 Q2, Q3, Q4(2)',
+    title: '内积空间、正交投影、Gram–Schmidt 与最小二乘',
+    summary: '范数、柯西不等式、正交投影、Gram–Schmidt 正交化与正规方程，含 Assignment 1 Q2、Q3 与 Q4(2) 推导。',
+  },
+  {
+    route: 'blog-ch4',
+    num: '04',
+    phase: 'math',
+    dotColor: 'var(--qi-k-tools)',
+    lecture: 'Lecture 4 · A1 Q5',
+    title: '矩阵分解与奇异值分解（SVD）',
+    summary: 'LU、对称正定与 Cholesky、QR、实对称谱分解与 SVD 奇异值分解，含 Assignment 1 Q5 完整推导。',
+  },
+  {
+    route: 'blog-ch5',
+    num: '05',
+    phase: 'kinematics',
+    dotColor: 'var(--qi-k-sys)',
+    lecture: 'Lecture 5',
+    title: '刚体位姿、齐次变换与标准 DH 正运动学',
+    summary: '旋转矩阵 SO(3) 与左右乘规则、欧拉角与万向锁、轴角与四元数、齐次变换 SE(3) 及标准 DH 建模。',
+  },
+  {
+    route: 'blog-ch6',
+    num: '06',
+    phase: 'kinematics',
+    dotColor: 'var(--qi-k-chat)',
+    lecture: 'Lecture 6',
+    title: '解析逆运动学、雅可比与伪逆数值迭代',
+    summary: '2R/3R 解析逆解与 atan2、工作空间与多解性、Pieper 准则、几何雅可比、奇异点与伪逆/DLS 数值求解。',
+  },
+  {
+    route: 'blog-ch7',
+    num: '07',
+    phase: 'dynamics',
+    dotColor: 'var(--qi-k-files)',
+    lecture: 'Lecture 7',
+    title: '刚体动力学：虚功、牛顿–欧拉与拉格朗日',
+    summary: '虚功静力 τ = JᵀF、动系求导、惯性张量与平行轴定理、Newton–Euler 递推与 2R 欧拉–拉格朗日建模。',
+  },
+  {
+    route: 'blog-ch8',
+    num: '08',
+    phase: 'dynamics',
+    dotColor: 'var(--qi-k-mem)',
+    lecture: 'Lecture 8',
+    title: '机器人控制、PID、计算力矩与 Lyapunov 稳定性',
+    summary: '视觉伺服、三类阻尼二阶 ODE、PD/PID 稳态误差分析、控制律划分、计算力矩与 Lyapunov 直接法。',
+  },
+  {
+    route: 'blog-ch9',
+    num: '09',
+    phase: 'estimation',
+    dotColor: 'var(--qi-k-tools)',
+    lecture: 'Lecture 9',
+    title: '可观测性、Luenberger 观测器与分离原理',
+    summary: '状态空间、双水箱反例、可观测性矩阵、对偶与可检性、Luenberger 观测器极点配置与分离原理证明。',
+  },
+  {
+    route: 'blog-ch10',
+    num: '10',
+    phase: 'estimation',
+    dotColor: 'var(--qi-k-sys)',
+    lecture: 'Lecture 10',
+    title: '全维观测器、贝叶斯高斯融合与随机估计',
+    summary: '全维观测器极点配置、汽轮机不可观分析、含噪声状态空间、贝叶斯高斯融合与多元高斯协方差椭球。',
   },
 ];
 
-const UPCOMING_CHAPTERS = [
-  { num: '04', title: '矩阵分解全家桶（LU / Cholesky / QR / 谱分解 / SVD）+ A1 Q5 (40 分)', lec: 'Lecture 4' },
-  { num: '05', title: '刚体位姿、齐次变换与标准 DH (SDH) 正运动学', lec: 'Lecture 5' },
-  { num: '06', title: '解析逆运动学 (IK)、几何雅可比与伪逆数值迭代', lec: 'Lecture 6' },
-  { num: '07', title: '刚体动力学：牛顿–欧拉与 2R 欧拉–拉格朗日 5 步法', lec: 'Lecture 7' },
-  { num: '08', title: '二阶阻尼 ODE、PID 消静差、计算力矩与李雅普诺夫稳定', lec: 'Lecture 8' },
-  { num: '09–10', title: '可观测性、Luenberger 状态观测器、多元高斯与卡尔曼滤波', lec: 'Lecture 9–10' },
+const PHASES: { id: ChapterCardMeta['phase']; code: string; label: string }[] = [
+  { id: 'math', code: '01', label: '证明与线性代数' },
+  { id: 'kinematics', code: '02', label: '机器人运动学' },
+  { id: 'dynamics', code: '03', label: '动力学与控制' },
+  { id: 'estimation', code: '04', label: '观测器与随机估计' },
 ];
 
 export function BlogIndexPage() {
   const { navigate } = useStudy();
 
   return (
-    <div className="mx-auto flex w-full max-w-[820px] flex-col gap-12">
-      {/* Editorial Hero */}
-      <header className="flex flex-col gap-4 border-b border-border pb-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge variant="accent" className="font-mono text-[11px]">
-            AIR 5023 · 零基础交互式精讲专栏
-          </StatusBadge>
-          <span className="font-mono text-[11.5px] text-muted-foreground">
-            基于 QìωíQ Design System 构建 · 实装 WebGL2 / Three.js 液态玻璃与 KaTeX 数学排版
-          </span>
-        </div>
-        <h1>从零吃透机器人数学：前 3 章图文精讲与习题全解</h1>
-        <p className="max-w-[64ch] text-reading text-muted-foreground">
-          专为零基础复习编写的交互式长文专栏。每一章都按「生活直觉 → 交互图示 → 课件核心定义 → 逐步拆解 Lecture 例题 &amp; Assignment 真题 → 开卷模板」的节奏推进，读完即可独立动手写出满分步骤。
+    <div className="mx-auto flex w-full max-w-[780px] flex-col gap-11">
+      <header className="flex flex-col gap-4 border-b border-border pb-7">
+        <h1>AIR 5023 课程精讲</h1>
+        <p className="max-w-[58ch] text-reading text-muted-foreground">
+          覆盖 Lecture 1–10 与 Assignment 1 的概念拆解、交互图示与完整例题推导。
         </p>
+
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <Button
             size="sm"
@@ -91,7 +134,7 @@ export function BlogIndexPage() {
             iconPosition="start"
             onClick={() => navigate('blog-ch1')}
           >
-            从第 1 章开始精读
+            从第 1 章开始
           </Button>
           <Button
             size="sm"
@@ -100,107 +143,54 @@ export function BlogIndexPage() {
             iconPosition="start"
             onClick={() => navigate('plan-overview')}
           >
-            切到 5 天视频刷课计划
+            五天计划
           </Button>
         </div>
       </header>
 
-      {/* Published Chapters 1-3 */}
-      <section className="flex flex-col gap-5">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="qi-blog-h2-line w-full text-lg font-semibold">
-            <span className="font-mono text-xs text-muted-foreground">已上线</span>
-            <span>前 3 章完整精讲（覆盖 Lecture 1–3 + Assignment 1 Q1–Q4 共 60 分）</span>
-          </h2>
-        </div>
+      {PHASES.map((phase) => {
+        const chapters = PUBLISHED_CHAPTERS.filter((c) => c.phase === phase.id);
+        return (
+          <section key={phase.id} className="flex flex-col gap-4">
+            <h2 className="qi-blog-h2-line w-full text-base font-semibold">
+              <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                {phase.code}
+              </span>
+              <span>{phase.label}</span>
+            </h2>
 
-        <div className="flex flex-col gap-5">
-          {PUBLISHED_CHAPTERS.map((ch) => (
-            <Panel
-              key={ch.route}
-              material="solid"
-              elevation="2"
-              size="lg"
-              className="group cursor-pointer gap-4 transition-shadow duration-200 hover:shade-3"
-              onClick={() => navigate(ch.route)}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="size-2 rounded-full"
-                    style={{ backgroundColor: ch.dotColor }}
-                  />
-                  <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
-                    CHAPTER {ch.num}
-                  </span>
-                  <StatusBadge variant="secondary" className="font-mono text-[11px]">
-                    {ch.lecture}
-                  </StatusBadge>
-                </div>
-                <span className="font-mono text-[11.5px] text-muted-foreground">
-                  {ch.readTime}
-                </span>
-              </div>
+            <div className="flex flex-col gap-3.5">
+              {chapters.map((ch) => (
+                <Panel
+                  key={ch.route}
+                  material="solid"
+                  elevation="2"
+                  size="lg"
+                  className="group cursor-pointer gap-2.5 transition-shadow duration-200 hover:shade-3"
+                  onClick={() => navigate(ch.route)}
+                >
+                  <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground tabular-nums">
+                    <span
+                      className="size-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: ch.dotColor }}
+                    />
+                    <span>{ch.num}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{ch.lecture}</span>
+                  </div>
 
-              <div className="flex flex-col gap-2">
-                <h3 className="flex items-center justify-between gap-2 text-[19px] leading-snug font-semibold text-foreground">
-                  <span>{ch.title}</span>
-                  <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
-                </h3>
-                <p className="text-body leading-[1.75] text-(--qi-ink-2)">{ch.summary}</p>
-              </div>
+                  <h3 className="flex items-center justify-between gap-2 text-[18px] leading-snug font-semibold text-foreground">
+                    <span>{ch.title}</span>
+                    <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
+                  </h3>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {ch.highlights.map((h) => (
-                  <span
-                    key={h}
-                    className="inline-flex items-center gap-1 rounded-full bg-(--qi-wash) px-2.5 py-0.5 text-xs text-muted-foreground ring-1 ring-inset ring-border"
-                  >
-                    <Sparkles className="size-3 opacity-60" aria-hidden="true" />
-                    {h}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-small">
-                <span className="text-muted-foreground">
-                  <strong className="text-foreground">习题闭环：</strong>
-                  {ch.exercises}
-                </span>
-                <span className="inline-flex items-center gap-1 font-medium text-foreground">
-                  开始精读 <ArrowRight className="size-3.5" aria-hidden="true" />
-                </span>
-              </div>
-            </Panel>
-          ))}
-        </div>
-      </section>
-
-      {/* Upcoming Chapters Roadmap */}
-      <section className="flex flex-col gap-3">
-        <h2 className="qi-blog-h2-line w-full text-base font-semibold">
-          <span className="font-mono text-xs text-muted-foreground">后续规划</span>
-          <span>第 4–10 章精讲路线图（目前可先在「五天计划」观看本地视频）</span>
-        </h2>
-        <ul className="divide-y divide-border rounded-2xl bg-(--qi-wash) px-4 ring-1 ring-inset ring-border">
-          {UPCOMING_CHAPTERS.map((u) => (
-            <li
-              key={u.num}
-              className="flex flex-wrap items-center justify-between gap-2 py-3 text-body"
-            >
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
-                  {u.num}
-                </span>
-                <span className="text-(--qi-ink-2)">{u.title}</span>
-              </div>
-              <StatusBadge variant="outline" className="font-mono text-[11px]">
-                {u.lec} · 待续写
-              </StatusBadge>
-            </li>
-          ))}
-        </ul>
-      </section>
+                  <p className="text-body leading-[1.7] text-(--qi-ink-2)">{ch.summary}</p>
+                </Panel>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

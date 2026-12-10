@@ -95,6 +95,150 @@ function createCourseMediaHandler() {
   };
 }
 
+function readLocalDeepSeekKey(): string {
+  if (process.env.DEEPSEEK_API_KEY?.trim()) {
+    return process.env.DEEPSEEK_API_KEY.trim();
+  }
+  const envPath = path.join(projectRoot, '.env.local');
+  if (!fs.existsSync(envPath)) return '';
+  try {
+    const raw = fs.readFileSync(envPath, 'utf8');
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const m = /^DEEPSEEK_API_KEY\s*=\s*(.+)$/.exec(trimmed);
+      if (m) {
+        return m[1].trim().replace(/^['"]|['"]$/g, '');
+      }
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
+function createLocalDeepSeekHandler() {
+  return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+    const rawUrl = (req.url ?? '').split('?')[0];
+    if (!rawUrl.startsWith('/__local-deepseek/')) {
+      next();
+      return;
+    }
+
+    const remote = req.socket.remoteAddress ?? '';
+    const isLoopback =
+      remote === '127.0.0.1' ||
+      remote === '::1' ||
+      remote === '::ffff:127.0.0.1';
+    if (!isLoopback) {
+      res.statusCode = 403;
+      res.end(JSON.stringify({ error: 'Loopback access only' }));
+      return;
+    }
+
+    const apiKey = readLocalDeepSeekKey();
+
+    if (rawUrl === '/__local-deepseek/status' && req.method === 'GET') {
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(JSON.stringify({ configured: Boolean(apiKey) }));
+      return;
+    }
+
+    if (rawUrl === '/__local-deepseek/chat/completions' && req.method === 'POST') {
+      if (!apiKey) {
+        res.statusCode = 401;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ error: { message: 'Local DEEPSEEK_API_KEY not configured' } }));
+        return;
+      }
+
+      const chunks: Buffer[] = [];
+      req.on('data', (chunk: Buffer) => chunks.push(chunk));
+      req.on('end', async () => {
+        const controller = new AbortController();
+        res.on('close', () => {
+          if (!res.writableEnded) controller.abort();
+        });
+
+        try {
+          const bodyStr = Buffer.concat(chunks).toString('utf8');
+          const upstream = await fetch('https://api.deepseek.com/chat/completions', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: bodyStr,
+            signal: controller.signal,
+          });
+
+          res.statusCode = upstream.status;
+          const contentType = upstream.headers.get('content-type') || 'application/json; charset=utf-8';
+          res.setHeader('Content-Type', contentType);
+          res.setHeader('Cache-Control', 'no-cache');
+          if (contentType.includes('text/event-stream')) {
+            res.setHeader('Connection', 'keep-alive');
+            res.setHeader('X-Accel-Buffering', 'no');
+          }
+
+          if (!upstream.body) {
+            const text = await upstream.text();
+            res.end(text);
+            return;
+          }
+
+          const reader = upstream.body.getReader();
+          try {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              if (value) res.write(Buffer.from(value));
+            }
+          } finally {
+            reader.releaseLock();
+          }
+          res.end();
+        } catch (err) {
+          if (controller.signal.aborted) {
+            if (!res.writableEnded) res.end();
+            return;
+          }
+          if (!res.headersSent) {
+            res.statusCode = 502;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(
+              JSON.stringify({
+                error: { message: err instanceof Error ? err.message : 'Upstream proxy failed' },
+              }),
+            );
+          } else if (!res.writableEnded) {
+            res.end();
+          }
+        }
+      });
+      return;
+    }
+
+    res.statusCode = 404;
+    res.end('Not found');
+  };
+}
+
+function localDeepSeekPlugin(): Plugin {
+  const handler = createLocalDeepSeekHandler();
+  return {
+    name: 'air5023-local-deepseek-proxy',
+    configureServer(server) {
+      server.middlewares.use(handler);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(handler);
+    },
+  };
+}
+
 function courseMediaPlugin(): Plugin {
   const handler = createCourseMediaHandler();
   return {
@@ -115,7 +259,7 @@ export default defineConfig({
       '@': projectRoot,
     },
   },
-  plugins: [tailwindcss(), react(), courseMediaPlugin()],
+  plugins: [tailwindcss(), react(), courseMediaPlugin(), localDeepSeekPlugin()],
   server: {
     host: '127.0.0.1',
     port: 4188,

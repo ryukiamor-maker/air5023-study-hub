@@ -47,12 +47,9 @@ export function VaultCatalogPage() {
   return (
     <div className="mx-auto flex w-full max-w-[940px] flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-          LOCAL VIDEO LIBRARY · 66 BILIBILI + 10 LECTURE VIDEOS
-        </span>
-        <h1>全部 66 部本地视频点播库</h1>
+        <h1>视频点播库</h1>
         <p className="text-body text-muted-foreground">
-          所有视频通过本地 HTTP Range 流式传输，秒开秒拖不卡顿。点击即在 Liquid Glass 弹窗播放并自动记入进度。
+          按复习天数、精剪片段或关键词筛选并播放课程视频。
         </p>
       </header>
 

@@ -25,12 +25,9 @@ export function PlanOverviewPage() {
       <header className="flex flex-col gap-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <span className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase" lang="en">
-              CUHK-SHENZHEN · FALL 2026 · PROF. XIAOQIANG JI
-            </span>
-            <h1>AIR 5023 五天零基础作战地图</h1>
-            <p className="max-w-[62ch] text-body text-muted-foreground">
-              面向全开卷 + 计算器 + Homework 母题导向的 5 天极限通关路线。66 部本地 B 站精剪核心课、10 部原课件导学与 21 份原版 PDF 全部就绪，点击任意视频即可在本页 Liquid Glass 影院直接点播。
+            <h1>五天复习计划</h1>
+            <p className="max-w-[58ch] text-body text-muted-foreground">
+              面向开卷与计算器考试的 5 天通关安排，串联全部视频与对应章节练习。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -42,7 +39,7 @@ export function PlanOverviewPage() {
               iconPosition="start"
               onClick={() => navigate('blog-index')}
             >
-              进入零基础图文精讲
+              进入课程精讲
             </Button>
             <Button
               size="sm"
@@ -51,7 +48,7 @@ export function PlanOverviewPage() {
               iconPosition="start"
               onClick={() => openVideoById('D1_01')}
             >
-              从 D1_01 开刷
+              从 D1_01 开始
             </Button>
           </div>
         </div>

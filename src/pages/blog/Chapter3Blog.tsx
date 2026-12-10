@@ -39,7 +39,7 @@ export function Chapter3Blog() {
         { id: 'Assignment 1', label: 'Assignment 1 (Q2, Q3, Q4)' },
       ]}
       prevChapter={{ route: 'blog-ch2', label: '第 2 章 · 向量空间与基变换' }}
-      nextChapter={{ route: 'plan-day2', label: '前往 Day 2 · 矩阵分解与 SVD' }}
+      nextChapter={{ route: 'blog-ch4', label: '第 4 章 · 矩阵分解与 SVD' }}
     >
       {/* 01 */}
       <BlogSection id="ch3-norm" num="01" title="范数与距离：为什么有 L1、L2 和 L∞？">

@@ -41,7 +41,6 @@ export interface TocHeading {
  */
 export function BlogArticleShell({
   chapterBadge,
-  metaLine,
   title,
   subtitle,
   toc,
@@ -51,7 +50,7 @@ export function BlogArticleShell({
   children,
 }: {
   chapterBadge: string;
-  metaLine: string;
+  metaLine?: string;
   title: string;
   subtitle: string;
   toc: TocHeading[];
@@ -111,34 +110,29 @@ export function BlogArticleShell({
 
   return (
     <article className="relative flex w-full flex-col gap-10 pb-16">
-      {/* Unvalley-inspired sticky left-margin backlink rail on wide screens */}
-      <div className="qi-blog-prose flex items-center justify-between gap-2">
+      {/* Backlink */}
+      <div className="qi-blog-prose flex items-center">
         <button
           type="button"
           onClick={() => navigate('blog-index')}
           className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-small font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" aria-hidden="true" />
-          <span>返回精讲博客目录</span>
+          <span>返回目录</span>
         </button>
-        <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-          阅读进度 {Math.round(progress * 100)}%
-        </span>
       </div>
 
-      {/* Article Hero Header (672px measure, quiet & editorial) */}
+      {/* Article Hero Header */}
       <header className="qi-blog-prose flex flex-col gap-4 border-b border-border pb-8">
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge variant="accent" className="font-mono text-[11px]">
             {chapterBadge}
           </StatusBadge>
-          <span className="font-mono text-[11.5px] text-muted-foreground">{metaLine}</span>
         </div>
         <h1 className="text-[clamp(28px,4.5cqi,38px)] leading-[1.18] tracking-normal">{title}</h1>
         <p className="text-reading text-muted-foreground">{subtitle}</p>
         {sourcePdfs && sourcePdfs.length > 0 && (
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <span className="text-small text-muted-foreground">对应原件：</span>
             {sourcePdfs.map((p) => (
               <PdfChip key={p.id} id={p.id} label={p.label} />
             ))}
@@ -316,10 +310,9 @@ export function Prose({
   );
 }
 
-/** 920px wide breakout container for Maxime Heckel interactive playgrounds */
+/** 920px wide breakout container for interactive playgrounds */
 export function Breakout({
   title,
-  subtitle,
   children,
 }: {
   title: string;
@@ -328,12 +321,9 @@ export function Breakout({
 }) {
   return (
     <figure className="qi-blog-breakout my-1 overflow-hidden rounded-3xl bg-card shade-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border bg-(--qi-wash) px-5 py-3">
-        <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <Sparkles className="size-4 text-muted-foreground" aria-hidden="true" />
-          <span>{title}</span>
-        </div>
-        {subtitle && <span className="text-small text-muted-foreground">{subtitle}</span>}
+      <div className="flex items-center gap-2 border-b border-border bg-(--qi-wash) px-5 py-3 text-sm font-semibold text-foreground">
+        <Sparkles className="size-4 text-muted-foreground" aria-hidden="true" />
+        <span>{title}</span>
       </div>
       <div className="p-5">{children}</div>
     </figure>
@@ -391,9 +381,8 @@ export function BlogCallout({
   );
 }
 
-/** Embedded local video strip right inside a blog chapter */
+/** Embedded video strip right inside a blog chapter */
 export function InlineVideoStrip({
-  label = '配套本地精讲视频（点击直接在弹窗播放）',
   codes,
 }: {
   label?: string;
@@ -404,7 +393,7 @@ export function InlineVideoStrip({
       <div className="flex flex-col gap-2.5 rounded-2xl bg-(--qi-wash) px-4 py-3.5 ring-1 ring-inset ring-border">
         <div className="flex items-center gap-2 font-mono text-[11px] font-medium text-muted-foreground">
           <BookOpen className="size-3.5" aria-hidden="true" />
-          <span>{label}</span>
+          <span>配套视频</span>
         </div>
         <div className="flex flex-wrap gap-2">
           {codes.map((c) => (
@@ -535,7 +524,7 @@ export function ExerciseBox({
           defaultValue={defaultOpenSolution ? ['think', 'solve'] : ['think']}
         >
           <AccordionItem value="think">
-            <AccordionTrigger>01 · 零基础破题思路（看到这道题怎么下手？）</AccordionTrigger>
+            <AccordionTrigger>破题思路</AccordionTrigger>
             <AccordionContent>
               <div className="flex flex-col gap-2.5 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
                 {thinking}
@@ -544,7 +533,7 @@ export function ExerciseBox({
           </AccordionItem>
 
           <AccordionItem value="solve">
-            <AccordionTrigger>02 · 完整逐行推导（每一步不跳步）</AccordionTrigger>
+            <AccordionTrigger>详细推导</AccordionTrigger>
             <AccordionContent>
               <div className="flex flex-col gap-3 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
                 {solution}
@@ -554,7 +543,7 @@ export function ExerciseBox({
 
           {checkAndTemplate && (
             <AccordionItem value="check">
-              <AccordionTrigger>03 · 计算器验算与考场防错总结</AccordionTrigger>
+              <AccordionTrigger>验算与防错</AccordionTrigger>
               <AccordionContent>
                 <div className="flex flex-col gap-2 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
                   {checkAndTemplate}
