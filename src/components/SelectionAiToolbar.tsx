@@ -780,10 +780,13 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => handleOpenMode('explain')}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-foreground/[0.07] active:scale-[0.97]"
+              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-foreground/[0.07] active:scale-[0.97]"
             >
-              <MessageSquareText className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>问答</span>
+              <MessageSquareText
+                className="size-[15px] shrink-0 translate-y-[-0.5px]"
+                aria-hidden="true"
+              />
+              <span className="leading-none">问答</span>
             </button>
 
             <span
@@ -795,10 +798,10 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => handleOpenMode('translate')}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-foreground/[0.07] active:scale-[0.97]"
+              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-foreground/[0.07] active:scale-[0.97]"
             >
-              <Globe className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>翻译英文</span>
+              <Globe className="size-3.5 shrink-0 translate-y-[-0.5px]" aria-hidden="true" />
+              <span className="leading-none">翻译</span>
             </button>
           </motion.div>
         )}
@@ -842,7 +845,7 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
                 {(
                   [
                     { id: 'explain', label: '问答', icon: MessageSquareText },
-                    { id: 'translate', label: '翻译英文', icon: Globe },
+                    { id: 'translate', label: '翻译', icon: Globe },
                   ] as const
                 ).map((item) => {
                   const Icon = item.icon;
@@ -855,7 +858,7 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
                       aria-selected={active}
                       onClick={() => handleOpenMode(item.id)}
                       className={cn(
-                        'relative inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-semibold transition-colors select-none',
+                        'relative inline-flex h-7 items-center justify-center gap-1.5 rounded-full px-3 text-[12.5px] leading-none font-semibold transition-colors select-none',
                         active
                           ? 'text-foreground'
                           : 'text-muted-foreground hover:text-foreground',
@@ -868,8 +871,14 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
                           className="absolute inset-0 rounded-full bg-background ring-1 ring-inset ring-border shade-1 dark:bg-(--qi-wash-strong)"
                         />
                       )}
-                      <Icon className="relative z-10 size-3.5 shrink-0" aria-hidden="true" />
-                      <span className="relative z-10">{item.label}</span>
+                      <Icon
+                        className={cn(
+                          'relative z-10 shrink-0 translate-y-[-0.5px]',
+                          item.id === 'explain' ? 'size-[15px]' : 'size-3.5',
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span className="relative z-10 leading-none">{item.label}</span>
                     </button>
                   );
                 })}

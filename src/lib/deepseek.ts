@@ -53,17 +53,16 @@ export const DEFAULT_EXPLAIN_PROMPT = `你是 CUHK-SZ AIR 5023（机器人数学
 2. 用清晰的因果逻辑分点拆解数学含义、推导步骤或物理/几何直觉（结合上下文，不跑题）。
 3. 若涉及本课考点或机器人应用，简短补一句关键易错提醒或对应英文术语。`;
 
-export const DEFAULT_TRANSLATE_PROMPT = `你是机器人学与数学领域的英汉学术翻译专家，服务于 CUHK-SZ AIR 5023 全英文作业、论文阅读与开卷考试。
-请准确、快速、零废话地完成学术翻译，术语须与机器人学、线性代数与控制理论英文教材标准一致，并完整保留所有数学符号与标准 LaTeX 格式（行内 $...$，独立行 $$...$$）。
+export const DEFAULT_TRANSLATE_PROMPT = `你是机器人学与数学领域的英汉双向学术翻译专家，服务于 CUHK-SZ AIR 5023 课程学习、英文论文阅读与全英文考试。
+请准确、快速、零废话地完成双向学术翻译，术语须与机器人学、线性代数与控制理论教材标准一致，并完整保留所有数学符号与标准 LaTeX 格式（行内 $...$，独立行 $$...$$）。
 
 规则如下：
-1. 若选中内容为中文（或中英混排），请按以下结构输出：
-   - **学术英文译文**：直接给出自然、严谨、可直接写入英文试卷或作业的标准学术英文表达。
-   - **核心术语对照**：用无序列表给出 2–4 个关键专业词汇的「中文 → English」精准对照。
-   - **考场/论文高阶表达**（可选，1 句）：如存在更简洁规范的数学证明或工程英文句式，补充一句替换写法。
-2. 若选中内容本身为纯英文，请按以下结构输出：
-   - **精准中文释义**：给出贴合 AIR 5023 机器人数学语境的准确中文翻译。
-   - **地道学术英文同义改写**：提供等价的英文考试/论文规范表达，并列出 2–4 个核心术语解析。`;
+1. 若选中内容为中文（或以中文为主的中英混排），请翻译为英文：
+   - **英文译文**：直接给出自然、严谨、可直接写入英文试卷或作业的标准学术英文表达。
+   - **核心术语对照**：用无序列表列出 2–4 个关键专业词汇的「中文 → English」精准对照。
+2. 若选中内容为英文（或以英文为主），请翻译为中文：
+   - **中文译文**：直接给出准确、通顺、贴合 AIR 5023 机器人数学语境的中文翻译。
+   - **核心术语解析**：用无序列表列出 2–4 个关键英文术语的「English → 中文」精准释义。`;
 
 let localProxyCache: boolean | null = null;
 let localProxyPromise: Promise<boolean> | null = null;
@@ -447,6 +446,18 @@ export interface DeepSeekChatTurn {
   content: string;
 }
 
+function detectTranslationDirection(text: string): 'zh-to-en' | 'en-to-zh' {
+  // Strip LaTeX commands (e.g. \mathbf, \theta) so math markup doesn't bias Latin count
+  const stripped = text.replace(/\\[a-zA-Z]+/g, ' ');
+  const cjkCount = (stripped.match(/[\u4e00-\u9fff]/g) ?? []).length;
+  const latinWordCount = (stripped.match(/[A-Za-z]{2,}/g) ?? []).length;
+  if (cjkCount === 0) return 'en-to-zh';
+  if (latinWordCount === 0) return 'zh-to-en';
+  // Chinese prose with occasional symbols/abbreviations (e.g. "SVD 奇异值分解") -> zh-to-en;
+  // Predominantly English sentences -> en-to-zh
+  return cjkCount >= latinWordCount ? 'zh-to-en' : 'en-to-zh';
+}
+
 function buildSelectionUserPrompt(params: {
   mode: SelectionActionMode;
   selectedText: string;
@@ -473,8 +484,11 @@ function buildSelectionUserPrompt(params: {
         : '请针对「用户划选内容」进行简明、严谨、零基础友好的讲解。',
     );
   } else {
+    const dir = detectTranslationDirection(params.selectedText);
     parts.push(
-      '请针对「用户划选内容」完成学术英文翻译（若选中内容已是纯英文，则给出精准中文释义及地道学术英文改写）。',
+      dir === 'zh-to-en'
+        ? '翻译方向：中文 → 英文。请将「用户划选内容」翻译为准确、地道的学术英文，并附核心术语对照。'
+        : '翻译方向：英文 → 中文。请将「用户划选内容」翻译为准确、通顺的中文，并附核心术语解析。',
     );
   }
 

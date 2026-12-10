@@ -199,7 +199,7 @@ export function DeepSeekSettingsDialog({
                 )}
               </div>
               <DialogDescription className="mt-1! text-[13px]">
-                配置页面划词「问答」与「翻译英文」所使用的 DeepSeek 模型与接口参数。
+                配置页面划词「问答」与「翻译」所使用的 DeepSeek 模型与接口参数。
               </DialogDescription>
             </div>
             <DialogClose
@@ -392,7 +392,7 @@ export function DeepSeekSettingsDialog({
 
                     <Field>
                       <FieldLabel htmlFor="deepseek-translate-prompt">
-                        划词「翻译英文」系统提示词
+                        划词「翻译」（中英双向）系统提示词
                       </FieldLabel>
                       <Textarea
                         id="deepseek-translate-prompt"
