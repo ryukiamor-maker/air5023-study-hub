@@ -1,0 +1,352 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'katex/dist/katex.min.css';
+@import '../registry/qi/foundations/tokens.css';
+
+@custom-variant dark (&:where([data-resolved-theme="dark"], [data-resolved-theme="dark"] *, [data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-display: var(--qi-font-display);
+  --font-sans: var(--qi-font-sans);
+  --font-mono: var(--qi-font-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: var(--qi-radius-chip);
+  --radius-md: var(--qi-radius-item);
+  --radius-lg: var(--qi-radius-row);
+  --radius-xl: var(--qi-radius-field);
+  --radius-2xl: var(--qi-radius-card);
+  --radius-3xl: var(--qi-radius-sheet);
+  --radius-4xl: var(--qi-radius-pill);
+
+  --shadow-xs: var(--qi-shade-1);
+  --shadow-sm: var(--qi-shade-2);
+  --shadow-md: var(--qi-shade-3);
+  --shadow-lg: var(--qi-shade-3);
+  --shadow-xl: var(--qi-shade-4);
+  --shadow-2xl: var(--qi-shade-5);
+}
+
+/* ---- QìωíQ @utility definitions ---- */
+@utility text-body {
+  font-size: var(--qi-type-body-size);
+  line-height: var(--qi-type-body-leading);
+  letter-spacing: var(--qi-type-body-tracking);
+}
+
+@utility text-reading {
+  font-size: var(--qi-type-reading-size);
+  line-height: var(--qi-type-reading-leading);
+}
+
+@utility text-small {
+  font-size: var(--qi-type-small-size);
+  line-height: var(--qi-type-small-leading);
+  letter-spacing: var(--qi-type-small-tracking);
+}
+
+@utility size-icon-xs {
+  width: var(--qi-icon-xs);
+  height: var(--qi-icon-xs);
+}
+
+@utility size-icon-sm {
+  width: var(--qi-icon-sm);
+  height: var(--qi-icon-sm);
+}
+
+@utility size-icon {
+  width: var(--qi-icon);
+  height: var(--qi-icon);
+}
+
+@utility size-icon-lg {
+  width: var(--qi-icon-lg);
+  height: var(--qi-icon-lg);
+}
+
+@utility shade-0 {
+  box-shadow: none;
+}
+
+@utility shade-1 {
+  box-shadow: var(--qi-lift), var(--qi-edge), var(--qi-shade-1);
+}
+
+@utility shade-2 {
+  box-shadow: var(--qi-lift), var(--qi-edge), var(--qi-shade-2);
+}
+
+@utility shade-3 {
+  box-shadow: var(--qi-lift), var(--qi-edge), var(--qi-shade-3);
+}
+
+@utility shade-4 {
+  box-shadow: var(--qi-lift), var(--qi-edge), var(--qi-shade-4);
+}
+
+@utility shade-5 {
+  box-shadow: var(--qi-lift), var(--qi-edge), var(--qi-shade-5);
+}
+
+@utility frost-thin {
+  background-color: var(--qi-frost-thin);
+  -webkit-backdrop-filter: var(--qi-frost-blur-thin);
+  backdrop-filter: var(--qi-frost-blur-thin);
+}
+
+@utility frost {
+  background-color: var(--qi-frost);
+  -webkit-backdrop-filter: var(--qi-frost-blur);
+  backdrop-filter: var(--qi-frost-blur);
+}
+
+@utility frost-thick {
+  background-color: var(--qi-frost-thick);
+  -webkit-backdrop-filter: var(--qi-frost-blur-thick);
+  backdrop-filter: var(--qi-frost-blur-thick);
+}
+
+@utility frost-tint {
+  background-color: var(--qi-frost-tint);
+  -webkit-backdrop-filter: var(--qi-frost-blur);
+  backdrop-filter: var(--qi-frost-blur);
+}
+
+@layer base {
+  html {
+    font-family: var(--qi-font-sans);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-size: var(--qi-type-body-size);
+    line-height: var(--qi-type-body-leading);
+    letter-spacing: var(--qi-type-body-tracking);
+  }
+
+  h1 {
+    font-family: var(--qi-font-head);
+    font-size: var(--qi-type-h1-size);
+    line-height: var(--qi-type-h1-leading);
+    letter-spacing: var(--qi-type-h1-tracking);
+    font-weight: 600;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  h2 {
+    font-family: var(--qi-font-head);
+    font-size: var(--qi-type-h2-size);
+    line-height: var(--qi-type-h2-leading);
+    letter-spacing: var(--qi-type-h2-tracking);
+    font-weight: 600;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  h3 {
+    font-family: var(--qi-font-sans);
+    font-size: var(--qi-type-h3-size);
+    line-height: var(--qi-type-h3-leading);
+    letter-spacing: var(--qi-type-h3-tracking);
+    font-weight: var(--qi-type-h3-weight);
+    margin: 0;
+  }
+
+  ::selection {
+    background: var(--qi-selection-bg);
+    color: var(--qi-selection-ink);
+  }
+
+  :where(a, button, [role='button'], input, select, textarea):focus-visible {
+    outline: 2px solid var(--qi-focus);
+    outline-offset: 2px;
+  }
+
+  :where(button, a, summary, [role='button'], [role='slider'], [role='switch'], [role='tab']) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}
+
+.text-body:lang(zh) {
+  line-height: 1.65;
+}
+
+.text-reading:lang(zh) {
+  line-height: 1.8;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---- KaTeX Visual Harmony with QìωíQ Tokens ---- */
+.katex {
+  font-size: 1.03em;
+  color: var(--qi-ink);
+}
+
+.katex-display {
+  margin: 0 !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+
+/* ---- Editorial Blog Rhythms (Unvalley Hairline H2 + Maxime Heckel Prose/Breakout) ---- */
+.qi-blog-prose {
+  width: 100%;
+  max-width: 672px;
+  margin-inline: auto;
+}
+
+.qi-blog-breakout {
+  width: 100%;
+  max-width: 920px;
+  margin-inline: auto;
+}
+
+.qi-blog-h2-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.qi-blog-h2-line::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--qi-line-strong);
+  min-width: 24px;
+}
+
+.qi-arrow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.qi-arrow-list > li {
+  position: relative;
+  padding-left: 20px;
+}
+
+.qi-arrow-list > li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--qi-ink-4);
+  font-family: var(--qi-font-mono);
+}
+
+/* ---- Reduced Transparency & Motion Hardening ---- */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :where(.frost-thin, .frost, .frost-thick, .frost-tint, [data-glass-host], [data-glass-popup], header[data-qi-chrome]) {
+    background-color: var(--qi-raised) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---- A4 Print Reset (Dark-to-Print Light Lock) ---- */
+@page {
+  size: A4 portrait;
+  margin: 16mm;
+}
+
+@media print {
+  :root,
+  [data-theme='dark'],
+  [data-resolved-theme='dark'],
+  [data-theme='system'] {
+    color-scheme: light !important;
+    --qi-paper: #ffffff !important;
+    --qi-page: #ffffff !important;
+    --qi-wash: #f5f5f5 !important;
+    --qi-card: #ffffff !important;
+    --qi-panel: #ffffff !important;
+    --qi-raised: #ffffff !important;
+    --qi-ink: #171717 !important;
+    --qi-muted: #404040 !important;
+    --qi-line: #bbbbbb !important;
+    --qi-accent: #171717 !important;
+    --qi-accent-soft: #f0f0ee !important;
+    --background: #ffffff !important;
+    --foreground: #171717 !important;
+  }
+
+  .qi-screen-only,
+  [data-slot='sidebar'],
+  header[data-qi-chrome] {
+    display: none !important;
+  }
+
+  [data-slot='sidebar-inset'] {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  main[data-qi-main] {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}

@@ -1,0 +1,475 @@
+/* =========================================================================
+   QìωíQ Design System — Foundations & Liquid Glass Optical Tokens
+   - Surface & Ink DNA: Bencho warm stone (#F7F7F6) & pure obsidian (#0A0A0A)
+     surfaces, 5-step ink ladder, and official easing curves
+   - Primary Accent Baseline: Achromatic high-contrast ink (#17181A light / #F4F3F1 dark)
+   - Web Optical Material: Shared WebGL2 Liquid Glass engine + Three.js
+     refractive controls with automatic CSS / Reduced Transparency fallbacks
+   - Typography: Source Sans 3 (Latin and Greek), PingFang SC / Noto Sans SC
+                 (Simplified Chinese), IBM Plex Mono (code)
+   ========================================================================= */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* ---- Typography (headings, text and code) ---- */
+  --qi-font-sans: 'Source Sans 3 Variable', 'PingFang SC', 'Noto Sans SC Variable', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --qi-font-head: var(--qi-font-sans);
+  --qi-font-display: var(--qi-font-sans);
+  --qi-font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* ---- Type roles ---- */
+  --qi-type-h1-size: clamp(32px, 5.8cqi, 46px);
+  --qi-type-h1-leading: 1.08;
+  --qi-type-h2-size: 24px;
+  --qi-type-h2-leading: 31px;
+  --qi-type-h3-size: 14px;
+  --qi-type-h3-leading: 20px;
+  --qi-type-h3-weight: 600;
+  --qi-type-title-size: 17px;
+  --qi-type-title-leading: 24px;
+  --qi-type-title-weight: 600;
+  --qi-type-body-size: 14px;
+  --qi-type-body-leading: 21px;
+  --qi-type-reading-size: 16px;
+  --qi-type-reading-leading: 26px;
+  --qi-type-small-size: 12px;
+  --qi-type-small-leading: 17px;
+  --qi-type-small-tracking: 0;
+  --qi-type-display-size: 21px;
+  --qi-type-display-leading: 28px;
+  --qi-input-size: 16px;
+  --qi-input-leading: 24px;
+
+  /* ---- RGB Channel Tokens ---- */
+  --qi-ink-rgb: 23, 24, 26;
+  --qi-surface-rgb: 247, 247, 246;
+  --qi-elev-rgb: 255, 255, 255;
+  --qi-shadow-rgb: 23, 24, 26;
+  --qi-pick-rgb: 23, 24, 26;
+
+  /* ---- Semantic Surfaces (Light — Warm Architectural Stone) ---- */
+  --qi-page: #f7f7f6;
+  --qi-paper: #ffffff;
+  --qi-menu: #f7f7f6;
+  --qi-wash: #f7f7f6;
+  --qi-wash-strong: #f1f1f0;
+  --qi-surface-3: #ecebe7;
+  --qi-board: #ffffff;
+  --qi-panel: #ffffff;
+  --qi-card: #ffffff;
+  --qi-raised: #ffffff;
+  --qi-solid: #0e0f11;
+  --qi-solid-ink: #f4f3f1;
+  --qi-paper-warm: #e9e7df;
+  --qi-popover: rgba(255, 255, 255, 0.90);
+  --qi-surface-glass: rgba(255, 255, 255, 0.78);
+
+  /* ---- 5-Step Ink Hierarchy (Light) ---- */
+  --qi-ink: #17181a;
+  --qi-ink-2: #3c3b37;
+  --qi-ink-3: #5c5b56;
+  --qi-ink-4: #6f6e68;
+  --qi-ink-5: #85847e;
+  --qi-muted: var(--qi-ink-3);
+  --qi-subtle: var(--qi-ink-4);
+  --qi-lock: #adaca6;
+
+  /* ---- Lines & Focus ---- */
+  --qi-line: rgba(23, 24, 26, 0.08);
+  --qi-line-strong: rgba(23, 24, 26, 0.14);
+  --qi-sidebar-line: transparent;
+  --qi-control-border: #787771;
+  --qi-focus: #17181a;
+  --qi-focus-ring: #17181a;
+
+  /* ---- Monochrome Primary & Interactive Accents ---- */
+  --qi-accent: #17181a;
+  --qi-accent-hover: #2d2e32;
+  --qi-accent-text: #17181a;
+  --qi-on-accent: #ffffff;
+  --qi-accent-soft: #ecebe7;
+  --qi-pick: #17181a;
+  --qi-guide: #ff3b6b;
+  --qi-signal: #17181a;
+  --qi-selection-bg: #17181a;
+  --qi-selection-ink: #ffffff;
+
+  /* ---- Semantic Status & Data Palette ---- */
+  --qi-info: #0d99ff;
+  --qi-success: #15803d;
+  --qi-success-text: #15803d;
+  --qi-warning: #875100;
+  --qi-danger: #9f1f1f;
+  --qi-danger-bg: #fff5f5;
+  --qi-danger-border: rgba(173, 55, 42, 0.20);
+  --qi-k-chat: #3d7bff;
+  --qi-k-files: #d77bf2;
+  --qi-k-tools: #ff7a1a;
+  --qi-k-sys: #ffbe1a;
+  --qi-k-mem: #34c759;
+
+  --qi-scrim: rgba(14, 15, 17, 0.36);
+  --qi-shadow-color: rgba(23, 24, 26, 0.14);
+
+  /* ---- Print tokens (light-locked across all screen themes) ---- */
+  --qi-print-paper: #ffffff;
+  --qi-print-surface: #f5f5f5;
+  --qi-print-ink: #171717;
+  --qi-print-muted: #404040;
+  --qi-print-accent: #171717;
+  --qi-print-accent-soft: #f0f0ee;
+  --qi-print-rule: #aaaaaa;
+
+  /* ---- Spacing (4px grid + Liquid Glass cohesion rules) ---- */
+  --qi-space-1: 4px;
+  --qi-space-2: 8px;
+  --qi-space-3: 12px;
+  --qi-space-4: 16px;
+  --qi-space-5: 24px;
+  --qi-space-6: 32px;
+  --qi-space-7: 40px;
+  --qi-space-8: 48px;
+  --qi-glass-gap-min: 8px;
+
+  /* ---- Control row heights & touch targets (one height per row) ---- */
+  --qi-height-xs: 28px;
+  --qi-height-sm: 32px;
+  --qi-height-md: 40px;
+  --qi-height-lg: 48px;
+  --qi-touch-min: 44px;
+
+  /* ---- Icon scale ---- */
+  --qi-icon-xs: 14px;
+  --qi-icon-sm: 16px;
+  --qi-icon: 18px;
+  --qi-icon-lg: 20px;
+  --qi-icon-xl: 24px;
+
+  /* ---- Shape (concentric corners + optical lenses) ---- */
+  --qi-radius-chip: 8px;
+  --qi-radius-item: 12px;
+  --qi-radius-row: 14px;
+  --qi-radius-field: 16px;
+  --qi-radius-card: 20px;
+  --qi-radius-panel: 24px;
+  --qi-radius-sheet: 28px;
+  --qi-radius-pill: 999px;
+
+  /* ---- Depth / Shade (5 steps from single overhead light source) ---- */
+  --qi-edge: inset 0 0 0 1px rgba(23, 24, 26, 0.045);
+  --qi-lift: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --qi-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --qi-shade-1: 0 1px 2px rgba(23, 24, 26, 0.05);
+  --qi-shade-2: 0 1px 2px rgba(23, 24, 26, 0.04), 0 4px 12px -2px rgba(23, 24, 26, 0.07);
+  --qi-shade-3: 0 2px 6px -1px rgba(23, 24, 26, 0.06), 0 12px 32px -8px rgba(23, 24, 26, 0.13);
+  --qi-shade-4: 0 4px 10px -2px rgba(23, 24, 26, 0.06), 0 24px 56px -12px rgba(23, 24, 26, 0.16);
+  --qi-shade-5: 0 8px 20px -4px rgba(23, 24, 26, 0.08), 0 40px 96px -16px rgba(23, 24, 26, 0.22);
+
+  /* ---- Liquid Glass Optical Tokens & CSS Frost Fallbacks ---- */
+  --glass-surface: var(--qi-wash);
+  --qi-glass-tint-clear: rgba(255, 255, 255, 0.60);
+  --qi-glass-tint-card: rgba(255, 255, 255, 0.85);
+  --qi-glass-tint-pane: rgba(255, 255, 255, 0.60);
+  --qi-glass-tint-brand: rgba(23, 24, 26, 0.90);
+  --qi-glass-blur-card: 3px;
+  --qi-glass-blur-pane: 10.25px;
+  --qi-glass-saturation: 1.5;
+  --qi-glass-bend-depth: 0.7;
+  --qi-glass-bend-curve: 12;
+  --qi-glass-rim-border: rgba(0, 0, 0, 0.08);
+  --qi-glass-dim: rgba(0, 0, 0, 0.30);
+
+  --qi-frost-thin: rgba(255, 255, 255, 0.62);
+  --qi-frost: rgba(255, 255, 255, 0.78);
+  --qi-frost-thick: rgba(255, 255, 255, 0.92);
+  --qi-frost-tint: rgba(236, 235, 231, 0.84);
+  --qi-frost-blur-thin: blur(12px) saturate(1.4);
+  --qi-frost-blur: blur(24px) saturate(1.6);
+  --qi-frost-blur-thick: blur(40px) saturate(1.8);
+
+  /* ---- Motion (Bencho Curves + Liquid Glass Tempo) ---- */
+  --qi-ease-settle: cubic-bezier(0.24, 1.34, 0.38, 1);
+  --qi-ease-glide: cubic-bezier(0.32, 0.72, 0.24, 1);
+  --qi-ease-rise: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --qi-ease-fall: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+  --qi-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --qi-ease-in: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --qi-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --qi-ease-overshoot: cubic-bezier(0.24, 1.34, 0.38, 1);
+  --qi-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --qi-dur-instant: 120ms;
+  --qi-dur-fast: 200ms;
+  --qi-dur-base: 300ms;
+  --qi-dur-slow: 480ms;
+  --qi-dur-emphasis: 720ms;
+  --qi-press-scale: 0.97;
+
+  /* ---- Semantic Bridge ---- */
+  --background: var(--qi-paper);
+  --foreground: var(--qi-ink);
+  --card: var(--qi-card);
+  --card-foreground: var(--qi-ink);
+  --popover: var(--qi-popover);
+  --popover-foreground: var(--qi-ink);
+  --primary: var(--qi-accent);
+  --primary-foreground: var(--qi-on-accent);
+  --secondary: var(--qi-wash);
+  --secondary-foreground: var(--qi-ink);
+  --muted: var(--qi-wash);
+  --muted-foreground: var(--qi-muted);
+  --accent: var(--qi-wash);
+  --accent-foreground: var(--qi-ink);
+  --destructive: var(--qi-danger);
+  --destructive-foreground: #ffffff;
+  --border: var(--qi-line);
+  --input: var(--qi-control-border);
+  --ring: var(--qi-focus);
+  --sidebar: var(--qi-menu);
+  --sidebar-foreground: var(--qi-ink);
+  --sidebar-primary: var(--qi-accent);
+  --sidebar-primary-foreground: var(--qi-on-accent);
+  --sidebar-accent: var(--qi-wash-strong);
+  --sidebar-accent-foreground: var(--qi-ink);
+  --sidebar-border: var(--qi-sidebar-line);
+  --sidebar-ring: var(--qi-focus);
+  --radius: var(--qi-radius-field);
+
+  interpolate-size: allow-keywords;
+}
+
+/* Each explicit language boundary restores the default before applying local rules. */
+:root,
+[lang] {
+  --qi-type-h1-tracking: -0.032em;
+  --qi-type-h2-tracking: -0.024em;
+  --qi-type-h3-tracking: -0.015em;
+  --qi-type-title-tracking: -0.015em;
+  --qi-type-body-tracking: -0.008em;
+}
+
+:lang(zh) {
+  --qi-type-h1-tracking: 0;
+  --qi-type-h2-tracking: 0;
+  --qi-type-h3-tracking: 0;
+  --qi-type-title-tracking: 0;
+  --qi-type-body-tracking: 0;
+}
+
+/* ---- Dark theme (Pure Obsidian #0A0A0A -> #0F0F0F -> #181818 -> #202020) ---- */
+[data-theme='dark'],
+[data-resolved-theme='dark'] {
+  color-scheme: dark;
+  --qi-ink-rgb: 255, 255, 255;
+  --qi-surface-rgb: 15, 15, 15;
+  --qi-elev-rgb: 32, 32, 32;
+  --qi-shadow-rgb: 0, 0, 0;
+  --qi-pick-rgb: 244, 243, 241;
+
+  --qi-page: #0a0a0a;
+  --qi-paper: #0a0a0a;
+  --qi-menu: #0f0f0f;
+  --qi-wash: #141414;
+  --qi-wash-strong: #202020;
+  --qi-surface-3: #262626;
+  --qi-board: #1a1a1a;
+  --qi-panel: #121212;
+  --qi-card: #181818;
+  --qi-raised: #222222;
+  --qi-solid: #f4f3f1;
+  --qi-solid-ink: #0a0a0a;
+  --qi-popover: #181818;
+  --qi-surface-glass: rgba(18, 18, 18, 0.78);
+
+  /* 5-step dark ink ladder */
+  --qi-ink: #ffffff;
+  --qi-ink-2: #b4b4b4;
+  --qi-ink-3: #9a9a9a;
+  --qi-ink-4: #828282;
+  --qi-ink-5: #6b6b6b;
+  --qi-muted: var(--qi-ink-3);
+  --qi-subtle: var(--qi-ink-4);
+  --qi-lock: #525252;
+
+  --qi-line: rgba(255, 255, 255, 0.09);
+  --qi-line-strong: rgba(255, 255, 255, 0.16);
+  --qi-sidebar-line: transparent;
+  --qi-control-border: #767676;
+  --qi-focus: #e5e5e3;
+  --qi-focus-ring: #e5e5e3;
+
+  --qi-accent: #f4f3f1;
+  --qi-accent-hover: #ffffff;
+  --qi-accent-text: #f4f3f1;
+  --qi-on-accent: #0a0a0a;
+  --qi-accent-soft: #242424;
+  --qi-pick: #f4f3f1;
+  --qi-guide: #ff5c84;
+  --qi-selection-bg: #f4f3f1;
+  --qi-selection-ink: #0a0a0a;
+
+  --qi-info: #3aa9ff;
+  --qi-success: #34d17a;
+  --qi-success-text: #34d17a;
+  --qi-warning: #ffd08a;
+  --qi-danger: #ff9d94;
+  --qi-danger-bg: #261616;
+  --qi-danger-border: rgba(255, 120, 105, 0.28);
+  --destructive-foreground: #0a0a0a;
+
+  --qi-scrim: rgba(0, 0, 0, 0.62);
+  --qi-shadow-color: rgba(0, 0, 0, 0.56);
+
+  /* Dark separates cleanly by tone + crisp inner 1px hairline */
+  --qi-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --qi-lift: inset 0 1px 0 transparent;
+  --qi-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --qi-shade-1: 0 0 0 0 transparent;
+  --qi-shade-2: 0 0 0 0 transparent;
+  --qi-shade-3: 0 0 0 0 transparent;
+  --qi-shade-4: 0 0 0 0 transparent;
+  --qi-shade-5: 0 0 0 0 transparent;
+
+  /* Dark Liquid Glass optical tokens */
+  --glass-surface: var(--qi-wash);
+  --qi-glass-tint-clear: rgba(255, 255, 255, 0.10);
+  --qi-glass-tint-card: rgba(40, 40, 40, 0.62);
+  --qi-glass-tint-pane: rgba(0, 0, 0, 0.60);
+  --qi-glass-tint-brand: rgba(244, 243, 241, 0.92);
+  --qi-glass-rim-border: rgba(255, 255, 255, 0.45);
+  --qi-glass-dim: rgba(0, 0, 0, 0.45);
+
+  --qi-frost-thin: rgba(18, 18, 22, 0.58);
+  --qi-frost: rgba(20, 20, 24, 0.80);
+  --qi-frost-thick: rgba(20, 20, 24, 0.92);
+  --qi-frost-tint: rgba(34, 34, 34, 0.84);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] {
+    color-scheme: dark;
+    --qi-ink-rgb: 255, 255, 255;
+    --qi-surface-rgb: 15, 15, 15;
+    --qi-elev-rgb: 32, 32, 32;
+    --qi-shadow-rgb: 0, 0, 0;
+    --qi-pick-rgb: 244, 243, 241;
+    --qi-page: #0a0a0a;
+    --qi-paper: #0a0a0a;
+    --qi-menu: #0f0f0f;
+    --qi-wash: #141414;
+    --qi-wash-strong: #202020;
+    --qi-surface-3: #262626;
+    --qi-board: #1a1a1a;
+    --qi-panel: #121212;
+    --qi-card: #181818;
+    --qi-raised: #222222;
+    --qi-solid: #f4f3f1;
+    --qi-solid-ink: #0a0a0a;
+    --qi-popover: #181818;
+    --qi-ink: #ffffff;
+    --qi-ink-2: #b4b4b4;
+    --qi-ink-3: #9a9a9a;
+    --qi-ink-4: #828282;
+    --qi-ink-5: #6b6b6b;
+    --qi-muted: var(--qi-ink-3);
+    --qi-subtle: var(--qi-ink-4);
+    --qi-line: rgba(255, 255, 255, 0.09);
+    --qi-line-strong: rgba(255, 255, 255, 0.16);
+    --qi-control-border: #767676;
+    --qi-focus: #e5e5e3;
+    --qi-focus-ring: #e5e5e3;
+    --qi-accent: #f4f3f1;
+    --qi-accent-hover: #ffffff;
+    --qi-accent-text: #f4f3f1;
+    --qi-on-accent: #0a0a0a;
+    --qi-accent-soft: #242424;
+    --qi-pick: #f4f3f1;
+    --qi-guide: #ff5c84;
+    --qi-success: #34d17a;
+    --qi-success-text: #34d17a;
+    --qi-danger: #ff9d94;
+    --qi-danger-bg: #261616;
+    --qi-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --qi-lift: inset 0 1px 0 transparent;
+    --qi-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --qi-shade-1: 0 0 0 0 transparent;
+    --qi-shade-2: 0 0 0 0 transparent;
+    --qi-shade-3: 0 0 0 0 transparent;
+    --qi-shade-4: 0 0 0 0 transparent;
+    --qi-shade-5: 0 0 0 0 transparent;
+    --glass-surface: var(--qi-wash);
+    --qi-glass-tint-clear: rgba(255, 255, 255, 0.10);
+    --qi-glass-tint-card: rgba(40, 40, 40, 0.62);
+    --qi-glass-tint-pane: rgba(0, 0, 0, 0.60);
+    --qi-glass-tint-brand: rgba(244, 243, 241, 0.92);
+    --qi-glass-rim-border: rgba(255, 255, 255, 0.45);
+    --qi-frost-thin: rgba(18, 18, 22, 0.58);
+    --qi-frost: rgba(20, 20, 24, 0.80);
+    --qi-frost-thick: rgba(20, 20, 24, 0.92);
+    --qi-frost-tint: rgba(34, 34, 34, 0.84);
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --qi-type-reading-size: 15px;
+    --qi-type-reading-leading: 24px;
+    --qi-type-display-size: 19px;
+    --qi-type-display-leading: 26px;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --qi-height-xs: var(--qi-touch-min);
+    --qi-height-sm: var(--qi-touch-min);
+    --qi-height-md: var(--qi-touch-min);
+    --qi-height-lg: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --qi-dur-instant: 1ms;
+    --qi-dur-fast: 1ms;
+    --qi-dur-base: 1ms;
+    --qi-dur-slow: 1ms;
+    --qi-dur-emphasis: 1ms;
+    --qi-press-scale: 1;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme='dark'],
+  [data-resolved-theme='dark'],
+  [data-theme='system'] {
+    --qi-popover: var(--qi-raised);
+    --qi-glass-tint-clear: var(--qi-raised);
+    --qi-glass-tint-card: var(--qi-raised);
+    --qi-glass-tint-pane: var(--qi-raised);
+    --qi-frost-thin: var(--qi-raised);
+    --qi-frost: var(--qi-raised);
+    --qi-frost-thick: var(--qi-raised);
+    --qi-frost-tint: var(--qi-accent-soft);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme='dark'],
+  [data-resolved-theme='dark'],
+  [data-theme='system'] {
+    --qi-popover: var(--qi-raised);
+    --qi-glass-tint-clear: var(--qi-raised);
+    --qi-glass-tint-card: var(--qi-raised);
+    --qi-glass-tint-pane: var(--qi-raised);
+    --qi-frost-thin: var(--qi-raised);
+    --qi-frost: var(--qi-raised);
+    --qi-frost-thick: var(--qi-raised);
+    --qi-frost-tint: var(--qi-accent-soft);
+    --qi-edge: inset 0 0 0 1px var(--qi-control-border);
+    --qi-line: var(--qi-control-border);
+  }
+}
