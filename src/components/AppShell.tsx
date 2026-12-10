@@ -411,7 +411,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 material="clear"
                 pull={false}
                 className="gap-1.5 px-3"
-                aria-label="配置 DeepSeek 划词 AI 解释与翻译"
+                aria-label="DeepSeek 接口配置"
                 onClick={() => setAiSettingsOpen(true)}
               >
                 <span
@@ -421,7 +421,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   }`}
                 />
                 <Sparkles className="size-3.5" aria-hidden="true" />
-                <span className="hidden text-xs xl:inline">划词 AI</span>
+                <span className="hidden text-xs xl:inline">DeepSeek</span>
               </Button>
 
               <Button
@@ -477,10 +477,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <VideoDialog />
       <CommandSearch />
-      <SelectionAiToolbar
-        pageTitle={meta.title}
-        onOpenSettings={() => setAiSettingsOpen(true)}
-      />
+      <SelectionAiToolbar pageTitle={meta.title} />
       <DeepSeekSettingsDialog open={aiSettingsOpen} onOpenChange={setAiSettingsOpen} />
 
       <Toaster

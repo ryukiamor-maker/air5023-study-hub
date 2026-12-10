@@ -169,7 +169,7 @@ export function DeepSeekSettingsDialog({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <Sparkles className="size-4 shrink-0 text-foreground" aria-hidden="true" />
-                <DialogTitle className="text-base">DeepSeek 划词 AI 配置</DialogTitle>
+                <DialogTitle className="text-base">DeepSeek 接口配置</DialogTitle>
                 {hasBrowserKey ? (
                   <StatusBadge
                     variant="accent"
@@ -199,7 +199,7 @@ export function DeepSeekSettingsDialog({
                 )}
               </div>
               <DialogDescription className="mt-1! text-[13px]">
-                配置页面划词「AI 解释」与「翻译英文」所使用的 DeepSeek 模型与接口参数。
+                配置页面划词「问答」与「翻译英文」所使用的 DeepSeek 模型与接口参数。
               </DialogDescription>
             </div>
             <DialogClose
@@ -377,7 +377,7 @@ export function DeepSeekSettingsDialog({
 
                     <Field>
                       <FieldLabel htmlFor="deepseek-explain-prompt">
-                        划词「AI 解释」系统提示词
+                        划词「问答」系统提示词
                       </FieldLabel>
                       <Textarea
                         id="deepseek-explain-prompt"

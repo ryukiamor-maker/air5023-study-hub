@@ -7,25 +7,21 @@ import {
   CircleAlert,
   Copy,
   Globe,
-  Lock,
+  MessageSquareText,
   Pause,
   Quote,
   RotateCw,
-  Settings,
-  Sparkles,
+  Send,
   X,
 } from '@/registry/qi/lib/icons';
-import { StatusBadge } from '@/registry/qi/ui/badge';
-import { Input } from '@/registry/qi/ui/input';
 import { cn } from '@/registry/qi/lib/cn';
 import { QI_REDUCED, QI_SPRING } from '@/src/motion';
 import {
   DeepSeekApiError,
   streamDeepSeekSelection,
   useDeepSeekConfig,
-  type DeepSeekConfig,
+  type DeepSeekChatTurn,
   type DeepSeekErrorCode,
-  type DeepSeekModel,
   type SelectionActionMode,
 } from '@/src/lib/deepseek';
 import { RichMarkdownMath } from '@/src/components/RichMarkdownMath';
@@ -45,18 +41,26 @@ interface SelectionSnapshot {
   placement: 'top' | 'bottom';
 }
 
-interface ModeResultState {
+interface TranslateResultState {
   status: 'idle' | 'streaming' | 'done' | 'stopped' | 'error';
   content: string;
   reasoning: string;
   errorMessage?: string;
   errorCode?: DeepSeekErrorCode;
   durationMs?: number;
-  model?: DeepSeekModel;
-  viaLocalProxy?: boolean;
 }
 
-const EMPTY_MODE_STATE: ModeResultState = {
+interface QaTurnItem {
+  id: number;
+  question: string;
+  answer: string;
+  reasoning: string;
+  status: 'streaming' | 'done' | 'stopped' | 'error';
+  errorMessage?: string;
+  durationMs?: number;
+}
+
+const EMPTY_TRANSLATE_STATE: TranslateResultState = {
   status: 'idle',
   content: '',
   reasoning: '',
@@ -265,27 +269,21 @@ function computeClampedPosition(
 
 export interface SelectionAiToolbarProps {
   pageTitle: string;
-  onOpenSettings: () => void;
 }
 
-export function SelectionAiToolbar({
-  pageTitle,
-  onOpenSettings,
-}: SelectionAiToolbarProps) {
+export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
   const reducedMotion = useReducedMotion();
-  const { config, hasUsableKey, localProxyReady, saveConfig } = useDeepSeekConfig();
+  const { config, localProxyReady } = useDeepSeekConfig();
 
   const [snapshot, setSnapshot] = React.useState<SelectionSnapshot | null>(null);
   const [view, setView] = React.useState<'pill' | 'card'>('pill');
   const [activeMode, setActiveMode] = React.useState<SelectionActionMode>('explain');
-  const [results, setResults] = React.useState<Record<SelectionActionMode, ModeResultState>>({
-    explain: EMPTY_MODE_STATE,
-    translate: EMPTY_MODE_STATE,
-  });
-  const [reasoningOpen, setReasoningOpen] = React.useState(false);
-  const [copied, setCopied] = React.useState(false);
-  const [inlineKey, setInlineKey] = React.useState('');
-  const [inlineKeyError, setInlineKeyError] = React.useState('');
+  const [qaTurns, setQaTurns] = React.useState<QaTurnItem[]>([]);
+  const [questionDraft, setQuestionDraft] = React.useState('');
+  const [translateResult, setTranslateResult] =
+    React.useState<TranslateResultState>(EMPTY_TRANSLATE_STATE);
+  const [openReasoningIds, setOpenReasoningIds] = React.useState<Record<string, boolean>>({});
+  const [copiedId, setCopiedId] = React.useState<string | null>(null);
   const [coords, setCoords] = React.useState<{
     left: number;
     top: number;
@@ -293,14 +291,19 @@ export function SelectionAiToolbar({
   }>({ left: VIEWPORT_MARGIN, top: VIEWPORT_MARGIN, placement: 'top' });
 
   const surfaceRef = React.useRef<HTMLDivElement | null>(null);
+  const questionInputRef = React.useRef<HTMLInputElement | null>(null);
+  const qaScrollRef = React.useRef<HTMLDivElement | null>(null);
   const abortRef = React.useRef<AbortController | null>(null);
   const selectionSeqRef = React.useRef(0);
   const requestSeqRef = React.useRef(0);
-  const pendingAutoRunRef = React.useRef<SelectionActionMode | null>(null);
+  const qaTurnSeqRef = React.useRef(0);
+  const isComposingRef = React.useRef(false);
   const viewRef = React.useRef(view);
   viewRef.current = view;
   const snapshotRef = React.useRef(snapshot);
   snapshotRef.current = snapshot;
+  const qaTurnsRef = React.useRef(qaTurns);
+  qaTurnsRef.current = qaTurns;
 
   const abortStream = React.useCallback(() => {
     abortRef.current?.abort();
@@ -309,13 +312,13 @@ export function SelectionAiToolbar({
 
   const dismissAll = React.useCallback(() => {
     abortStream();
-    pendingAutoRunRef.current = null;
     setSnapshot(null);
     setView('pill');
-    setResults({ explain: EMPTY_MODE_STATE, translate: EMPTY_MODE_STATE });
-    setReasoningOpen(false);
-    setCopied(false);
-    setInlineKeyError('');
+    setQaTurns([]);
+    setQuestionDraft('');
+    setTranslateResult(EMPTY_TRANSLATE_STATE);
+    setOpenReasoningIds({});
+    setCopiedId(null);
   }, [abortStream]);
 
   // Dismiss cleanly when navigating to a different study page
@@ -328,130 +331,108 @@ export function SelectionAiToolbar({
     return () => abortStream();
   }, [abortStream]);
 
-  const runSelectionRequest = React.useCallback(
-    async (
-      mode: SelectionActionMode,
-      targetSnapshot: SelectionSnapshot,
-      overrideConfig?: DeepSeekConfig,
-    ) => {
+  // Auto-focus question input whenever switching into Q&A card view
+  React.useEffect(() => {
+    if (view === 'card' && activeMode === 'explain' && snapshot) {
+      const id = window.setTimeout(() => {
+        questionInputRef.current?.focus();
+      }, 40);
+      return () => window.clearTimeout(id);
+    }
+    return undefined;
+  }, [view, activeMode, snapshot]);
+
+  // Keep Q&A thread scrolled to latest token during streaming
+  React.useEffect(() => {
+    if (activeMode !== 'explain' || qaTurns.length === 0) return;
+    const el = qaScrollRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [activeMode, qaTurns]);
+
+  const runTranslateRequest = React.useCallback(
+    async (targetSnapshot: SelectionSnapshot) => {
       abortStream();
-      const effectiveConfig = overrideConfig ?? config;
-      const canProceed =
-        Boolean(effectiveConfig.apiKey.trim()) || localProxyReady;
+      const canProceed = Boolean(config.apiKey.trim()) || localProxyReady;
 
       if (!canProceed) {
-        pendingAutoRunRef.current = mode;
-        setResults((prev) => ({
-          ...prev,
-          [mode]: {
-            status: 'error',
-            content: '',
-            reasoning: '',
-            errorCode: 'MISSING_API_KEY',
-            errorMessage: '尚未配置 DeepSeek API Key。',
-          },
-        }));
+        setTranslateResult({
+          status: 'error',
+          content: '',
+          reasoning: '',
+          errorCode: 'MISSING_API_KEY',
+          errorMessage: '尚未配置 DeepSeek 密钥，请先在页面右上角完成配置。',
+        });
         return;
       }
 
-      pendingAutoRunRef.current = null;
       const controller = new AbortController();
       abortRef.current = controller;
       const myReqId = ++requestSeqRef.current;
 
-      setCopied(false);
-      setReasoningOpen(false);
-      setResults((prev) => ({
-        ...prev,
-        [mode]: {
-          status: 'streaming',
-          content: '',
-          reasoning: '',
-          model: effectiveConfig.model,
-        },
-      }));
+      setCopiedId(null);
+      setTranslateResult({
+        status: 'streaming',
+        content: '',
+        reasoning: '',
+      });
 
       try {
         const res = await streamDeepSeekSelection({
-          mode,
+          mode: 'translate',
           selectedText: targetSnapshot.selectedText,
           contextSnippet: targetSnapshot.contextSnippet,
           pageTitle,
-          config: effectiveConfig,
+          config,
           signal: controller.signal,
           onChunk: (_delta, fullText) => {
             if (requestSeqRef.current !== myReqId) return;
-            setResults((prev) => ({
+            setTranslateResult((prev) => ({
               ...prev,
-              [mode]: {
-                ...prev[mode],
-                status: 'streaming',
-                content: fullText,
-              },
+              status: 'streaming',
+              content: fullText,
             }));
           },
           onReasoningChunk: (_delta, fullReasoning) => {
             if (requestSeqRef.current !== myReqId) return;
-            setResults((prev) => ({
+            setTranslateResult((prev) => ({
               ...prev,
-              [mode]: {
-                ...prev[mode],
-                status: 'streaming',
-                reasoning: fullReasoning,
-              },
+              status: 'streaming',
+              reasoning: fullReasoning,
             }));
           },
         });
 
         if (requestSeqRef.current !== myReqId) return;
-        setResults((prev) => ({
-          ...prev,
-          [mode]: {
-            status: 'done',
-            content: res.content,
-            reasoning: res.reasoning,
-            durationMs: res.durationMs,
-            model: res.model,
-            viaLocalProxy: res.viaLocalProxy,
-          },
-        }));
+        setTranslateResult({
+          status: 'done',
+          content: res.content,
+          reasoning: res.reasoning,
+          durationMs: res.durationMs,
+        });
       } catch (err) {
         if (requestSeqRef.current !== myReqId) return;
 
         if (err instanceof DeepSeekApiError && err.code === 'ABORTED') {
-          setResults((prev) => {
-            const current = prev[mode];
-            if (current.content || current.reasoning) {
-              return {
-                ...prev,
-                [mode]: { ...current, status: 'stopped' },
-              };
-            }
-            return {
-              ...prev,
-              [mode]: EMPTY_MODE_STATE,
-            };
-          });
+          setTranslateResult((prev) =>
+            prev.content || prev.reasoning
+              ? { ...prev, status: 'stopped' }
+              : EMPTY_TRANSLATE_STATE,
+          );
           return;
         }
 
         const code: DeepSeekErrorCode =
           err instanceof DeepSeekApiError ? err.code : 'NETWORK';
         const message =
-          err instanceof Error ? err.message : '请求失败，请检查网络连接或 API 配置。';
+          err instanceof Error ? err.message : '请求失败，请稍后重试。';
 
-        if (code === 'MISSING_API_KEY') {
-          pendingAutoRunRef.current = mode;
-        }
-
-        setResults((prev) => ({
+        setTranslateResult((prev) => ({
           ...prev,
-          [mode]: {
-            ...prev[mode],
-            status: 'error',
-            errorCode: code,
-            errorMessage: message,
-          },
+          status: 'error',
+          errorCode: code,
+          errorMessage: message,
         }));
       } finally {
         if (abortRef.current === controller) {
@@ -462,19 +443,137 @@ export function SelectionAiToolbar({
     [abortStream, config, localProxyReady, pageTitle],
   );
 
-  // If user configured a key in DeepSeekSettingsDialog while card was waiting for a key, auto-run!
-  React.useEffect(() => {
-    if (
-      view === 'card' &&
-      snapshot &&
-      hasUsableKey &&
-      pendingAutoRunRef.current !== null
-    ) {
-      const modeToRun = pendingAutoRunRef.current;
-      pendingAutoRunRef.current = null;
-      void runSelectionRequest(modeToRun, snapshot);
-    }
-  }, [hasUsableKey, view, snapshot, runSelectionRequest]);
+  const runQaTurn = React.useCallback(
+    async (
+      targetSnapshot: SelectionSnapshot,
+      rawQuestion: string,
+      priorTurns: QaTurnItem[],
+    ) => {
+      abortStream();
+      const question = rawQuestion.trim() || '请简明清晰地解释这段内容';
+      const turnId = ++qaTurnSeqRef.current;
+
+      const canProceed = Boolean(config.apiKey.trim()) || localProxyReady;
+      if (!canProceed) {
+        setQaTurns([
+          ...priorTurns,
+          {
+            id: turnId,
+            question,
+            answer: '',
+            reasoning: '',
+            status: 'error',
+            errorMessage: '尚未配置 DeepSeek 密钥，请先在页面右上角完成配置。',
+          },
+        ]);
+        return;
+      }
+
+      const history: DeepSeekChatTurn[] = [];
+      for (const turn of priorTurns) {
+        if ((turn.status === 'done' || turn.status === 'stopped') && turn.answer.trim()) {
+          history.push({ role: 'user', content: turn.question });
+          history.push({ role: 'assistant', content: turn.answer });
+        }
+      }
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const myReqId = ++requestSeqRef.current;
+
+      setCopiedId(null);
+      setQaTurns([
+        ...priorTurns,
+        {
+          id: turnId,
+          question,
+          answer: '',
+          reasoning: '',
+          status: 'streaming',
+        },
+      ]);
+
+      try {
+        const res = await streamDeepSeekSelection({
+          mode: 'explain',
+          selectedText: targetSnapshot.selectedText,
+          userQuestion: question,
+          history,
+          contextSnippet: targetSnapshot.contextSnippet,
+          pageTitle,
+          config,
+          signal: controller.signal,
+          onChunk: (_delta, fullText) => {
+            if (requestSeqRef.current !== myReqId) return;
+            setQaTurns((prev) =>
+              prev.map((t) =>
+                t.id === turnId
+                  ? { ...t, status: 'streaming', answer: fullText }
+                  : t,
+              ),
+            );
+          },
+          onReasoningChunk: (_delta, fullReasoning) => {
+            if (requestSeqRef.current !== myReqId) return;
+            setQaTurns((prev) =>
+              prev.map((t) =>
+                t.id === turnId
+                  ? { ...t, status: 'streaming', reasoning: fullReasoning }
+                  : t,
+              ),
+            );
+          },
+        });
+
+        if (requestSeqRef.current !== myReqId) return;
+        setQaTurns((prev) =>
+          prev.map((t) =>
+            t.id === turnId
+              ? {
+                  ...t,
+                  status: 'done',
+                  answer: res.content,
+                  reasoning: res.reasoning,
+                  durationMs: res.durationMs,
+                }
+              : t,
+          ),
+        );
+      } catch (err) {
+        if (requestSeqRef.current !== myReqId) return;
+
+        if (err instanceof DeepSeekApiError && err.code === 'ABORTED') {
+          setQaTurns((prev) =>
+            prev.map((t) =>
+              t.id === turnId
+                ? {
+                    ...t,
+                    status: 'stopped',
+                    answer: t.answer || '已停止生成。',
+                  }
+                : t,
+            ),
+          );
+          return;
+        }
+
+        const message =
+          err instanceof Error ? err.message : '请求失败，请稍后重试。';
+        setQaTurns((prev) =>
+          prev.map((t) =>
+            t.id === turnId
+              ? { ...t, status: 'error', errorMessage: message }
+              : t,
+          ),
+        );
+      } finally {
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+        }
+      }
+    },
+    [abortStream, config, localProxyReady, pageTitle],
+  );
 
   // Listen for document text selections (`mouseup`, `keyup`, `touchend`)
   React.useEffect(() => {
@@ -491,13 +590,13 @@ export function SelectionAiToolbar({
         const next = readSelectionSnapshot(++selectionSeqRef.current);
         if (next) {
           abortStream();
-          pendingAutoRunRef.current = null;
           setSnapshot(next);
           setView('pill');
-          setResults({ explain: EMPTY_MODE_STATE, translate: EMPTY_MODE_STATE });
-          setReasoningOpen(false);
-          setCopied(false);
-          setInlineKeyError('');
+          setQaTurns([]);
+          setQuestionDraft('');
+          setTranslateResult(EMPTY_TRANSLATE_STATE);
+          setOpenReasoningIds({});
+          setCopiedId(null);
         } else if (viewRef.current === 'pill' && snapshotRef.current) {
           setSnapshot(null);
         }
@@ -517,7 +616,6 @@ export function SelectionAiToolbar({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       if (!snapshotRef.current) return;
-      // If a modal dialog (e.g. DeepSeekSettingsDialog) is open on top, let it handle Escape first
       if (document.querySelector('[role="dialog"]')) return;
       event.preventDefault();
       dismissAll();
@@ -539,7 +637,7 @@ export function SelectionAiToolbar({
     };
   }, [abortStream, dismissAll]);
 
-  // Dismiss idle pill if user scrolls the reading pane (keeps expanded card anchored so users can scroll while reading)
+  // Dismiss idle pill if user scrolls the reading pane
   React.useEffect(() => {
     if (!snapshot || view !== 'pill') return;
 
@@ -557,8 +655,8 @@ export function SelectionAiToolbar({
 
     const updatePosition = () => {
       const el = surfaceRef.current;
-      const fallbackWidth = view === 'card' ? Math.min(440, window.innerWidth - 24) : 256;
-      const fallbackHeight = view === 'card' ? 320 : 42;
+      const fallbackWidth = view === 'card' ? Math.min(440, window.innerWidth - 24) : 204;
+      const fallbackHeight = view === 'card' ? 300 : 42;
       const width = el ? el.offsetWidth || fallbackWidth : fallbackWidth;
       const height = el ? el.offsetHeight || fallbackHeight : fallbackHeight;
       const next = computeClampedPosition(snapshot, width, height);
@@ -587,57 +685,51 @@ export function SelectionAiToolbar({
     if (!snapshot) return;
     setActiveMode(mode);
     setView('card');
-    setCopied(false);
+    setCopiedId(null);
 
-    const cached = results[mode];
-    if (cached.status === 'done' && cached.content) {
-      return;
+    if (mode === 'translate') {
+      if (translateResult.status === 'done' && translateResult.content) return;
+      if (translateResult.status === 'streaming') return;
+      void runTranslateRequest(snapshot);
     }
-    if (cached.status === 'streaming') {
-      return;
-    }
-    void runSelectionRequest(mode, snapshot);
   };
 
-  const handleRegenerate = () => {
-    if (!snapshot) return;
-    void runSelectionRequest(activeMode, snapshot);
-  };
-
-  const handleInlineKeySubmit = (event: React.FormEvent) => {
+  const handleQaSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    const trimmed = inlineKey.trim();
-    if (!trimmed) {
-      setInlineKeyError('请先粘贴以 sk- 开头的 DeepSeek API Key');
-      return;
-    }
-    setInlineKeyError('');
-    const saved = saveConfig({ apiKey: trimmed });
-    setInlineKey('');
-    if (snapshot) {
-      void runSelectionRequest(activeMode, snapshot, saved);
-    }
+    if (!snapshot) return;
+    if (qaTurns.some((t) => t.status === 'streaming')) return;
+    const q = questionDraft.trim();
+    if (!q && qaTurns.length > 0) return;
+    setQuestionDraft('');
+    void runQaTurn(snapshot, q, qaTurnsRef.current);
   };
 
-  const handleCopy = async () => {
-    const text = results[activeMode].content.trim();
-    if (!text) return;
+  const handleRetryQaTurn = (turnIndex: number) => {
+    if (!snapshot) return;
+    const target = qaTurns[turnIndex];
+    if (!target) return;
+    const prior = qaTurns.slice(0, turnIndex);
+    void runQaTurn(snapshot, target.question, prior);
+  };
+
+  const handleCopyText = async (id: string, text: string) => {
+    const cleaned = text.trim();
+    if (!cleaned) return;
     try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      await navigator.clipboard.writeText(cleaned);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((curr) => (curr === id ? null : curr)), 1800);
     } catch {
-      // Fallback copy for restricted clipboard contexts
       const ta = document.createElement('textarea');
-      ta.value = text;
+      ta.value = cleaned;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
       try {
         document.execCommand('copy');
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1800);
+        setCopiedId(id);
+        window.setTimeout(() => setCopiedId((curr) => (curr === id ? null : curr)), 1800);
       } finally {
         ta.remove();
       }
@@ -646,11 +738,7 @@ export function SelectionAiToolbar({
 
   if (typeof document === 'undefined') return null;
 
-  const currentResult = results[activeMode];
-  const needsKeySetup =
-    !hasUsableKey || currentResult.errorCode === 'MISSING_API_KEY';
-  const activeModel = currentResult.model ?? config.model;
-  const modelShortTag = activeModel === 'deepseek-reasoner' ? 'R1' : 'V3';
+  const isQaStreaming = qaTurns.some((t) => t.status === 'streaming');
   const hasMathInQuote = Boolean(snapshot?.selectedText.includes('$'));
 
   return createPortal(
@@ -664,7 +752,7 @@ export function SelectionAiToolbar({
             key={`pill-${snapshot.id}`}
             ref={surfaceRef}
             role="toolbar"
-            aria-label="DeepSeek 划词 AI 工具栏"
+            aria-label="划词工具栏"
             initial={
               reducedMotion
                 ? { opacity: 0 }
@@ -694,8 +782,8 @@ export function SelectionAiToolbar({
               onClick={() => handleOpenMode('explain')}
               className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-foreground/[0.07] active:scale-[0.97]"
             >
-              <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>AI 解释</span>
+              <MessageSquareText className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>问答</span>
             </button>
 
             <span
@@ -712,35 +800,6 @@ export function SelectionAiToolbar({
               <Globe className="size-3.5 shrink-0" aria-hidden="true" />
               <span>翻译英文</span>
             </button>
-
-            <span
-              aria-hidden="true"
-              className="mx-0.5 h-3.5 w-px shrink-0 bg-foreground/15"
-            />
-
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={onOpenSettings}
-              aria-label="配置 DeepSeek API"
-              title={
-                hasUsableKey
-                  ? localProxyReady && !config.apiKey.trim()
-                    ? 'DeepSeek 本地代理已就绪（点击配置）'
-                    : 'DeepSeek 已配置（点击修改）'
-                  : '点击配置 DeepSeek API Key'
-              }
-              className="relative inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-[background-color,color,transform] duration-150 hover:bg-foreground/[0.07] hover:text-foreground active:scale-[0.94]"
-            >
-              <Settings className="size-3.5" aria-hidden="true" />
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'absolute top-1.5 right-1.5 size-1.5 rounded-full ring-2 ring-background',
-                  hasUsableKey ? 'bg-(--qi-success)' : 'bg-(--qi-ink-5)',
-                )}
-              />
-            </button>
           </motion.div>
         )}
 
@@ -749,7 +808,7 @@ export function SelectionAiToolbar({
             key={`card-${snapshot.id}`}
             ref={surfaceRef}
             role="region"
-            aria-label="DeepSeek 划词结果"
+            aria-label="划词问答与翻译"
             initial={
               reducedMotion
                 ? { opacity: 0 }
@@ -771,9 +830,9 @@ export function SelectionAiToolbar({
             }
             transition={reducedMotion ? QI_REDUCED : QI_SPRING.fluid}
             style={{ left: coords.left, top: coords.top }}
-            className="pointer-events-auto fixed flex max-h-[min(520px,calc(100vh-32px))] w-[min(440px,calc(100vw-24px))] flex-col overflow-hidden rounded-[24px] frost-thick ring-1 ring-inset ring-border shade-4"
+            className="pointer-events-auto fixed flex max-h-[min(540px,calc(100vh-32px))] w-[min(440px,calc(100vw-24px))] flex-col overflow-hidden rounded-[24px] frost-thick ring-1 ring-inset ring-border shade-4"
           >
-            {/* Header Bar: Compact mode switcher + Model badge + Settings + Close */}
+            {/* Header Bar: Mode Switcher + Close only (zero settings entries) */}
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
               <div
                 role="tablist"
@@ -782,7 +841,7 @@ export function SelectionAiToolbar({
               >
                 {(
                   [
-                    { id: 'explain', label: 'AI 解释', icon: Sparkles },
+                    { id: 'explain', label: '问答', icon: MessageSquareText },
                     { id: 'translate', label: '翻译英文', icon: Globe },
                   ] as const
                 ).map((item) => {
@@ -816,37 +875,14 @@ export function SelectionAiToolbar({
                 })}
               </div>
 
-              <div className="flex shrink-0 items-center gap-1.5">
-                <StatusBadge
-                  variant="secondary"
-                  className="px-2 py-0.5 font-mono text-[11px] font-medium"
-                  title={
-                    activeModel === 'deepseek-reasoner'
-                      ? 'DeepSeek-R1 深度推理模型'
-                      : 'DeepSeek-V3 快速对话模型'
-                  }
-                >
-                  {modelShortTag}
-                </StatusBadge>
-
-                <button
-                  type="button"
-                  onClick={onOpenSettings}
-                  aria-label="配置 DeepSeek API"
-                  className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.07] hover:text-foreground"
-                >
-                  <Settings className="size-3.5" aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={dismissAll}
-                  aria-label="关闭划词面板"
-                  className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.07] hover:text-foreground"
-                >
-                  <X className="size-3.5" aria-hidden="true" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={dismissAll}
+                aria-label="关闭划词面板"
+                className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.07] hover:text-foreground"
+              >
+                <X className="size-3.5" aria-hidden="true" />
+              </button>
             </div>
 
             {/* Quoted Selection Chip */}
@@ -863,243 +899,371 @@ export function SelectionAiToolbar({
               </div>
             </div>
 
-            {/* Scrollable Body */}
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5">
-              {needsKeySetup ? (
-                <form
-                  onSubmit={handleInlineKeySubmit}
-                  className="flex flex-col gap-3 rounded-2xl bg-(--qi-wash) p-4 ring-1 ring-inset ring-border"
-                >
-                  <div className="flex items-start gap-2">
-                    <Lock
-                      className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="m-0 text-[13.5px] font-semibold text-foreground">
-                        配置 DeepSeek API Key 即可开始
-                      </p>
-                      <p className="mt-0.5 mb-0 text-[12.5px] leading-relaxed text-muted-foreground">
-                        密钥仅保存在当前浏览器本地，不会上传到任何第三方服务器。
-                      </p>
-                    </div>
-                  </div>
+            {activeMode === 'explain' ? (
+              <>
+                {/* Q&A Conversation Area */}
+                {qaTurns.length > 0 && (
+                  <div
+                    ref={qaScrollRef}
+                    className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5"
+                  >
+                    <div className="flex flex-col gap-4">
+                      {qaTurns.map((turn, idx) => {
+                        const rKey = `qa-${turn.id}`;
+                        const rOpen = Boolean(openReasoningIds[rKey]);
+                        return (
+                          <div key={turn.id} className="flex flex-col gap-2.5">
+                            {/* User Question Bubble */}
+                            <div className="flex justify-end">
+                              <div className="max-w-[88%] rounded-2xl bg-(--qi-wash-strong) px-3.5 py-2 text-[13px] leading-[1.6] text-foreground ring-1 ring-inset ring-border">
+                                {turn.question}
+                              </div>
+                            </div>
 
-                  <div className="flex flex-col gap-1.5">
-                    <Input
-                      type="password"
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={inlineKey}
-                      onChange={(e) => {
-                        setInlineKey(e.target.value);
-                        if (inlineKeyError) setInlineKeyError('');
-                      }}
-                      placeholder="粘贴您的 DeepSeek API Key (sk-...)"
-                      className="h-10 font-mono text-[13px]"
-                      aria-label="DeepSeek API Key"
-                    />
-                    {inlineKeyError && (
-                      <p role="alert" className="m-0 text-xs font-medium text-(--qi-danger)">
-                        {inlineKeyError}
-                      </p>
-                    )}
-                  </div>
+                            {/* Assistant Answer */}
+                            {turn.status === 'error' ? (
+                              <div
+                                role="alert"
+                                className="flex flex-col gap-2.5 rounded-2xl bg-(--qi-wash) p-3.5 ring-1 ring-inset ring-(--qi-danger)/30"
+                              >
+                                <div className="flex items-start gap-2">
+                                  <CircleAlert
+                                    className="mt-0.5 size-4 shrink-0 text-(--qi-danger)"
+                                    aria-hidden="true"
+                                  />
+                                  <p className="m-0 text-[12.5px] leading-relaxed text-(--qi-ink-2)">
+                                    {turn.errorMessage || '请求失败，请重试。'}
+                                  </p>
+                                </div>
+                                <div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRetryQaTurn(idx)}
+                                    className="inline-flex h-7 items-center gap-1.5 rounded-full bg-(--qi-accent) px-3 text-[12px] font-semibold text-(--qi-on-accent) transition-transform active:scale-[0.97]"
+                                  >
+                                    <RotateCw className="size-3" aria-hidden="true" />
+                                    <span>重试</span>
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="flex flex-col gap-2">
+                                {turn.reasoning && (
+                                  <div className="overflow-hidden rounded-xl bg-(--qi-wash) ring-1 ring-inset ring-border">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setOpenReasoningIds((prev) => ({
+                                          ...prev,
+                                          [rKey]: !prev[rKey],
+                                        }))
+                                      }
+                                      aria-expanded={rOpen}
+                                      className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-[12px] font-medium text-(--qi-ink-3) transition-colors hover:text-foreground"
+                                    >
+                                      <span className="inline-flex items-center gap-1.5">
+                                        <ChevronRight
+                                          className={cn(
+                                            'size-3.5 shrink-0 transition-transform duration-200',
+                                            rOpen && 'rotate-90',
+                                          )}
+                                          aria-hidden="true"
+                                        />
+                                        <span>
+                                          {turn.status === 'streaming' && !turn.answer
+                                            ? '思考中…'
+                                            : '思考过程'}
+                                        </span>
+                                      </span>
+                                    </button>
+                                    {rOpen && (
+                                      <div className="max-h-36 overflow-y-auto border-t border-border px-3 py-2 text-[12px] leading-[1.6] whitespace-pre-wrap text-(--qi-ink-3)">
+                                        {turn.reasoning}
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
 
-                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                    <button
-                      type="submit"
-                      className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-(--qi-accent) px-4 text-[12.5px] font-semibold text-(--qi-on-accent) transition-transform active:scale-[0.97]"
-                    >
-                      <Sparkles className="size-3.5" aria-hidden="true" />
-                      <span>保存并立即执行</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onOpenSettings}
-                      className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-background px-3.5 text-[12.5px] font-medium text-foreground ring-1 ring-inset ring-border transition-colors hover:bg-(--qi-wash-strong)"
-                    >
-                      <Settings className="size-3.5" aria-hidden="true" />
-                      <span>打开完整设置</span>
-                    </button>
-                  </div>
-                </form>
-              ) : currentResult.status === 'error' ? (
-                <div
-                  role="alert"
-                  className="flex flex-col gap-3 rounded-2xl bg-(--qi-wash) p-4 ring-1 ring-inset ring-(--qi-danger)/30"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <CircleAlert
-                      className="mt-0.5 size-4 shrink-0 text-(--qi-danger)"
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="m-0 text-[13.5px] font-semibold text-foreground">
-                        生成中断
-                      </p>
-                      <p className="mt-1 mb-0 text-[12.5px] leading-relaxed text-(--qi-ink-2)">
-                        {currentResult.errorMessage || '请求失败，请重试或检查配置。'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleRegenerate}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-(--qi-accent) px-3.5 text-[12.5px] font-semibold text-(--qi-on-accent) transition-transform active:scale-[0.97]"
-                    >
-                      <RotateCw className="size-3.5" aria-hidden="true" />
-                      <span>重试</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onOpenSettings}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-background px-3.5 text-[12.5px] font-medium text-foreground ring-1 ring-inset ring-border transition-colors hover:bg-(--qi-wash-strong)"
-                    >
-                      <Settings className="size-3.5" aria-hidden="true" />
-                      <span>检查配置</span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-3">
-                  {/* DeepSeek-R1 Reasoning Disclosure */}
-                  {currentResult.reasoning && (
-                    <div className="overflow-hidden rounded-xl bg-(--qi-wash) ring-1 ring-inset ring-border">
-                      <button
-                        type="button"
-                        onClick={() => setReasoningOpen((prev) => !prev)}
-                        aria-expanded={reasoningOpen}
-                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[12px] font-medium text-(--qi-ink-3) transition-colors hover:text-foreground"
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          <ChevronRight
-                            className={cn(
-                              'size-3.5 shrink-0 transition-transform duration-200',
-                              reasoningOpen && 'rotate-90',
+                                {turn.status === 'streaming' && !turn.answer && !turn.reasoning && (
+                                  <div className="space-y-2 py-1">
+                                    <div className="h-3 w-4/5 animate-pulse rounded-full bg-foreground/[0.06]" />
+                                    <div className="h-3 w-full animate-pulse rounded-full bg-foreground/[0.05]" />
+                                    <div className="h-3 w-3/5 animate-pulse rounded-full bg-foreground/[0.04]" />
+                                  </div>
+                                )}
+
+                                {turn.answer && (
+                                  <RichMarkdownMath
+                                    content={turn.answer}
+                                    streaming={turn.status === 'streaming'}
+                                  />
+                                )}
+
+                                {(turn.status === 'done' || turn.status === 'stopped') &&
+                                  turn.answer && (
+                                    <div className="flex items-center justify-between gap-2 pt-0.5 text-[11.5px] text-muted-foreground">
+                                      <span className="font-mono tabular-nums">
+                                        {turn.durationMs
+                                          ? `${(turn.durationMs / 1000).toFixed(1)}s`
+                                          : ''}
+                                      </span>
+                                      <div className="flex items-center gap-1.5">
+                                        <button
+                                          type="button"
+                                          onClick={() => void handleCopyText(rKey, turn.answer)}
+                                          className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
+                                        >
+                                          {copiedId === rKey ? (
+                                            <>
+                                              <Check
+                                                className="size-3 text-(--qi-success)"
+                                                aria-hidden="true"
+                                              />
+                                              <span>已复制</span>
+                                            </>
+                                          ) : (
+                                            <>
+                                              <Copy className="size-3" aria-hidden="true" />
+                                              <span>复制</span>
+                                            </>
+                                          )}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          disabled={isQaStreaming}
+                                          onClick={() => handleRetryQaTurn(idx)}
+                                          className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[11.5px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground disabled:opacity-40"
+                                        >
+                                          <RotateCw className="size-3" aria-hidden="true" />
+                                          <span>重试</span>
+                                        </button>
+                                      </div>
+                                    </div>
+                                  )}
+                              </div>
                             )}
-                            aria-hidden="true"
-                          />
-                          <span>
-                            {currentResult.status === 'streaming' && !currentResult.content
-                              ? '深度推理中…'
-                              : '深度思考过程'}
-                          </span>
-                        </span>
-                        <span className="font-mono text-[10.5px] text-(--qi-ink-4) tabular-nums">
-                          {currentResult.reasoning.length} 字
-                        </span>
-                      </button>
-                      {reasoningOpen && (
-                        <div className="max-h-40 overflow-y-auto border-t border-border px-3 py-2.5 text-[12px] leading-[1.65] whitespace-pre-wrap text-(--qi-ink-3)">
-                          {currentResult.reasoning}
-                        </div>
-                      )}
+                          </div>
+                        );
+                      })}
                     </div>
+                  </div>
+                )}
+
+                {/* Q&A Question Input Bar */}
+                <form
+                  onSubmit={handleQaSubmit}
+                  className={cn(
+                    'flex shrink-0 items-center gap-2 px-3.5 py-3',
+                    qaTurns.length > 0 && 'border-t border-border',
                   )}
-
-                  {/* Initial shimmer / waiting state */}
-                  {currentResult.status === 'streaming' &&
-                    !currentResult.content &&
-                    !currentResult.reasoning && (
-                      <div className="flex flex-col gap-2.5 py-1">
-                        <div className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
-                          <span
-                            aria-hidden="true"
-                            className="size-2 animate-pulse rounded-full bg-foreground/65"
-                          />
-                          <span>
-                            {activeMode === 'explain'
-                              ? 'DeepSeek 正在拆解概念与数学直觉…'
-                              : 'DeepSeek 正在组织标准学术英文译文…'}
-                          </span>
-                        </div>
-                        <div className="space-y-2 pt-1">
-                          <div className="h-3 w-4/5 animate-pulse rounded-full bg-foreground/[0.06]" />
-                          <div className="h-3 w-full animate-pulse rounded-full bg-foreground/[0.05]" />
-                          <div className="h-3 w-3/5 animate-pulse rounded-full bg-foreground/[0.04]" />
-                        </div>
-                      </div>
-                    )}
-
-                  {/* Streamed Markdown + KaTeX Content */}
-                  {currentResult.content && (
-                    <RichMarkdownMath
-                      content={currentResult.content}
-                      streaming={currentResult.status === 'streaming'}
-                    />
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Footer Bar */}
-            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-3.5 py-2.5">
-              <div className="flex min-w-0 items-center gap-2 text-[12px] text-muted-foreground">
-                {currentResult.status === 'streaming' ? (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className="size-1.5 shrink-0 animate-pulse rounded-full bg-foreground"
-                    />
-                    <span className="truncate">生成中…</span>
+                >
+                  <input
+                    ref={questionInputRef}
+                    type="text"
+                    value={questionDraft}
+                    onChange={(e) => setQuestionDraft(e.target.value)}
+                    onCompositionStart={() => {
+                      isComposingRef.current = true;
+                    }}
+                    onCompositionEnd={() => {
+                      isComposingRef.current = false;
+                    }}
+                    onKeyDown={(e) => {
+                      if (
+                        e.key === 'Enter' &&
+                        (isComposingRef.current || e.nativeEvent.isComposing)
+                      ) {
+                        e.preventDefault();
+                      }
+                    }}
+                    placeholder={
+                      qaTurns.length === 0
+                        ? '针对选中内容提问（回车发送，留空直接解析）'
+                        : '继续追问…'
+                    }
+                    aria-label="输入关于选中内容的问题"
+                    disabled={isQaStreaming}
+                    className="h-9 min-w-0 flex-1 rounded-full border border-(--qi-control-border)/45 bg-background/85 px-3.5 text-[13px] text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-foreground/60 focus-visible:ring-2 focus-visible:ring-(--qi-focus)/30 disabled:opacity-60"
+                  />
+                  {isQaStreaming ? (
                     <button
                       type="button"
                       onClick={abortStream}
-                      className="inline-flex h-7 items-center gap-1 rounded-full bg-(--qi-wash-strong) px-2.5 text-[11.5px] font-medium text-foreground transition-colors hover:bg-foreground/12"
+                      aria-label="停止生成"
+                      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-(--qi-wash-strong) text-foreground ring-1 ring-inset ring-border transition-transform active:scale-[0.95]"
                     >
-                      <Pause className="size-3" aria-hidden="true" />
-                      <span>停止</span>
+                      <Pause className="size-3.5" aria-hidden="true" />
                     </button>
-                  </>
-                ) : currentResult.status === 'done' ? (
-                  <span className="truncate font-mono text-[11.5px] tabular-nums">
-                    {currentResult.durationMs
-                      ? `${(currentResult.durationMs / 1000).toFixed(1)}s`
-                      : '完成'}
-                  </span>
-                ) : currentResult.status === 'stopped' ? (
-                  <span className="truncate">已停止</span>
-                ) : (
-                  <span className="truncate">Esc</span>
-                )}
-              </div>
-
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!currentResult.content}
-                  onClick={() => void handleCopy()}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-(--qi-wash) px-3 text-[12px] font-medium text-foreground ring-1 ring-inset ring-border transition-[background-color,transform] hover:bg-(--qi-wash-strong) active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
-                >
-                  {copied ? (
-                    <>
-                      <Check
-                        className="size-3.5 text-(--qi-success)"
-                        aria-hidden="true"
-                      />
-                      <span>已复制</span>
-                    </>
                   ) : (
-                    <>
-                      <Copy className="size-3.5" aria-hidden="true" />
-                      <span>复制</span>
-                    </>
+                    <button
+                      type="submit"
+                      disabled={qaTurns.length > 0 && !questionDraft.trim()}
+                      aria-label="发送问题"
+                      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-(--qi-accent) text-(--qi-on-accent) transition-[opacity,transform] active:scale-[0.95] disabled:opacity-40"
+                    >
+                      <Send className="size-3.5" aria-hidden="true" />
+                    </button>
                   )}
-                </button>
+                </form>
+              </>
+            ) : (
+              <>
+                {/* Translate Body */}
+                <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3.5">
+                  {translateResult.status === 'error' ? (
+                    <div
+                      role="alert"
+                      className="flex flex-col gap-3 rounded-2xl bg-(--qi-wash) p-4 ring-1 ring-inset ring-(--qi-danger)/30"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <CircleAlert
+                          className="mt-0.5 size-4 shrink-0 text-(--qi-danger)"
+                          aria-hidden="true"
+                        />
+                        <p className="m-0 text-[12.5px] leading-relaxed text-(--qi-ink-2)">
+                          {translateResult.errorMessage || '请求失败，请重试。'}
+                        </p>
+                      </div>
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => void runTranslateRequest(snapshot)}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-(--qi-accent) px-3.5 text-[12.5px] font-semibold text-(--qi-on-accent) transition-transform active:scale-[0.97]"
+                        >
+                          <RotateCw className="size-3.5" aria-hidden="true" />
+                          <span>重试</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-3">
+                      {translateResult.reasoning && (
+                        <div className="overflow-hidden rounded-xl bg-(--qi-wash) ring-1 ring-inset ring-border">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenReasoningIds((prev) => ({
+                                ...prev,
+                                translate: !prev.translate,
+                              }))
+                            }
+                            aria-expanded={Boolean(openReasoningIds.translate)}
+                            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[12px] font-medium text-(--qi-ink-3) transition-colors hover:text-foreground"
+                          >
+                            <span className="inline-flex items-center gap-1.5">
+                              <ChevronRight
+                                className={cn(
+                                  'size-3.5 shrink-0 transition-transform duration-200',
+                                  openReasoningIds.translate && 'rotate-90',
+                                )}
+                                aria-hidden="true"
+                              />
+                              <span>
+                                {translateResult.status === 'streaming' &&
+                                !translateResult.content
+                                  ? '思考中…'
+                                  : '思考过程'}
+                              </span>
+                            </span>
+                          </button>
+                          {openReasoningIds.translate && (
+                            <div className="max-h-36 overflow-y-auto border-t border-border px-3 py-2 text-[12px] leading-[1.6] whitespace-pre-wrap text-(--qi-ink-3)">
+                              {translateResult.reasoning}
+                            </div>
+                          )}
+                        </div>
+                      )}
 
-                <button
-                  type="button"
-                  disabled={!hasUsableKey || currentResult.status === 'streaming'}
-                  onClick={handleRegenerate}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full bg-(--qi-wash) px-3 text-[12px] font-medium text-foreground ring-1 ring-inset ring-border transition-[background-color,transform] hover:bg-(--qi-wash-strong) active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
-                >
-                  <RotateCw className="size-3.5" aria-hidden="true" />
-                  <span>重新生成</span>
-                </button>
-              </div>
-            </div>
+                      {translateResult.status === 'streaming' &&
+                        !translateResult.content &&
+                        !translateResult.reasoning && (
+                          <div className="space-y-2 py-1">
+                            <div className="h-3 w-4/5 animate-pulse rounded-full bg-foreground/[0.06]" />
+                            <div className="h-3 w-full animate-pulse rounded-full bg-foreground/[0.05]" />
+                            <div className="h-3 w-3/5 animate-pulse rounded-full bg-foreground/[0.04]" />
+                          </div>
+                        )}
+
+                      {translateResult.content && (
+                        <RichMarkdownMath
+                          content={translateResult.content}
+                          streaming={translateResult.status === 'streaming'}
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Translate Footer */}
+                <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-3.5 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2 text-[12px] text-muted-foreground">
+                    {translateResult.status === 'streaming' ? (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="size-1.5 shrink-0 animate-pulse rounded-full bg-foreground"
+                        />
+                        <span className="truncate">生成中…</span>
+                        <button
+                          type="button"
+                          onClick={abortStream}
+                          className="inline-flex h-7 items-center gap-1 rounded-full bg-(--qi-wash-strong) px-2.5 text-[11.5px] font-medium text-foreground transition-colors hover:bg-foreground/12"
+                        >
+                          <Pause className="size-3" aria-hidden="true" />
+                          <span>停止</span>
+                        </button>
+                      </>
+                    ) : translateResult.status === 'done' ? (
+                      <span className="truncate font-mono text-[11.5px] tabular-nums">
+                        {translateResult.durationMs
+                          ? `${(translateResult.durationMs / 1000).toFixed(1)}s`
+                          : '完成'}
+                      </span>
+                    ) : translateResult.status === 'stopped' ? (
+                      <span className="truncate">已停止</span>
+                    ) : (
+                      <span className="truncate">Esc</span>
+                    )}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={!translateResult.content}
+                      onClick={() =>
+                        void handleCopyText('translate', translateResult.content)
+                      }
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-(--qi-wash) px-3 text-[12px] font-medium text-foreground ring-1 ring-inset ring-border transition-[background-color,transform] hover:bg-(--qi-wash-strong) active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
+                    >
+                      {copiedId === 'translate' ? (
+                        <>
+                          <Check
+                            className="size-3.5 text-(--qi-success)"
+                            aria-hidden="true"
+                          />
+                          <span>已复制</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="size-3.5" aria-hidden="true" />
+                          <span>复制</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={translateResult.status === 'streaming'}
+                      onClick={() => void runTranslateRequest(snapshot)}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-(--qi-wash) px-3 text-[12px] font-medium text-foreground ring-1 ring-inset ring-border transition-[background-color,transform] hover:bg-(--qi-wash-strong) active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
+                    >
+                      <RotateCw className="size-3.5" aria-hidden="true" />
+                      <span>重新生成</span>
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

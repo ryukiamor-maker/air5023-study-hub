@@ -44,14 +44,14 @@ export const LOCAL_DEEPSEEK_STATUS_URL = '/__local-deepseek/status';
 export const LOCAL_DEEPSEEK_CHAT_URL = '/__local-deepseek/chat/completions';
 
 export const DEFAULT_EXPLAIN_PROMPT = `你是 CUHK-SZ AIR 5023（机器人数学基础 / Math Fundamentals for Robotics）的资深助教，面向零基础同学。
-请准确、快速、有严密逻辑地解释用户划选的术语、句子或数学公式：直击本质、零废话、不要寒暄，也不要重复抄写整段上下文。
+用户会提供一段从课件/精讲中划选的内容，以及他们针对这段内容提出的问题（若未指定具体问题，则默认请简明讲解该段内容）。
+要求：快速、准确、有严密逻辑、直击问题核心、零废话、不要寒暄。
 所有数学符号、变量与公式必须使用标准 LaTeX 语法（行内用 $...$，独立公式行用 $$...$$）。
 
-请严格按以下 4 个紧凑小节输出（总字数约 120–260 字，复杂公式可适度展开）：
-- **一句话直觉**：用日常或几何类比，让零基础同学一秒看懂它在干什么。
-- **核心定义与逻辑拆解**：讲清数学含义、成立条件或推导因果（配合简洁 LaTeX 公式）。
-- **本课与机器人场景联系**：说明它在当前章节或机器人（运动学 / 动力学 / 控制 / 状态估计等）中的用途，或给出 1 条考试/手算易错提醒。
-- **英文术语**：给出对应的课程标准英文原词。`;
+回答原则：
+1. 第一句直接给出结论或核心直觉，让零基础同学一秒抓住重点。
+2. 用清晰的因果逻辑分点拆解数学含义、推导步骤或物理/几何直觉（结合上下文，不跑题）。
+3. 若涉及本课考点或机器人应用，简短补一句关键易错提醒或对应英文术语。`;
 
 export const DEFAULT_TRANSLATE_PROMPT = `你是机器人学与数学领域的英汉学术翻译专家，服务于 CUHK-SZ AIR 5023 全英文作业、论文阅读与开卷考试。
 请准确、快速、零废话地完成学术翻译，术语须与机器人学、线性代数与控制理论英文教材标准一致，并完整保留所有数学符号与标准 LaTeX 格式（行内 $...$，独立行 $$...$$）。
@@ -442,9 +442,15 @@ function classifyFetchError(error: unknown): DeepSeekApiError {
   );
 }
 
+export interface DeepSeekChatTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
 function buildSelectionUserPrompt(params: {
   mode: SelectionActionMode;
   selectedText: string;
+  userQuestion?: string;
   contextSnippet?: string;
   pageTitle?: string;
 }): string {
@@ -456,14 +462,21 @@ function buildSelectionUserPrompt(params: {
 
   const ctx = params.contextSnippet?.trim();
   if (ctx && ctx.length > params.selectedText.trim().length + 8) {
-    parts.push(`所在段落上下文（仅供语境消歧，无需全文翻译或逐句展开）：\n${ctx}`);
+    parts.push(`所在段落上下文（仅供语境消歧）：\n${ctx}`);
   }
 
-  parts.push(
-    params.mode === 'explain'
-      ? '请针对「用户划选内容」进行简明、严谨、零基础友好的讲解。'
-      : '请针对「用户划选内容」完成学术英文翻译（若选中内容已是纯英文，则给出精准中文释义及地道学术英文改写）。',
-  );
+  if (params.mode === 'explain') {
+    const q = params.userQuestion?.trim();
+    parts.push(
+      q
+        ? `用户提问：\n${q}\n\n请紧扣「用户划选内容」与上下文，快速、准确、有逻辑地回答上述问题。`
+        : '请针对「用户划选内容」进行简明、严谨、零基础友好的讲解。',
+    );
+  } else {
+    parts.push(
+      '请针对「用户划选内容」完成学术英文翻译（若选中内容已是纯英文，则给出精准中文释义及地道学术英文改写）。',
+    );
+  }
 
   return parts.join('\n\n');
 }
@@ -471,6 +484,8 @@ function buildSelectionUserPrompt(params: {
 export interface StreamDeepSeekSelectionParams {
   mode: SelectionActionMode;
   selectedText: string;
+  userQuestion?: string;
+  history?: DeepSeekChatTurn[];
   contextSnippet?: string;
   pageTitle?: string;
   config?: DeepSeekConfig;
@@ -518,17 +533,46 @@ export async function streamDeepSeekSelection(
   const userPrompt = buildSelectionUserPrompt({
     mode: params.mode,
     selectedText: params.selectedText,
+    userQuestion: params.userQuestion,
     contextSnippet: params.contextSnippet,
     pageTitle: params.pageTitle,
   });
 
+  const messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
+    { role: 'system', content: systemPrompt },
+  ];
+
+  if (params.mode === 'explain' && params.history && params.history.length > 0) {
+    // First message grounds the selected excerpt & context, followed by prior Q&A turns and the latest question
+    const firstUserTurn = params.history[0];
+    messages.push({
+      role: 'user',
+      content: buildSelectionUserPrompt({
+        mode: 'explain',
+        selectedText: params.selectedText,
+        userQuestion: firstUserTurn.content,
+        contextSnippet: params.contextSnippet,
+        pageTitle: params.pageTitle,
+      }),
+    });
+    for (let i = 1; i < params.history.length; i++) {
+      messages.push({
+        role: params.history[i].role,
+        content: params.history[i].content,
+      });
+    }
+    messages.push({
+      role: 'user',
+      content: params.userQuestion?.trim() || '请进一步解释。',
+    });
+  } else {
+    messages.push({ role: 'user', content: userPrompt });
+  }
+
   const payload: Record<string, unknown> = {
     model: cfg.model,
     stream: true,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt },
-    ],
+    messages,
     max_tokens: cfg.model === 'deepseek-reasoner' ? 2048 : 960,
   };
 

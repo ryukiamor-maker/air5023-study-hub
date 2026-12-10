@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
 import type { KubaiIconComponent } from 'kubai-icons-react/line';
 import ActivityGlyph from 'kubai-icons-react/line/icons/activity';
 import ArchiveGlyph from 'kubai-icons-react/line/icons/archive';
@@ -85,9 +85,22 @@ import WifiGlyph from 'kubai-icons-react/line/icons/wifi';
 import XGlyph from 'kubai-icons-react/line/icons/x';
 import ZapGlyph from 'kubai-icons-react/line/icons/zap';
 
+const INTERACTIVE_ANCESTOR =
+  'button:not(:disabled), a[href], [role="button"], [role="tab"], [role="menuitem"], summary, [data-kubai-trigger], .cursor-pointer';
+
 function withSystemStyle(Glyph: KubaiIconComponent) {
-  return function SystemIcon(props: ComponentProps<KubaiIconComponent>) {
-    return <Glyph variant="outline" trigger="parent" {...props} />;
+  return function SystemIcon({ trigger, ...props }: ComponentProps<KubaiIconComponent>) {
+    const svgRef = useRef<SVGSVGElement | null>(null);
+    const [autoTrigger, setAutoTrigger] = useState<'parent' | 'none'>('none');
+
+    useLayoutEffect(() => {
+      if (trigger !== undefined) return;
+      const el = svgRef.current;
+      if (!el) return;
+      setAutoTrigger(el.closest(INTERACTIVE_ANCESTOR) ? 'parent' : 'none');
+    }, [trigger]);
+
+    return <Glyph ref={svgRef} variant="outline" trigger={trigger ?? autoTrigger} {...props} />;
   };
 }
 
