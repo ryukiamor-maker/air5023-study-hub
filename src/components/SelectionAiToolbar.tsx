@@ -284,6 +284,7 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
     React.useState<TranslateResultState>(EMPTY_TRANSLATE_STATE);
   const [openReasoningIds, setOpenReasoningIds] = React.useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = React.useState<string | null>(null);
+  const [isDragging, setIsDragging] = React.useState(false);
   const [coords, setCoords] = React.useState<{
     left: number;
     top: number;
@@ -298,12 +299,37 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
   const requestSeqRef = React.useRef(0);
   const qaTurnSeqRef = React.useRef(0);
   const isComposingRef = React.useRef(false);
+  const hasManualPosRef = React.useRef(false);
+  const suppressSelectionUntilRef = React.useRef(0);
+  const dragSessionRef = React.useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originLeft: number;
+    originTop: number;
+  } | null>(null);
   const viewRef = React.useRef(view);
   viewRef.current = view;
   const snapshotRef = React.useRef(snapshot);
   snapshotRef.current = snapshot;
   const qaTurnsRef = React.useRef(qaTurns);
   qaTurnsRef.current = qaTurns;
+  const coordsRef = React.useRef(coords);
+  coordsRef.current = coords;
+
+  const clampManualPosition = React.useCallback((rawLeft: number, rawTop: number) => {
+    const el = surfaceRef.current;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const width = el?.offsetWidth || Math.min(440, vw - VIEWPORT_MARGIN * 2);
+    const height = el?.offsetHeight || 300;
+    const maxLeft = Math.max(VIEWPORT_MARGIN, vw - width - VIEWPORT_MARGIN);
+    const maxTop = Math.max(VIEWPORT_MARGIN, vh - height - VIEWPORT_MARGIN);
+    return {
+      left: Math.min(maxLeft, Math.max(VIEWPORT_MARGIN, rawLeft)),
+      top: Math.min(maxTop, Math.max(VIEWPORT_MARGIN, rawTop)),
+    };
+  }, []);
 
   const abortStream = React.useCallback(() => {
     abortRef.current?.abort();
@@ -312,6 +338,9 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
 
   const dismissAll = React.useCallback(() => {
     abortStream();
+    hasManualPosRef.current = false;
+    dragSessionRef.current = null;
+    setIsDragging(false);
     setSnapshot(null);
     setView('pill');
     setQaTurns([]);
@@ -580,6 +609,9 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
     let rafId = 0;
 
     const scheduleEvaluation = (event: Event) => {
+      if (dragSessionRef.current || performance.now() < suppressSelectionUntilRef.current) {
+        return;
+      }
       const targetEl = nodeToElement(event.target as Node | null);
       if (targetEl?.closest('[data-selection-ai-ui], [role="dialog"]')) {
         return;
@@ -590,6 +622,9 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
         const next = readSelectionSnapshot(++selectionSeqRef.current);
         if (next) {
           abortStream();
+          hasManualPosRef.current = false;
+          dragSessionRef.current = null;
+          setIsDragging(false);
           setSnapshot(next);
           setView('pill');
           setQaTurns([]);
@@ -649,11 +684,22 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
     return () => window.removeEventListener('scroll', handleScroll, true);
   }, [snapshot, view]);
 
-  // Measure rendered floating pill / card and keep strictly clamped inside viewport bounds
+  // Measure rendered floating pill / card and keep strictly clamped inside viewport bounds.
+  // Once user drags the card, preserve their manual position and only clamp to viewport on resize/streaming growth.
   React.useLayoutEffect(() => {
     if (!snapshot) return;
 
     const updatePosition = () => {
+      if (view === 'card' && hasManualPosRef.current) {
+        const clamped = clampManualPosition(coordsRef.current.left, coordsRef.current.top);
+        setCoords((prev) =>
+          Math.abs(prev.left - clamped.left) < 0.5 && Math.abs(prev.top - clamped.top) < 0.5
+            ? prev
+            : { ...prev, left: clamped.left, top: clamped.top },
+        );
+        return;
+      }
+
       const el = surfaceRef.current;
       const fallbackWidth = view === 'card' ? Math.min(440, window.innerWidth - 24) : 204;
       const fallbackHeight = view === 'card' ? 300 : 42;
@@ -679,7 +725,83 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
       ro?.disconnect();
       window.removeEventListener('resize', updatePosition);
     };
-  }, [snapshot, view]);
+  }, [snapshot, view, clampManualPosition]);
+
+  // Global window pointer listeners during drag so fast drags outside card/window never drop
+  React.useEffect(() => {
+    if (!isDragging) return;
+
+    const handleMove = (event: PointerEvent) => {
+      const session = dragSessionRef.current;
+      if (!session || session.pointerId !== event.pointerId) return;
+      const nextLeft = session.originLeft + (event.clientX - session.startX);
+      const nextTop = session.originTop + (event.clientY - session.startY);
+      const clamped = clampManualPosition(nextLeft, nextTop);
+      setCoords((prev) =>
+        Math.abs(prev.left - clamped.left) < 0.5 && Math.abs(prev.top - clamped.top) < 0.5
+          ? prev
+          : { ...prev, left: clamped.left, top: clamped.top },
+      );
+    };
+
+    const handleEnd = (event: PointerEvent) => {
+      const session = dragSessionRef.current;
+      if (!session || session.pointerId !== event.pointerId) return;
+      dragSessionRef.current = null;
+      suppressSelectionUntilRef.current = performance.now() + 180;
+      setIsDragging(false);
+    };
+
+    const handleBlur = () => {
+      dragSessionRef.current = null;
+      setIsDragging(false);
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleEnd);
+    window.addEventListener('pointercancel', handleEnd);
+    window.addEventListener('blur', handleBlur);
+    return () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleEnd);
+      window.removeEventListener('pointercancel', handleEnd);
+      window.removeEventListener('blur', handleBlur);
+    };
+  }, [isDragging, clampManualPosition]);
+
+  const handleHeaderPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button, input, textarea, a, [role="tab"]')) {
+      return;
+    }
+    event.preventDefault();
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // fallback to window listeners
+    }
+    hasManualPosRef.current = true;
+    dragSessionRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originLeft: coordsRef.current.left,
+      originTop: coordsRef.current.top,
+    };
+    setIsDragging(true);
+  };
+
+  const handleHeaderDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button, input, textarea, a, [role="tab"]')) return;
+    if (!snapshot) return;
+    hasManualPosRef.current = false;
+    const el = surfaceRef.current;
+    const width = el?.offsetWidth || Math.min(440, window.innerWidth - 24);
+    const height = el?.offsetHeight || 300;
+    setCoords(computeClampedPosition(snapshot, width, height));
+  };
 
   const handleOpenMode = (mode: SelectionActionMode) => {
     if (!snapshot) return;
@@ -835,8 +957,16 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
             style={{ left: coords.left, top: coords.top }}
             className="pointer-events-auto fixed flex max-h-[min(540px,calc(100vh-32px))] w-[min(440px,calc(100vw-24px))] flex-col overflow-hidden rounded-[24px] frost-thick ring-1 ring-inset ring-border shade-4"
           >
-            {/* Header Bar: Mode Switcher + Close only (zero settings entries) */}
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
+            {/* Draggable Header Bar: Mode Switcher + Drag Region + Close */}
+            <div
+              onPointerDown={handleHeaderPointerDown}
+              onDoubleClick={handleHeaderDoubleClick}
+              title="按住标题栏可拖拽移动，双击还原位置"
+              className={cn(
+                'flex shrink-0 touch-none items-center justify-between gap-2 border-b border-border px-3.5 py-2.5 select-none',
+                isDragging ? 'cursor-grabbing' : 'cursor-grab',
+              )}
+            >
               <div
                 role="tablist"
                 aria-label="切换划词功能"
@@ -1208,10 +1338,6 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
                   <div className="flex min-w-0 items-center gap-2 text-[12px] text-muted-foreground">
                     {translateResult.status === 'streaming' ? (
                       <>
-                        <span
-                          aria-hidden="true"
-                          className="size-1.5 shrink-0 animate-pulse rounded-full bg-foreground"
-                        />
                         <span className="truncate">生成中…</span>
                         <button
                           type="button"

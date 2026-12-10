@@ -201,12 +201,6 @@ export function BlogArticleShell({
                               : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground',
                           )}
                         >
-                          <span
-                            className={cn(
-                              'size-1.5 shrink-0 rounded-full transition-colors',
-                              isActive ? 'bg-(--qi-k-chat)' : 'bg-foreground/20',
-                            )}
-                          />
                           <span className="font-mono text-[11px] opacity-65 tabular-nums">
                             {item.num}
                           </span>

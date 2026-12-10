@@ -123,10 +123,6 @@ export function PlanOverviewPage() {
               >
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className="size-2 rounded-full"
-                      style={{ backgroundColor: day.dotColor }}
-                    />
                     <span className="font-mono text-xs text-muted-foreground tabular-nums">
                       {day.num}
                     </span>
@@ -209,7 +205,6 @@ export function PlanDayPage({ dayId }: { dayId: DayPlan['id'] }) {
       {/* Header */}
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="size-2 rounded-full" style={{ backgroundColor: day.dotColor }} />
           <span className="font-mono text-xs text-muted-foreground tabular-nums">{day.num}</span>
           <StatusBadge variant="secondary">{day.tag}</StatusBadge>
           <StatusBadge variant="accent" className="font-mono text-[11px] tabular-nums">
@@ -238,16 +233,14 @@ export function PlanDayPage({ dayId }: { dayId: DayPlan['id'] }) {
       {/* Dual Cards: Cheat Sheet + Calculator */}
       <div className="grid gap-4 sm:grid-cols-2">
         <Panel material="solid" elevation="2" size="lg" className="gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <span className="size-2 rounded-full bg-(--qi-accent)" />
-            <span>今日沉淀入开卷手册（不背，整理可查模板）</span>
+          <div className="text-sm font-semibold text-foreground">
+            今日沉淀入开卷手册（不背，整理可查模板）
           </div>
           <p className="text-body text-(--qi-ink-2)">{day.cheatSheetGoal}</p>
         </Panel>
         <Panel material="solid" elevation="2" size="lg" className="gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold">
-            <span className="size-2 rounded-full bg-(--qi-success)" />
-            <span>今日计算器提速演练</span>
+          <div className="text-sm font-semibold text-foreground">
+            今日计算器提速演练
           </div>
           <p className="text-body text-(--qi-ink-2)">{day.calculatorDrill}</p>
         </Panel>

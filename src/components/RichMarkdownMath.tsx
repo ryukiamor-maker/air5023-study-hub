@@ -658,8 +658,10 @@ export const RichMarkdownMath = React.memo(function RichMarkdownMath({
                   <li key={`${blockKey}-li-${idx}`} className="flex items-start gap-2">
                     <span
                       aria-hidden="true"
-                      className="mt-[9px] size-1.5 shrink-0 rounded-full bg-(--qi-ink-4)"
-                    />
+                      className="mt-px shrink-0 font-mono text-xs text-(--qi-ink-4)"
+                    >
+                      –
+                    </span>
                     <span className="min-w-0 flex-1">
                       {item.split('\n').map((part, pIdx) => (
                         <React.Fragment key={`${blockKey}-li-${idx}-p${pIdx}`}>

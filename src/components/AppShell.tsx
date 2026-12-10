@@ -2,6 +2,7 @@ import * as React from 'react';
 import { MotionConfig } from 'motion/react';
 import {
   BookOpen,
+  BotMessageSquare,
   Calendar,
   FileText,
   Layers,
@@ -9,7 +10,6 @@ import {
   Moon,
   Printer,
   Search,
-  Sparkles,
   Sun,
 } from '@/registry/qi/lib/icons';
 import { Button } from '@/registry/qi/ui/button';
@@ -44,14 +44,12 @@ import { VideoDialog } from '@/src/components/VideoDialog';
 import { CommandSearch } from '@/src/components/CommandSearch';
 import { SelectionAiToolbar } from '@/src/components/SelectionAiToolbar';
 import { DeepSeekSettingsDialog } from '@/src/components/DeepSeekSettingsDialog';
-import { useDeepSeekConfig } from '@/src/lib/deepseek';
 
 interface NavEntry {
   id: RouteId;
   label: string;
   group: string;
   badge?: string;
-  dotColor?: string;
 }
 
 const NAV_BY_SPACE: Record<WorkspaceSpace, { group: string; items: NavEntry[] }[]> = {
@@ -63,76 +61,16 @@ const NAV_BY_SPACE: Record<WorkspaceSpace, { group: string; items: NavEntry[] }[
     {
       group: '章节',
       items: [
-        {
-          id: 'blog-ch1',
-          label: '第 1 章 · 证明方法',
-          group: '章节',
-          dotColor: 'var(--qi-k-chat)',
-          badge: 'L1',
-        },
-        {
-          id: 'blog-ch2',
-          label: '第 2 章 · 线代基变换',
-          group: '章节',
-          dotColor: 'var(--qi-k-files)',
-          badge: 'L2',
-        },
-        {
-          id: 'blog-ch3',
-          label: '第 3 章 · 内积最小二乘',
-          group: '章节',
-          dotColor: 'var(--qi-k-mem)',
-          badge: 'L3',
-        },
-        {
-          id: 'blog-ch4',
-          label: '第 4 章 · 矩阵分解 SVD',
-          group: '章节',
-          dotColor: 'var(--qi-k-tools)',
-          badge: 'L4',
-        },
-        {
-          id: 'blog-ch5',
-          label: '第 5 章 · 位姿与标准 DH',
-          group: '章节',
-          dotColor: 'var(--qi-k-sys)',
-          badge: 'L5',
-        },
-        {
-          id: 'blog-ch6',
-          label: '第 6 章 · 逆运动学雅可比',
-          group: '章节',
-          dotColor: 'var(--qi-k-chat)',
-          badge: 'L6',
-        },
-        {
-          id: 'blog-ch7',
-          label: '第 7 章 · 刚体动力学',
-          group: '章节',
-          dotColor: 'var(--qi-k-files)',
-          badge: 'L7',
-        },
-        {
-          id: 'blog-ch8',
-          label: '第 8 章 · 控制与稳定性',
-          group: '章节',
-          dotColor: 'var(--qi-k-mem)',
-          badge: 'L8',
-        },
-        {
-          id: 'blog-ch9',
-          label: '第 9 章 · 状态观测器',
-          group: '章节',
-          dotColor: 'var(--qi-k-tools)',
-          badge: 'L9',
-        },
-        {
-          id: 'blog-ch10',
-          label: '第 10 章 · 随机估计高斯',
-          group: '章节',
-          dotColor: 'var(--qi-k-sys)',
-          badge: 'L10',
-        },
+        { id: 'blog-ch1', label: '第 1 章 · 证明方法', group: '章节', badge: 'L1' },
+        { id: 'blog-ch2', label: '第 2 章 · 线代基变换', group: '章节', badge: 'L2' },
+        { id: 'blog-ch3', label: '第 3 章 · 内积最小二乘', group: '章节', badge: 'L3' },
+        { id: 'blog-ch4', label: '第 4 章 · 矩阵分解 SVD', group: '章节', badge: 'L4' },
+        { id: 'blog-ch5', label: '第 5 章 · 位姿与标准 DH', group: '章节', badge: 'L5' },
+        { id: 'blog-ch6', label: '第 6 章 · 逆运动学雅可比', group: '章节', badge: 'L6' },
+        { id: 'blog-ch7', label: '第 7 章 · 刚体动力学', group: '章节', badge: 'L7' },
+        { id: 'blog-ch8', label: '第 8 章 · 控制与稳定性', group: '章节', badge: 'L8' },
+        { id: 'blog-ch9', label: '第 9 章 · 状态观测器', group: '章节', badge: 'L9' },
+        { id: 'blog-ch10', label: '第 10 章 · 随机估计高斯', group: '章节', badge: 'L10' },
       ],
     },
   ],
@@ -147,7 +85,6 @@ const NAV_BY_SPACE: Record<WorkspaceSpace, { group: string; items: NavEntry[] }[
         id: `plan-${d.id}` as RouteId,
         label: d.shortTitle,
         group: '每日任务拆解',
-        dotColor: d.dotColor,
       })),
     },
   ],
@@ -263,13 +200,6 @@ function SidebarInner() {
                   return (
                     <SidebarMenuItem key={item.id}>
                       <SidebarMenuButton isActive={active} onClick={() => handleNav(item.id)}>
-                        {item.dotColor && (
-                          <span
-                            aria-hidden="true"
-                            className="size-1.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: item.dotColor }}
-                          />
-                        )}
                         <span className="min-w-0 flex-1 truncate">{item.label}</span>
                         {countInfo ? (
                           <span className="shrink-0 font-mono text-[11px] text-(--qi-ink-4) tabular-nums">
@@ -362,7 +292,6 @@ function SidebarInner() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { theme, setTheme, route, space, switchSpace, setSearchOpen } = useStudy();
-  const { hasUsableKey } = useDeepSeekConfig();
   const [aiSettingsOpen, setAiSettingsOpen] = React.useState(false);
   const meta = ROUTE_META[route];
 
@@ -414,13 +343,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 aria-label="DeepSeek 接口配置"
                 onClick={() => setAiSettingsOpen(true)}
               >
-                <span
-                  aria-hidden="true"
-                  className={`size-1.5 shrink-0 rounded-full ${
-                    hasUsableKey ? 'bg-(--qi-success)' : 'bg-(--qi-ink-4)'
-                  }`}
-                />
-                <Sparkles className="size-3.5" aria-hidden="true" />
+                <BotMessageSquare variant="fill" className="size-4" aria-hidden="true" />
                 <span className="hidden text-xs xl:inline">DeepSeek</span>
               </Button>
 

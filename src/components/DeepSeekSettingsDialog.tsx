@@ -1,6 +1,7 @@
 import * as React from 'react';
 import {
   ArrowUpRight,
+  BotMessageSquare,
   Check,
   CircleAlert,
   CircleCheck,
@@ -9,7 +10,6 @@ import {
   LoaderCircle,
   Lock,
   RotateCw,
-  Sparkles,
   X,
   Zap,
 } from '@/registry/qi/lib/icons';
@@ -168,32 +168,24 @@ export function DeepSeekSettingsDialog({
           <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <Sparkles className="size-4 shrink-0 text-foreground" aria-hidden="true" />
+                <BotMessageSquare
+                  variant="fill"
+                  className="size-4 shrink-0 text-foreground"
+                  aria-hidden="true"
+                />
                 <DialogTitle className="text-base">DeepSeek 接口配置</DialogTitle>
                 {hasBrowserKey ? (
-                  <StatusBadge
-                    variant="accent"
-                    className="gap-1.5 text-[11px] text-(--qi-success)"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="size-1.5 rounded-full bg-(--qi-success)"
-                    />
+                  <StatusBadge variant="secondary" className="gap-1 text-[11px]">
+                    <CircleCheck className="size-3 shrink-0" aria-hidden="true" />
                     <span>已配置密钥</span>
                   </StatusBadge>
                 ) : readyViaLocalProxy ? (
-                  <StatusBadge
-                    variant="accent"
-                    className="gap-1.5 text-[11px] text-(--qi-success)"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="size-1.5 rounded-full bg-(--qi-success)"
-                    />
+                  <StatusBadge variant="secondary" className="gap-1 text-[11px]">
+                    <CircleCheck className="size-3 shrink-0" aria-hidden="true" />
                     <span>本地代理已就绪</span>
                   </StatusBadge>
                 ) : (
-                  <StatusBadge variant="secondary" className="text-[11px]">
+                  <StatusBadge variant="outline" className="text-[11px]">
                     未配置密钥
                   </StatusBadge>
                 )}
