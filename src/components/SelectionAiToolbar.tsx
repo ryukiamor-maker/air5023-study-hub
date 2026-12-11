@@ -1237,47 +1237,58 @@ export function SelectionAiToolbar({
             }
             transition={reducedMotion ? QI_REDUCED : QI_SPRING.pop}
             style={{ left: coords.left, top: coords.top }}
-            className="pointer-events-auto fixed flex items-center gap-1 rounded-full frost-thick p-1 ring-1 ring-inset ring-border shade-4"
+            className="pointer-events-auto fixed flex items-center gap-0.5 rounded-full frost-thick p-1 ring-1 ring-inset ring-border shade-4"
           >
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => handleOpenMode('explain')}
-              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-violet-500/[0.1] px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-violet-500/[0.18] active:scale-[0.97] dark:bg-violet-400/[0.15] dark:hover:bg-violet-400/[0.24]"
+              className="group inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,color,transform] duration-150 select-none hover:bg-violet-500/[0.12] active:scale-[0.97] dark:hover:bg-violet-400/[0.18]"
             >
               <MessageSquareText
-                className="size-[15px] shrink-0 translate-y-[-0.5px] text-violet-600 dark:text-violet-300"
+                className="size-[15px] shrink-0 translate-y-[-0.5px] transition-colors duration-150 group-hover:text-violet-600 dark:group-hover:text-violet-300"
                 aria-hidden="true"
               />
               <span className="leading-none">问答</span>
             </button>
 
+            <span
+              aria-hidden="true"
+              className="mx-0.5 h-3.5 w-px shrink-0 bg-foreground/12"
+            />
+
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => handleOpenMode('translate')}
-              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-emerald-500/[0.1] px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-emerald-500/[0.18] active:scale-[0.97] dark:bg-emerald-400/[0.15] dark:hover:bg-emerald-400/[0.24]"
+              className="group inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,color,transform] duration-150 select-none hover:bg-emerald-500/[0.12] active:scale-[0.97] dark:hover:bg-emerald-400/[0.18]"
             >
               <Globe
-                className="size-3.5 shrink-0 translate-y-[-0.5px] text-emerald-600 dark:text-emerald-300"
+                className="size-3.5 shrink-0 translate-y-[-0.5px] transition-colors duration-150 group-hover:text-emerald-600 dark:group-hover:text-emerald-300"
                 aria-hidden="true"
               />
               <span className="leading-none">翻译</span>
             </button>
 
             {snapshot.highlightAnchor && (
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => handleApplyHighlight('blue')}
-                className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-blue-500/[0.1] px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-blue-500/[0.18] active:scale-[0.97] dark:bg-blue-400/[0.15] dark:hover:bg-blue-400/[0.24]"
-              >
-                <Highlighter
-                  className="size-3.5 shrink-0 translate-y-[-0.5px] text-blue-600 dark:text-blue-300"
+              <>
+                <span
                   aria-hidden="true"
+                  className="mx-0.5 h-3.5 w-px shrink-0 bg-foreground/12"
                 />
-                <span className="leading-none">标注</span>
-              </button>
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => handleApplyHighlight('blue')}
+                  className="group inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,color,transform] duration-150 select-none hover:bg-blue-500/[0.12] active:scale-[0.97] dark:hover:bg-blue-400/[0.18]"
+                >
+                  <Highlighter
+                    className="size-3.5 shrink-0 translate-y-[-0.5px] transition-colors duration-150 group-hover:text-blue-600 dark:group-hover:text-blue-300"
+                    aria-hidden="true"
+                  />
+                  <span className="leading-none">标注</span>
+                </button>
+              </>
             )}
           </motion.div>
         )}
@@ -1337,10 +1348,10 @@ export function SelectionAiToolbar({
             <button
               type="button"
               onClick={() => handleOpenModeFromHighlight('explain')}
-              className="inline-flex h-7 items-center gap-1 rounded-full bg-violet-500/[0.1] px-2.5 text-[12px] leading-none font-semibold text-foreground transition-colors hover:bg-violet-500/[0.18] dark:bg-violet-400/[0.15] dark:hover:bg-violet-400/[0.24]"
+              className="group inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] leading-none font-semibold text-foreground transition-colors duration-150 hover:bg-violet-500/[0.12] dark:hover:bg-violet-400/[0.18]"
             >
               <MessageSquareText
-                className="size-3.5 shrink-0 text-violet-600 dark:text-violet-300"
+                className="size-3.5 shrink-0 transition-colors duration-150 group-hover:text-violet-600 dark:group-hover:text-violet-300"
                 aria-hidden="true"
               />
               <span>问答</span>
@@ -1349,10 +1360,10 @@ export function SelectionAiToolbar({
             <button
               type="button"
               onClick={() => handleOpenModeFromHighlight('translate')}
-              className="inline-flex h-7 items-center gap-1 rounded-full bg-emerald-500/[0.1] px-2.5 text-[12px] leading-none font-semibold text-foreground transition-colors hover:bg-emerald-500/[0.18] dark:bg-emerald-400/[0.15] dark:hover:bg-emerald-400/[0.24]"
+              className="group inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] leading-none font-semibold text-foreground transition-colors duration-150 hover:bg-emerald-500/[0.12] dark:hover:bg-emerald-400/[0.18]"
             >
               <Globe
-                className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-300"
+                className="size-3.5 shrink-0 transition-colors duration-150 group-hover:text-emerald-600 dark:group-hover:text-emerald-300"
                 aria-hidden="true"
               />
               <span>翻译</span>

@@ -287,7 +287,7 @@ export function VaultCheatSheetPage() {
         </span>
         <h1>开卷 8 大核心公式速查卡</h1>
         <p className="text-body text-muted-foreground">
-          覆盖 AIR 5023 全学期 8 大高频压轴大题公式（KaTeX 印刷级排版），支持点击右上角「打印开卷版」直接导出白纸黑字 A4 带入考场。
+          覆盖 AIR 5023 全学期 8 大高频压轴大题公式（KaTeX 清晰排版），便于考前集中复盘与整理自制考场速查单。
         </p>
       </header>
 

@@ -7,7 +7,6 @@ import {
   History,
   Monitor,
   Moon,
-  Printer,
   Search,
   Sparkle,
   Sun,
@@ -432,19 +431,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   { value: 'system', label: '', icon: <Monitor className="size-3.5" />, 'aria-label': '跟随系统' },
                 ]}
               />
-
-              <Button
-                size="sm"
-                material="tinted"
-                pull={false}
-                className="bg-(--qi-accent) text-(--qi-on-accent)"
-                icon={<Printer className="size-3.5" aria-hidden="true" />}
-                iconPosition="start"
-                onClick={() => window.print()}
-                aria-label="打印当前页面"
-              >
-                <span className="hidden sm:inline">打印开卷版</span>
-              </Button>
             </div>
           </header>
 
