@@ -167,8 +167,8 @@ function SidebarInner() {
           <span>AIR 5023 学习工作台</span>
         </button>
 
-        {/* QìωíQ signature 3-space Liquid Glass Tabs switcher */}
-        <div className="mx-1 mt-1">
+        {/* QìωíQ signature 3-space Liquid Glass Tabs switcher — compact & centered */}
+        <div className="mt-1 flex justify-center">
           <Tabs<WorkspaceSpace>
             aria-label="切换学习空间"
             size="sm"
@@ -177,7 +177,6 @@ function SidebarInner() {
               switchSpace(next);
               if (isMobile) setOpenMobile(false);
             }}
-            className="grid w-full grid-cols-3"
             options={[
               { value: 'blog', label: '博客' },
               { value: 'plan', label: '计划' },

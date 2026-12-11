@@ -1123,6 +1123,23 @@ export function GlassLayer({
       attributes: true,
       attributeFilter: ['class', 'disabled', 'aria-pressed', 'aria-checked', 'aria-selected', 'aria-expanded', 'data-state'],
     })
+    let themeRaf = 0
+    const onThemeChange = () => {
+      page.stale = true
+      dirty()
+      cancelAnimationFrame(themeRaf)
+      themeRaf = requestAnimationFrame(() => {
+        page.stale = true
+        dirty()
+      })
+    }
+    const themeMo = new MutationObserver(onThemeChange)
+    themeMo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-resolved-theme', 'class'],
+    })
+    const schemeMq = window.matchMedia('(prefers-color-scheme: dark)')
+    schemeMq.addEventListener('change', onThemeChange)
     // A scroll never changes the glass: sizes and colours are not read again. When it is the page
     // that scrolls, the glass and what lies behind it go by together (`scrolled`). A box that
     // scrolls with the glass inside it is another matter: the glass has moved in the window and
@@ -1153,6 +1170,9 @@ export function GlassLayer({
       ro.disconnect()
       host.removeEventListener('glass-measure', dirty)
       mo.disconnect()
+      themeMo.disconnect()
+      schemeMq.removeEventListener('change', onThemeChange)
+      cancelAnimationFrame(themeRaf)
       removeEventListener('scroll', onScroll, { capture: true })
       target.removeEventListener('pointerdown', onDown)
       target.removeEventListener('pointerup', onUp)

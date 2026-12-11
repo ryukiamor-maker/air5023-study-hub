@@ -409,6 +409,33 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       },
     }
 
+    const currentThemeKey = () => {
+      const rootEl = document.documentElement
+      return `${rootEl.getAttribute('data-resolved-theme') ?? ''}|${rootEl.getAttribute('data-theme') ?? ''}|${rootEl.classList.contains('dark') ? '1' : '0'}`
+    }
+    let lastThemeKey = currentThemeKey()
+    const readSelectedColor = (el: HTMLElement) => {
+      const wasTraveling = 'glassTraveling' in root.dataset
+      if (wasTraveling) delete root.dataset.glassTraveling
+      const col = getComputedStyle(el).color
+      if (wasTraveling) root.dataset.glassTraveling = ''
+      return col
+    }
+    const refreshThemeColors = () => {
+      const hl = root.querySelector<HTMLElement>('[data-glass-highlight]')
+      const el = hl?.parentElement
+      if (!hl || !el) return
+      const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
+      color = [c[0], c[1], c[2]]
+      const s = engine.resolveColor(surfaceColorOf(root.parentElement))
+      surface = [s[0], s[1], s[2]]
+      const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
+      track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
+      selectedColor = readSelectedColor(el)
+      lastThemeKey = currentThemeKey()
+      view.dirty = true
+      engine.wake()
+    }
     const measure = (): Box | null => {
       const hl = root.querySelector<HTMLElement>('[data-glass-highlight]')
       const el = hl?.parentElement
@@ -423,7 +450,11 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
       track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
       const st = getComputedStyle(el)
-      if (!active) selectedColor = st.color
+      const themeNow = currentThemeKey()
+      if (!active || themeNow !== lastThemeKey) {
+        selectedColor = readSelectedColor(el)
+        lastThemeKey = themeNow
+      }
       // The corners the highlight shows: its own, or its option's when the option clips it.
       let r = cornerOf(hl, b.width, b.height)
       if (st.overflowX !== 'visible' || st.overflowY !== 'visible') r = Math.max(r, cornerOf(el, b.width, b.height))
@@ -432,9 +463,15 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       return { x: b.left - a.left + w / 2, y: b.top - a.top + h / 2, w, h, r: r >= Math.min(w, h) / 2 - 0.5 ? null : r }
     }
     const sync = (slide: boolean) => {
+      const prevThemeKey = lastThemeKey
       const keepColor = selectedColor
       const old = target
       const next = measure()
+      const themeChanged = prevThemeKey !== lastThemeKey
+      if (themeChanged) {
+        view.dirty = true
+        engine.wake()
+      }
       const same =
         !!next &&
         !!old &&
@@ -456,9 +493,10 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
         if (active && !pressed) stop()
         return
       }
-      selectedColor = keepColor
+      if (!themeChanged) selectedColor = keepColor
       start()
       target = next
+      view.dirty = true
       engine.wake()
     }
     syncRef.current = sync
@@ -576,6 +614,19 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       if (!active) sync(false)
     })
     ro.observe(root)
+    let themeRaf = 0
+    const onThemeChange = () => {
+      refreshThemeColors()
+      cancelAnimationFrame(themeRaf)
+      themeRaf = requestAnimationFrame(refreshThemeColors)
+    }
+    const themeMo = new MutationObserver(onThemeChange)
+    themeMo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-resolved-theme', 'class'],
+    })
+    const schemeMq = window.matchMedia('(prefers-color-scheme: dark)')
+    schemeMq.addEventListener('change', onThemeChange)
     engine.add(view)
 
     return () => {
@@ -583,6 +634,9 @@ export function GlassLens({ value, disabled = false }: GlassLensProps) {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
+      themeMo.disconnect()
+      schemeMq.removeEventListener('change', onThemeChange)
+      cancelAnimationFrame(themeRaf)
       root.removeEventListener('pointerdown', onDown)
       root.removeEventListener('keydown', onKey, { capture: true })
       removeEventListener('pointermove', onMove)
