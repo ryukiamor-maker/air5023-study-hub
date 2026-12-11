@@ -5,6 +5,7 @@ import {
   Check,
   ChevronRight,
   CircleAlert,
+  CircleCheck,
   Copy,
   Globe,
   Highlighter,
@@ -471,6 +472,48 @@ export function SelectionAiToolbar({
       clearSelectedMathMarks();
     };
   }, []);
+
+  // Unified group hover for multi-segment highlights (text + inline math sharing one data-qi-hl-id)
+  React.useEffect(() => {
+    const mainEl = document.querySelector('main[data-qi-main]');
+    if (!mainEl) return;
+
+    let hoveredId: string | null = null;
+
+    const setGroupHover = (nextId: string | null) => {
+      if (hoveredId === nextId) return;
+      if (hoveredId) {
+        for (const el of mainEl.querySelectorAll(`[data-qi-hl-id="${CSS.escape(hoveredId)}"]`)) {
+          el.removeAttribute('data-qi-hl-hover');
+        }
+      }
+      hoveredId = nextId;
+      if (hoveredId) {
+        for (const el of mainEl.querySelectorAll(`[data-qi-hl-id="${CSS.escape(hoveredId)}"]`)) {
+          el.setAttribute('data-qi-hl-hover', 'true');
+        }
+      }
+    };
+
+    const handlePointerOver = (event: PointerEvent) => {
+      const targetEl = nodeToElement(event.target as Node | null);
+      const hlEl = targetEl?.closest('[data-qi-hl-id]');
+      const id = hlEl && mainEl.contains(hlEl) ? hlEl.getAttribute('data-qi-hl-id') : null;
+      setGroupHover(id);
+    };
+
+    const handlePointerLeave = () => {
+      setGroupHover(null);
+    };
+
+    mainEl.addEventListener('pointerover', handlePointerOver as EventListener);
+    mainEl.addEventListener('pointerleave', handlePointerLeave);
+    return () => {
+      setGroupHover(null);
+      mainEl.removeEventListener('pointerover', handlePointerOver as EventListener);
+      mainEl.removeEventListener('pointerleave', handlePointerLeave);
+    };
+  }, [route]);
 
   // Dismiss cleanly when navigating to a different study page (unless an external session reopen is pending)
   const prevRouteRef = React.useRef(route);
@@ -1221,21 +1264,19 @@ export function SelectionAiToolbar({
                 ? { opacity: 0 }
                 : {
                     opacity: 0,
-                    y: coords.placement === 'top' ? 6 : -6,
-                    scale: 0.94,
+                    y: coords.placement === 'top' ? 4 : -4,
                   }
             }
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={{ opacity: 1, y: 0 }}
             exit={
               reducedMotion
                 ? { opacity: 0 }
                 : {
                     opacity: 0,
-                    y: coords.placement === 'top' ? 4 : -4,
-                    scale: 0.95,
+                    y: coords.placement === 'top' ? 3 : -3,
                   }
             }
-            transition={reducedMotion ? QI_REDUCED : QI_SPRING.pop}
+            transition={reducedMotion ? QI_REDUCED : { duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
             style={{ left: coords.left, top: coords.top }}
             className="pointer-events-auto fixed flex items-center gap-0.5 rounded-full frost-thick p-1 ring-1 ring-inset ring-border shade-4"
           >
@@ -1246,6 +1287,7 @@ export function SelectionAiToolbar({
               className="group inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,color,transform] duration-150 select-none hover:bg-violet-500/[0.12] active:scale-[0.97] dark:hover:bg-violet-400/[0.18]"
             >
               <MessageSquareText
+                trigger="none"
                 className="size-[15px] shrink-0 translate-y-[-0.5px] transition-colors duration-150 group-hover:text-violet-600 dark:group-hover:text-violet-300"
                 aria-hidden="true"
               />
@@ -1264,6 +1306,7 @@ export function SelectionAiToolbar({
               className="group inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,color,transform] duration-150 select-none hover:bg-emerald-500/[0.12] active:scale-[0.97] dark:hover:bg-emerald-400/[0.18]"
             >
               <Globe
+                trigger="none"
                 className="size-3.5 shrink-0 translate-y-[-0.5px] transition-colors duration-150 group-hover:text-emerald-600 dark:group-hover:text-emerald-300"
                 aria-hidden="true"
               />
@@ -1283,6 +1326,7 @@ export function SelectionAiToolbar({
                   className="group inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,color,transform] duration-150 select-none hover:bg-blue-500/[0.12] active:scale-[0.97] dark:hover:bg-blue-400/[0.18]"
                 >
                   <Highlighter
+                    trigger="none"
                     className="size-3.5 shrink-0 translate-y-[-0.5px] transition-colors duration-150 group-hover:text-blue-600 dark:group-hover:text-blue-300"
                     aria-hidden="true"
                   />
@@ -1305,18 +1349,17 @@ export function SelectionAiToolbar({
                 ? { opacity: 0 }
                 : {
                     opacity: 0,
-                    y: hlCoords.placement === 'top' ? 6 : -6,
-                    scale: 0.94,
+                    y: hlCoords.placement === 'top' ? 4 : -4,
                   }
             }
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
-            transition={reducedMotion ? QI_REDUCED : QI_SPRING.pop}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={reducedMotion ? QI_REDUCED : { duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
             style={{ left: hlCoords.left, top: hlCoords.top }}
             className="pointer-events-auto fixed flex items-center gap-1 rounded-full frost-thick px-2 py-1 ring-1 ring-inset ring-border shade-4"
           >
-            {/* Subtle highlighter-stroke bar color selector */}
-            <div className="flex items-center gap-1 px-1" role="group" aria-label="切换荧光笔颜色">
+            {/* Highlighter color selector: active color indicated by crisp white circular check icon */}
+            <div className="flex items-center gap-1.5 px-1" role="group" aria-label="切换荧光笔颜色">
               {HIGHLIGHT_COLORS.map((c) => {
                 const isSelected = activeHighlight.record.color === c.id;
                 return (
@@ -1324,6 +1367,7 @@ export function SelectionAiToolbar({
                     key={c.id}
                     type="button"
                     aria-label={`切换为${c.label}色`}
+                    aria-pressed={isSelected}
                     title={`${c.label}色荧光笔`}
                     onClick={() => {
                       updateHighlightColor(activeHighlight.record.id, c.id);
@@ -1334,11 +1378,18 @@ export function SelectionAiToolbar({
                       );
                     }}
                     className={cn(
-                      'h-4 w-5 rounded-[5px] ring-1 ring-inset transition-transform hover:scale-105',
+                      'inline-flex h-5 w-6 items-center justify-center rounded-[6px] ring-1 ring-inset transition-transform duration-150 hover:scale-105',
                       c.swatchClass,
-                      isSelected && 'ring-2 ring-foreground',
                     )}
-                  />
+                  >
+                    {isSelected && (
+                      <CircleCheck
+                        trigger="none"
+                        className="size-3.5 text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
                 );
               })}
             </div>
@@ -1351,6 +1402,7 @@ export function SelectionAiToolbar({
               className="group inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] leading-none font-semibold text-foreground transition-colors duration-150 hover:bg-violet-500/[0.12] dark:hover:bg-violet-400/[0.18]"
             >
               <MessageSquareText
+                trigger="none"
                 className="size-3.5 shrink-0 transition-colors duration-150 group-hover:text-violet-600 dark:group-hover:text-violet-300"
                 aria-hidden="true"
               />
@@ -1363,6 +1415,7 @@ export function SelectionAiToolbar({
               className="group inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] leading-none font-semibold text-foreground transition-colors duration-150 hover:bg-emerald-500/[0.12] dark:hover:bg-emerald-400/[0.18]"
             >
               <Globe
+                trigger="none"
                 className="size-3.5 shrink-0 transition-colors duration-150 group-hover:text-emerald-600 dark:group-hover:text-emerald-300"
                 aria-hidden="true"
               />
@@ -1381,7 +1434,7 @@ export function SelectionAiToolbar({
               }}
               className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-(--qi-danger-bg) hover:text-(--qi-danger)"
             >
-              <Trash className="size-3.5" aria-hidden="true" />
+              <Trash trigger="none" className="size-3.5" aria-hidden="true" />
             </button>
           </motion.div>
         )}

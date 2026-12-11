@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   Check,
   ChevronRight,
+  CircleCheck,
   Copy,
   Highlighter,
   History,
@@ -437,21 +438,32 @@ export function StudyHistoryDialog({
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-1">
-                            {HIGHLIGHT_COLORS.map((c) => (
-                              <button
-                                key={c.id}
-                                type="button"
-                                aria-label={`切换为${c.label}色标注`}
-                                title={`${c.label}色`}
-                                onClick={() => updateHighlightColor(hl.id, c.id)}
-                                className={cn(
-                                  'h-3.5 w-5 rounded-[4px] ring-1 ring-inset transition-transform hover:scale-105',
-                                  c.swatchClass,
-                                  hl.color === c.id && 'ring-2 ring-foreground',
-                                )}
-                              />
-                            ))}
+                          <div className="flex items-center gap-1.5">
+                            {HIGHLIGHT_COLORS.map((c) => {
+                              const isSelected = hl.color === c.id;
+                              return (
+                                <button
+                                  key={c.id}
+                                  type="button"
+                                  aria-label={`切换为${c.label}色标注`}
+                                  aria-pressed={isSelected}
+                                  title={`${c.label}色`}
+                                  onClick={() => updateHighlightColor(hl.id, c.id)}
+                                  className={cn(
+                                    'inline-flex h-5 w-6 items-center justify-center rounded-[6px] ring-1 ring-inset transition-transform duration-150 hover:scale-105',
+                                    c.swatchClass,
+                                  )}
+                                >
+                                  {isSelected && (
+                                    <CircleCheck
+                                      trigger="none"
+                                      className="size-3.5 text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)]"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
 
