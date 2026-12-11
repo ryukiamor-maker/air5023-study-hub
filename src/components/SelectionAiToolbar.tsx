@@ -5,7 +5,6 @@ import {
   Check,
   ChevronRight,
   CircleAlert,
-  CircleCheck,
   Copy,
   Globe,
   Highlighter,
@@ -1287,7 +1286,7 @@ export function SelectionAiToolbar({
               className="group inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,color,transform] duration-150 select-none hover:bg-violet-500/[0.12] active:scale-[0.97] dark:hover:bg-violet-400/[0.18]"
             >
               <MessageSquareText
-                trigger="none"
+                trigger="parent"
                 className="size-[15px] shrink-0 translate-y-[-0.5px] transition-colors duration-150 group-hover:text-violet-600 dark:group-hover:text-violet-300"
                 aria-hidden="true"
               />
@@ -1306,7 +1305,7 @@ export function SelectionAiToolbar({
               className="group inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,color,transform] duration-150 select-none hover:bg-emerald-500/[0.12] active:scale-[0.97] dark:hover:bg-emerald-400/[0.18]"
             >
               <Globe
-                trigger="none"
+                trigger="parent"
                 className="size-3.5 shrink-0 translate-y-[-0.5px] transition-colors duration-150 group-hover:text-emerald-600 dark:group-hover:text-emerald-300"
                 aria-hidden="true"
               />
@@ -1326,7 +1325,7 @@ export function SelectionAiToolbar({
                   className="group inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,color,transform] duration-150 select-none hover:bg-blue-500/[0.12] active:scale-[0.97] dark:hover:bg-blue-400/[0.18]"
                 >
                   <Highlighter
-                    trigger="none"
+                    trigger="parent"
                     className="size-3.5 shrink-0 translate-y-[-0.5px] transition-colors duration-150 group-hover:text-blue-600 dark:group-hover:text-blue-300"
                     aria-hidden="true"
                   />
@@ -1358,8 +1357,8 @@ export function SelectionAiToolbar({
             style={{ left: hlCoords.left, top: hlCoords.top }}
             className="pointer-events-auto fixed flex items-center gap-1 rounded-full frost-thick px-2 py-1 ring-1 ring-inset ring-border shade-4"
           >
-            {/* Highlighter color selector: active color indicated by crisp white circular check icon */}
-            <div className="flex items-center gap-1.5 px-1" role="group" aria-label="切换荧光笔颜色">
+            {/* Subtle highlighter-stroke bar color selector */}
+            <div className="flex items-center gap-1 px-1" role="group" aria-label="切换荧光笔颜色">
               {HIGHLIGHT_COLORS.map((c) => {
                 const isSelected = activeHighlight.record.color === c.id;
                 return (
@@ -1378,18 +1377,11 @@ export function SelectionAiToolbar({
                       );
                     }}
                     className={cn(
-                      'inline-flex h-5 w-6 items-center justify-center rounded-[6px] ring-1 ring-inset transition-transform duration-150 hover:scale-105',
+                      'h-4 w-5 rounded-[5px] ring-1 ring-inset transition-transform hover:scale-105',
                       c.swatchClass,
+                      isSelected && 'ring-2 ring-foreground',
                     )}
-                  >
-                    {isSelected && (
-                      <CircleCheck
-                        trigger="none"
-                        className="size-3.5 text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)]"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
+                  />
                 );
               })}
             </div>
@@ -1402,7 +1394,7 @@ export function SelectionAiToolbar({
               className="group inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] leading-none font-semibold text-foreground transition-colors duration-150 hover:bg-violet-500/[0.12] dark:hover:bg-violet-400/[0.18]"
             >
               <MessageSquareText
-                trigger="none"
+                trigger="parent"
                 className="size-3.5 shrink-0 transition-colors duration-150 group-hover:text-violet-600 dark:group-hover:text-violet-300"
                 aria-hidden="true"
               />
@@ -1415,7 +1407,7 @@ export function SelectionAiToolbar({
               className="group inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[12px] leading-none font-semibold text-foreground transition-colors duration-150 hover:bg-emerald-500/[0.12] dark:hover:bg-emerald-400/[0.18]"
             >
               <Globe
-                trigger="none"
+                trigger="parent"
                 className="size-3.5 shrink-0 transition-colors duration-150 group-hover:text-emerald-600 dark:group-hover:text-emerald-300"
                 aria-hidden="true"
               />
@@ -1434,7 +1426,7 @@ export function SelectionAiToolbar({
               }}
               className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-(--qi-danger-bg) hover:text-(--qi-danger)"
             >
-              <Trash trigger="none" className="size-3.5" aria-hidden="true" />
+              <Trash trigger="parent" className="size-3.5" aria-hidden="true" />
             </button>
           </motion.div>
         )}

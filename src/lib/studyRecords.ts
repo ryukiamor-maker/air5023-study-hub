@@ -50,10 +50,10 @@ export const HIGHLIGHT_COLORS: {
   label: string;
   swatchClass: string;
 }[] = [
-  { id: 'blue', label: '蓝', swatchClass: 'bg-blue-500/85 ring-blue-600/20 dark:bg-blue-500/85 dark:ring-white/15' },
-  { id: 'yellow', label: '黄', swatchClass: 'bg-amber-400/95 ring-amber-600/20 dark:bg-amber-400/90 dark:ring-white/15' },
-  { id: 'green', label: '绿', swatchClass: 'bg-emerald-500/85 ring-emerald-600/20 dark:bg-emerald-500/85 dark:ring-white/15' },
-  { id: 'pink', label: '粉', swatchClass: 'bg-pink-500/85 ring-pink-600/20 dark:bg-pink-500/85 dark:ring-white/15' },
+  { id: 'blue', label: '蓝', swatchClass: 'bg-blue-500/45 ring-blue-600/45 dark:bg-blue-400/50 dark:ring-blue-400/55' },
+  { id: 'yellow', label: '黄', swatchClass: 'bg-amber-400/55 ring-amber-500/50 dark:bg-amber-400/45 dark:ring-amber-400/50' },
+  { id: 'green', label: '绿', swatchClass: 'bg-emerald-500/45 ring-emerald-600/45 dark:bg-emerald-400/45 dark:ring-emerald-400/50' },
+  { id: 'pink', label: '粉', swatchClass: 'bg-pink-500/45 ring-pink-600/45 dark:bg-pink-400/45 dark:ring-pink-400/50' },
 ];
 
 function safeReadArray<T>(key: string): T[] {
