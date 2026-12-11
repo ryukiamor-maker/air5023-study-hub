@@ -85,16 +85,25 @@ export function CommandSearch() {
   const { layers, targetMap } = React.useMemo(() => {
     const map = new Map<string, SearchTarget>();
 
-    const blogItems: SearchItem[] = BLOG_ENTRIES.map((b) => {
-      const id = `blog:${b.route}`;
-      map.set(id, { kind: 'route', route: b.route });
-      return {
-        value: id,
-        label: b.label,
-        description: b.description,
-        keywords: b.keywords,
-      };
-    });
+    const blogItems: SearchItem[] = [
+      {
+        value: 'vault:playbook',
+        label: '开卷实战剧本 PDF（HW1-HW3 全题型 + Casio fx-991CN X）',
+        description: '8 页 A4 紧凑开卷手册：英文关键词雷达、13 类题型模板、英文证明照抄与已纠错解答',
+        keywords: ['开卷', 'pdf', '剧本', 'cheat sheet', '计算器', '991', 'casio', 'fx-991cn x', 'playbook', 'hw1', 'hw2', 'hw3'],
+      },
+      ...BLOG_ENTRIES.map((b) => {
+        const id = `blog:${b.route}`;
+        map.set(id, { kind: 'route', route: b.route });
+        return {
+          value: id,
+          label: b.label,
+          description: b.description,
+          keywords: b.keywords,
+        };
+      }),
+    ];
+    map.set('vault:playbook', { kind: 'route', route: 'vault-playbook' });
 
     const videoItems: SearchItem[] = ALL_VIDEOS.map((v) => {
       const id = `vid:${v.id}`;

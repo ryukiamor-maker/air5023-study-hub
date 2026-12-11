@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ArrowUpRight, Check, FileText, Lock, Play, Scissors } from '@/registry/qi/lib/icons';
+import { ArrowUpRight, Check, Download, FileText, Lock, Play, Scissors } from '@/registry/qi/lib/icons';
 import { StatusBadge } from '@/registry/qi/ui/badge';
 import { Input } from '@/registry/qi/ui/input';
 import { Panel } from '@/registry/qi/ui/panel';
@@ -18,6 +18,84 @@ const DAY_LABELS: Record<string, string> = {
   Day4: 'Day 4 · 刚体/2R 动力学 + 二阶控制/PID/李雅普诺夫 (16 部 · 2.8h)',
   Day5: 'Day 5 · 状态观测器 + 贝叶斯/多元高斯/卡尔曼 (11 部 · 2.3h)',
 };
+
+const PLAYBOOK_PAGES = [
+  { page: 1, label: 'P1 雷达 & 991CN X' },
+  { page: 2, label: 'P2 HW1 Q1-Q4' },
+  { page: 3, label: 'P3 HW1 Q5 SVD' },
+  { page: 4, label: 'P4 HW2 Q1 D-H' },
+  { page: 5, label: 'P5 HW2 Q2 雅可比' },
+  { page: 6, label: 'P6 HW2 Q3 动力学' },
+  { page: 7, label: 'P7 HW3 Q1 极点' },
+  { page: 8, label: 'P8 HW3 Q2-Q5' },
+] as const;
+
+export function VaultPlaybookPage() {
+  const [activePage, setActivePage] = React.useState<number>(1);
+  const pdfBaseUrl = `${import.meta.env.BASE_URL}AIR5023_OpenBook_Playbook.pdf`;
+  const iframeSrc = `${pdfBaseUrl}#page=${activePage}&view=FitH`;
+
+  return (
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1.5">
+          <h1>开卷实战剧本 PDF</h1>
+          <p className="text-body text-muted-foreground">
+            HW1-HW3 全题型填空模板 + 英文证明照抄库 + Casio fx-991CN X 按键卡（共 8 页 A4，双面打印仅 4 张纸）。
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={pdfBaseUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-(--qi-wash) px-3.5 py-2 text-small font-medium text-foreground ring-1 ring-inset ring-border transition-colors hover:bg-(--qi-wash-strong)"
+          >
+            <span>新标签打开</span>
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </a>
+          <a
+            href={pdfBaseUrl}
+            download="AIR5023_全开卷实战剧本_fx991CNX.pdf"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-foreground px-3.5 py-2 text-small font-medium text-background transition-opacity hover:opacity-90"
+          >
+            <Download className="size-3.5" aria-hidden="true" />
+            <span>下载打印 PDF</span>
+          </a>
+        </div>
+      </header>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        {PLAYBOOK_PAGES.map((item) => {
+          const selected = activePage === item.page;
+          return (
+            <button
+              key={item.page}
+              type="button"
+              onClick={() => setActivePage(item.page)}
+              className={
+                selected
+                  ? 'rounded-lg bg-foreground px-2.5 py-1.5 text-[12px] font-medium text-background transition-colors'
+                  : 'rounded-lg bg-(--qi-wash) px-2.5 py-1.5 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-(--qi-wash-strong) hover:text-foreground'
+              }
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-border shade-2">
+        <iframe
+          key={activePage}
+          src={iframeSrc}
+          title="AIR 5023 全开卷实战剧本 PDF"
+          className="h-[calc(100vh-14.5rem)] min-h-[680px] w-full border-0 bg-white"
+        />
+      </div>
+    </div>
+  );
+}
 
 export function VaultCatalogPage() {
   const { openVideoById, watchedIds } = useStudy();

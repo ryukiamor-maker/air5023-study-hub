@@ -6,7 +6,7 @@ import { Chapter1Blog } from '@/src/pages/blog/Chapter1Blog';
 import { Chapter2Blog } from '@/src/pages/blog/Chapter2Blog';
 import { Chapter3Blog } from '@/src/pages/blog/Chapter3Blog';
 import { PlanDayPage, PlanOverviewPage } from '@/src/pages/StudyPlanPages';
-import { VaultCatalogPage, VaultCheatSheetPage, VaultPdfsPage } from '@/src/pages/VaultPages';
+import { VaultCatalogPage, VaultCheatSheetPage, VaultPdfsPage, VaultPlaybookPage } from '@/src/pages/VaultPages';
 
 const Chapter4Blog = React.lazy(() =>
   import('@/src/pages/blog/Chapter4Blog').then((m) => ({ default: m.Chapter4Blog })),
@@ -77,6 +77,8 @@ function ActivePage() {
       return <PlanDayPage dayId="day4" />;
     case 'plan-day5':
       return <PlanDayPage dayId="day5" />;
+    case 'vault-playbook':
+      return <VaultPlaybookPage />;
     case 'vault-catalog':
       return <VaultCatalogPage />;
     case 'vault-pdfs':

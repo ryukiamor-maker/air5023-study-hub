@@ -102,6 +102,7 @@ const NAV_BY_SPACE: Record<WorkspaceSpace, { group: string; items: NavEntry[] }[
     {
       group: '离线资源与考场手册',
       items: [
+        { id: 'vault-playbook', label: '开卷实战 PDF', group: '离线资源与考场手册', badge: '8 页' },
         { id: 'vault-catalog', label: '66 部本地视频库', group: '离线资源与考场手册', badge: '66+10' },
         { id: 'vault-pdfs', label: '原版课件与作业 PDF', group: '离线资源与考场手册', badge: '21' },
         { id: 'vault-cheatsheet', label: '开卷公式速查卡', group: '离线资源与考场手册', badge: '8 卡' },
@@ -128,6 +129,7 @@ const ROUTE_META: Record<RouteId, { spaceLabel: string; group: string; title: st
   'plan-day3': { spaceLabel: '五天计划', group: 'Day 3', title: 'Day 3 · 标准 DH 与运动学' },
   'plan-day4': { spaceLabel: '五天计划', group: 'Day 4', title: 'Day 4 · 动力学与控制' },
   'plan-day5': { spaceLabel: '五天计划', group: 'Day 5', title: 'Day 5 · 观测器与卡尔曼' },
+  'vault-playbook': { spaceLabel: '资料库', group: '开卷考场', title: '开卷实战剧本 PDF（Casio fx-991CN X 版）' },
   'vault-catalog': { spaceLabel: '资料库', group: '本地视频', title: '全部 66 部本地视频点播库' },
   'vault-pdfs': { spaceLabel: '资料库', group: '课件与作业', title: '原版 Lecture 与 Assignment PDF' },
   'vault-cheatsheet': { spaceLabel: '资料库', group: '开卷考场', title: '8 大核心公式速查卡与精剪清单' },

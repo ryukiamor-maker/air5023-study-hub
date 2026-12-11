@@ -23,6 +23,7 @@ export type RouteId =
   | 'plan-day3'
   | 'plan-day4'
   | 'plan-day5'
+  | 'vault-playbook'
   | 'vault-catalog'
   | 'vault-pdfs'
   | 'vault-cheatsheet';
@@ -36,7 +37,7 @@ export function spaceOfRoute(route: RouteId): WorkspaceSpace {
 export const SPACE_DEFAULT_ROUTE: Record<WorkspaceSpace, RouteId> = {
   blog: 'blog-index',
   plan: 'plan-overview',
-  vault: 'vault-catalog',
+  vault: 'vault-playbook',
 };
 
 const VALID_ROUTES = new Set<RouteId>([
@@ -57,6 +58,7 @@ const VALID_ROUTES = new Set<RouteId>([
   'plan-day3',
   'plan-day4',
   'plan-day5',
+  'vault-playbook',
   'vault-catalog',
   'vault-pdfs',
   'vault-cheatsheet',
