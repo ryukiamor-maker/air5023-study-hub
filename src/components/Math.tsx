@@ -2,7 +2,7 @@ import * as React from 'react';
 import katex from 'katex';
 import { cn } from '@/registry/qi/lib/cn';
 
-/** Inline KaTeX math renderer */
+/** Inline KaTeX math renderer — pure inline + data-tex for seamless unified text+math selection & highlighting */
 export function M({ children, className }: { children: string; className?: string }) {
   const html = React.useMemo(() => {
     try {
@@ -18,7 +18,8 @@ export function M({ children, className }: { children: string; className?: strin
 
   return (
     <span
-      className={cn('inline-block align-baseline', className)}
+      data-tex={children}
+      className={cn('qi-math-inline', className)}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -60,7 +61,8 @@ export function MathBlock({
         </figcaption>
       )}
       <div
-        className="overflow-x-auto py-0.5 text-center"
+        data-tex={children}
+        className="qi-math-block overflow-x-auto py-0.5 text-center"
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </figure>

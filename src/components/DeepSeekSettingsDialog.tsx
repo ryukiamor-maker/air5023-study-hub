@@ -1,7 +1,6 @@
 import * as React from 'react';
 import {
   ArrowUpRight,
-  BotMessageSquare,
   Check,
   CircleAlert,
   CircleCheck,
@@ -10,6 +9,7 @@ import {
   LoaderCircle,
   Lock,
   RotateCw,
+  Sparkle,
   X,
   Zap,
 } from '@/registry/qi/lib/icons';
@@ -168,8 +168,7 @@ export function DeepSeekSettingsDialog({
           <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <BotMessageSquare
-                  variant="fill"
+                <Sparkle
                   className="size-4 shrink-0 text-foreground"
                   aria-hidden="true"
                 />

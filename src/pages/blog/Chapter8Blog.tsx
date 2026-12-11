@@ -3,15 +3,28 @@ import {
   BlogArticleShell,
   BlogCallout,
   BlogSection,
+  CompareDuo,
+  ConceptCard,
+  ConceptCheck,
   ExerciseBox,
-  InlineVideoStrip,
+  PrereqBox,
   Prose,
+  ReferenceVideos,
   StepWalkthrough,
+  VisualFigure,
+  type RoadmapStep,
   type TocHeading,
 } from '@/src/components/BlogPrimitives';
 import { M, MathBlock } from '@/src/components/Math';
 import { LyapunovBowlDemo, SecondOrderPidDemo } from '@/src/components/demos/Chapter8Demos';
 import type { RouteId } from '@/src/context/StudyContext';
+
+const ROADMAP: RoadmapStep[] = [
+  { id: 'ch8-intro', num: '01', title: '闭环反馈与视觉伺服', role: '误差驱动直觉' },
+  { id: 'ch8-ode', num: '02–03', title: '二阶阻尼与 PID 调参', role: '极点与消静差' },
+  { id: 'ch8-partition', num: '04–05', title: '控制律划分与计算力矩', role: '解耦线性化' },
+  { id: 'ch8-lyapunov', num: '06–07', title: 'Lyapunov 稳定与模板', role: '能量碗证明' },
+];
 
 const TOC: TocHeading[] = [
   { id: 'ch8-intro', num: '01', title: '控制直觉、闭环反馈与视觉伺服（IBVS / PBVS）' },
@@ -28,8 +41,9 @@ export function Chapter8Blog() {
     <BlogArticleShell
       chapterBadge="CHAPTER 08 · LECTURE 8"
       metaLine="Lecture 8 Part 1 & 2 · 视觉伺服、二阶阻尼 ODE、PID 消静差、计算力矩法与 Lyapunov 稳定性（含 2 处原课件勘误）"
-      title="机器人控制、PID 调参、计算力矩法与李雅普诺夫稳定性：让机械臂听话的底层数学"
-      subtitle="第 7 章已经教会我们用拉格朗日动力学写出机械臂的物理规律 τ = M(q)q̈ + V(q, q̇) + G(q)；但知道它“怎么动”还不够，我们更想让它“听话地动”——给定任意目标位置或轨迹，电机该输出多大的力矩，才能让误差又快、又稳、不抖动、不怕重力干扰地归零？本章用零基础人话与两台实时交互示波器，打通 Lecture 8 Part 1 & 2 全部考点，并帮你避开原课件里的两处关键数学笔误！"
+      title="机器人控制、PID 调参、计算力矩法与李雅普诺夫稳定性"
+      subtitle="零基础完全自洽版：先补齐常微分方程试探解、欧拉公式、闭环框图读法与多元链式求导，再配齐经典阻尼曲线、PID 框图与三维能量碗示意图，一步不跳地打通视觉伺服、二阶阻尼 ODE、PID 消静差、计算力矩法与 Lyapunov 稳定性证明（含原课件两处关键笔误勘误）。"
+      roadmap={ROADMAP}
       toc={TOC}
       sourcePdfs={[
         { id: 'Lecture 8 part 1-Robot Control', label: 'Lecture 8 Part 1 · Robot Control' },
@@ -39,7 +53,12 @@ export function Chapter8Blog() {
       nextChapter={{ route: 'blog-ch9' as RouteId, label: '第 9 章 · 可观测性与状态观测器' }}
     >
       {/* 01 */}
-      <BlogSection id="ch8-intro" num="01" title="控制直觉、闭环反馈与视觉伺服（IBVS / PBVS）">
+      <BlogSection
+        id="ch8-intro"
+        num="01"
+        title="控制直觉、闭环反馈与视觉伺服（IBVS / PBVS）"
+        bridge="第 7 章用动力学方程描述了机器人“如何运动”。本章转向控制：给定目标轨迹后，如何依据实时误差设计力矩或速度指令，让误差可靠收敛为零。"
+      >
         <Prose>
           <p>
             先把机器人里最容易混淆的两个词分清楚（Lecture 8 Part 1 P3–P4）：
@@ -204,9 +223,19 @@ export function Chapter8Blog() {
           <MathBlock label="PROPORTIONAL VISUAL SERVO LAW & PSEUDO-INVERSE">{String.raw`\mathbf{L}\mathbf{v}_c = -\lambda \mathbf{e} \;\implies\; \mathbf{v}_c = -\lambda \mathbf{L}^{-1}\mathbf{e} \quad\xrightarrow{\text{一般 } m \ne 6 \text{ 实用形式}}\quad \mathbf{v}_c = -\lambda \mathbf{L}^+ \mathbf{e}`}</MathBlock>
         </Prose>
 
-        <InlineVideoStrip
-          label="本节配套本地视频（开环/闭环反馈直觉 + 极点稳定性 + 课程原课件导学 Lecture 8）"
-          codes={['D4_07', 'D4_08', 'L8']}
+        <CompareDuo
+          leftLabel="IBVS · 基于图像的视觉伺服"
+          rightLabel="PBVS · 基于位置的视觉伺服"
+          left={
+            <p>
+              误差 <M>{String.raw`\mathbf{e}=\mathbf{s}-\mathbf{s}^*`}</M> 直接定义在 2D 像素特征空间，不依赖物体 3D 几何重建，对相机标定误差更鲁棒。
+            </p>
+          }
+          right={
+            <p>
+              先从图像估计目标的 3D 位姿再在笛卡尔空间算误差，相机 3D 运动路径更笔直，但高度依赖相机内参与物体模型精度。
+            </p>
+          }
         />
 
         <ExerciseBox
@@ -257,20 +286,57 @@ export function Chapter8Blog() {
       </BlogSection>
 
       {/* 02 */}
-      <BlogSection id="ch8-ode" num="02" title="二阶系统三类阻尼 ODE 全手算（含 P22 勘误）">
+      <BlogSection
+        id="ch8-ode"
+        num="02"
+        title="二阶系统三类阻尼 ODE 全手算（含 P22 勘误）"
+        bridge="视觉伺服只是一阶速度控制；而机械臂关节具有质量与惯性，受力后产生的是加速度 ẍ。因此必须先彻底掌握二阶线性常微分方程的求解与阻尼形态。"
+      >
+        <PrereqBox title="前置补课：什么是常微分方程（ODE）？为什么试探解 x(t) = eˢᵗ 与欧拉公式能解透一切二阶系统？">
+          <p>
+            <strong>常微分方程（ODE）</strong>不是求一个具体数字，而是求一条随时间变化的未知曲线 <M>x(t)</M>，方程给出了位置 <M>x</M>、速度 <M>{String.raw`\dot{x}=\frac{dx}{dt}`}</M> 与加速度 <M>{String.raw`\ddot{x}=\frac{d^2x}{dt^2}`}</M> 之间必须时刻遵守的约束关系（例如牛顿第二定律 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M>）。
+          </p>
+          <p>
+            <strong>为什么猜指数解 <M>{String.raw`x(t) = e^{st}`}</M>？</strong>指数函数有一个独一无二的求导性质——每求一次导，只是在前面乘一个常数 <M>s</M>：
+          </p>
+          <MathBlock>{String.raw`\frac{d}{dt}e^{st} = s\,e^{st}, \qquad \frac{d^2}{dt^2}e^{st} = s^2 e^{st}`}</MathBlock>
+          <p>
+            把它代进 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M>，提公因式得 <M>{String.raw`(ms^2 + bs + k)e^{st} = 0`}</M>。因为指数项 <M>{String.raw`e^{st}`}</M> 永远不为 0，直接约去后，微分方程瞬间化为初中就会解的<strong>一元二次特征方程</strong> <M>{String.raw`ms^2 + bs + k = 0`}</M>！
+          </p>
+          <p>
+            <strong>当根是复数 <M>{String.raw`s = \sigma + j\omega`}</M> 时，曲线长什么样？</strong>借助<strong>欧拉公式（Euler&apos;s Formula）</strong>展开：
+          </p>
+          <MathBlock>{String.raw`e^{st} = e^{(\sigma + j\omega)t} = e^{\sigma t}\cdot e^{j\omega t} = \underbrace{e^{\sigma t}}_{\text{包络振幅}}\bigl(\underbrace{\cos\omega t + j\sin\omega t}_{\text{等幅振荡}}\bigr)`}</MathBlock>
+          <p>
+            一目了然：<strong>实部 <M>{String.raw`\sigma = \operatorname{Re}(s)`}</M></strong> 决定包络线的生死——<M>{String.raw`\sigma < 0`}</M> 时指数衰减归零，<M>{String.raw`\sigma > 0`}</M> 时指数发散爆炸；而<strong>虚部 <M>{String.raw`\omega = \operatorname{Im}(s)`}</M></strong> 藏在正余弦里，只决定来回振荡的快慢，本身绝不会让振幅无限放大。
+          </p>
+        </PrereqBox>
+
         <Prose>
           <p>
-            真实机械臂有惯性（加速度 <M>{String.raw`\ddot{x}`}</M>），因此几乎所有机器人关节的底层数学模型都是<strong>二阶线性常微分方程</strong>！Lecture 8 Part 1（P17–P21）用最经典的质量–弹簧–阻尼滑块（质量 <M>m</M>、黏滞摩擦系数 <M>b</M>、弹簧刚度 <M>k</M>）带你吃透它：
+            真实机械臂有惯性（加速度 <M>{String.raw`\ddot{x}`}</M>），因此几乎所有机器人关节的底层数学模型都是<strong>二阶线性常微分方程</strong>。Lecture 8 Part 1（P17–P21）用最经典的质量–弹簧–阻尼滑块（质量 <M>m</M>、黏滞摩擦系数 <M>b</M>、弹簧刚度 <M>k</M>）建立标准形式：
           </p>
           <MathBlock label="SECOND-ORDER LINEAR SYSTEM & STANDARD FORM">{String.raw`m\ddot{x} + b\dot{x} + kx = 0 \;\iff\; \ddot{x} + \underbrace{\frac{b}{m}}_{2\zeta\omega_n}\dot{x} + \underbrace{\frac{k}{m}}_{\omega_n^2}x = 0`}</MathBlock>
           <p>
-            把指数试探解 <M>{String.raw`x(t) = e^{st}`}</M> 代进去，微分立刻变成初中一元二次方程——这就是<strong>特征方程（Characteristic Equation）</strong>，它的两个根 <M>{String.raw`s_1, s_2`}</M> 在控制论里叫<strong>极点（Poles）</strong>：
+            代入试探解 <M>{String.raw`x(t) = e^{st}`}</M> 得到<strong>特征方程（Characteristic Equation）</strong>，它的两个根 <M>{String.raw`s_1, s_2`}</M> 在控制论里称为<strong>极点（Poles）</strong>：
           </p>
           <MathBlock label="CHARACTERISTIC EQUATION, NATURAL FREQUENCY & DAMPING RATIO">{String.raw`ms^2 + bs + k = 0 \;\implies\; s_{1,2} = -\frac{b}{2m} \pm \frac{\sqrt{b^2 - 4mk}}{2m}, \qquad \omega_n = \sqrt{\frac{k}{m}}, \qquad \zeta = \frac{b}{2\sqrt{mk}}`}</MathBlock>
           <p>
-            判别式 <M>{String.raw`\Delta = b^2 - 4mk`}</M>（等价于阻尼比 <M>{String.raw`\zeta`}</M> 与 1 的大小关系）直接决定滑块回归原点的<strong>三种性格</strong>：
+            判别式 <M>{String.raw`\Delta = b^2 - 4mk`}</M>（等价于阻尼比 <M>{String.raw`\zeta`}</M> 与 1 的大小关系）直接决定系统收敛时的<strong>三种动态性格</strong>：
           </p>
         </Prose>
+
+        <VisualFigure
+          src="images/math/ch8_damping.png"
+          alt="二阶系统在不同阻尼比下的阶跃响应曲线"
+          title="二阶系统阶跃响应曲线：阻尼比 ζ 对超调量与收敛速度的决定作用"
+          maxWidth={480}
+          caption={
+            <>
+              对比不同阻尼比 <M>{String.raw`\zeta`}</M> 下的单位阶跃响应：<M>{String.raw`\zeta = 0`}</M> 时无阻尼等幅持续振荡；<M>{String.raw`0 < \zeta < 1`}</M> 为<strong>欠阻尼</strong>，响应快但会出现冲过目标值的超调（Overshoot）与衰减振荡；<M>{String.raw`\zeta = 1`}</M> 为<strong>临界阻尼</strong>，是在不产生任何超调前提下的最快收敛边界；<M>{String.raw`\zeta > 1`}</M> 为<strong>过阻尼</strong>，虽无超调但拖尾变慢。
+            </>
+          }
+        />
 
         {/* Clean uniform-hairline comparison table */}
         <div className="qi-blog-prose">
@@ -405,50 +471,71 @@ export function Chapter8Blog() {
       </BlogSection>
 
       {/* 03 */}
-      <BlogSection id="ch8-pid" num="03" title="闭环 PD 调参、稳态误差与 PID 消静差">
-        <Prose>
+      <BlogSection
+        id="ch8-pid"
+        num="03"
+        title="闭环 PD 调参、稳态误差与 PID 消静差"
+        bridge="看懂二阶系统的固有弹簧与阻尼后，下一步是用电机实时计算反馈力，人为“改写”系统的等效刚度与阻尼，并引入积分项消除重力等恒定扰动。"
+      >
+        <PrereqBox title="前置补课：怎么读懂反馈控制框图？PID 三项的物理角色">
           <p>
-            如果滑块自身的弹簧 <M>k</M> 和摩擦 <M>b</M> 不合我们心意怎么办？加上传感器和执行器施加反馈力 <M>{String.raw`f = -k_p x - k_v \dot{x}`}</M>（课件里微分增益常写作 <M>{String.raw`k_v`}</M> 或 <M>{String.raw`k_d`}</M>，二者完全等价！），闭环动力学瞬间变成（L8P1 P24、L8P2 P6）：
+            阅读任何控制框图只需抓紧三个部件：左侧的<strong>综合点（<M>{String.raw`\Sigma`}</M>）</strong>把期望参考值 <M>r(t)</M> 减去传感器反馈回来的实际输出 <M>y(t)</M>，实时算出<strong>跟踪误差 <M>{String.raw`e(t) = r(t) - y(t)`}</M></strong>；中间的<strong>控制器</strong>把误差 <M>e(t)</M> 加工成电机控制指令 <M>u(t)</M>；右侧的<strong>被控对象（Plant）</strong>在 <M>u(t)</M> 驱动下产生新的输出 <M>y(t)</M>，再通过下方反馈回路送回 <M>{String.raw`\Sigma`}</M>。
           </p>
-          <MathBlock label="CLOSED-LOOP PD DYNAMICS (VIRTUAL SPRING + VIRTUAL DAMPER)">{String.raw`m\ddot{x} + b\dot{x} + kx = -k_p x - k_v \dot{x} \;\iff\; m\ddot{x} + (b + k_v)\dot{x} + (k + k_p)x = 0`}</MathBlock>
           <p>
-            这就是 <strong>PID 三个参数最直观的物理身份</strong>（L8P2 P4–P6）：
+            经典 PID 控制律 <M>{String.raw`u(t) = K_p e(t) + K_i \int_0^t e(\tau)\,d\tau + K_d \dot{e}(t)`}</M> 的三项各有极其直观的物理化身：
           </p>
           <ul className="qi-arrow-list">
             <li>
-              <strong>P 比例项 <M>{String.raw`k_p e`}</M>（看现在 · 电子弹簧）：</strong>拉大 <M>{String.raw`k_p`}</M> 等于换一根更硬的弹簧，响应变快、抗扰能力变强，但太硬会导致过冲振荡。
+              <strong>比例项 <M>{String.raw`K_p e`}</M>（虚拟弹簧）：</strong>偏离目标越远，拉回来的力越大；负责把系统拉向目标，但单独作用时容易来回过冲，且扛不住恒定外力下垂。
             </li>
             <li>
-              <strong>D 微分项 <M>{String.raw`k_d \dot{e}`}</M>（看未来 · 电子阻尼刹车）：</strong>根据误差变化速度提前踩刹车，增大阻尼比 <M>{String.raw`\zeta`}</M>、压平超调；但太大既会拖慢响应，又会放大传感器高频噪声。
+              <strong>微分项 <M>{String.raw`K_d \dot{e}`}</M>（虚拟阻尼器）：</strong>感受误差变化率，在冲向目标速度过快时提前施加反向制动力，专门压平超调与振荡。
             </li>
             <li>
-              <strong>I 积分项 <M>{String.raw`k_i \int e\,dt`}</M>（看过去 · 误差记账本）：</strong>专门用来彻底消灭<strong>恒定扰动（如重力）导致的稳态静差</strong>！
+              <strong>积分项 <M>{String.raw`K_i \int e\,dt`}</M>（误差累积记忆）：</strong>只要存在哪怕一点点长期残余静差（例如重力拉着机械臂下垂），积分值就会持续累加，把推力一点点顶上去，直到正好抵消恒定外扰、将静差彻底归零。
             </li>
           </ul>
+        </PrereqBox>
+
+        <VisualFigure
+          src="images/math/ch8_pid.png"
+          alt="经典闭环 PID 反馈控制框图"
+          title="经典闭环 PID 反馈控制框图：误差 e(t) 经比例、积分、微分三路合成控制量 u(t)"
+          maxWidth={500}
+          caption={
+            <>
+              参考目标 <M>r(t)</M> 与实测输出 <M>y(t)</M> 在左端相减得到误差 <M>{String.raw`e(t)=r(t)-y(t)`}</M>，随后兵分三路并行计算比例（P）、积分（I）与微分（D）项，叠加为执行器控制量 <M>u(t)</M> 驱动被控对象，形成连续闭环纠偏。
+            </>
+          }
+        />
+
+        <Prose>
+          <p>
+            如果滑块自身的弹簧 <M>k</M> 和摩擦 <M>b</M> 不合我们心意，可以通过传感器和执行器施加反馈力 <M>{String.raw`f = -k_p x - k_v \dot{x}`}</M>（课件中微分增益常写作 <M>{String.raw`k_v`}</M> 或 <M>{String.raw`k_d`}</M>，二者等价），闭环动力学立刻变为（L8P1 P24、L8P2 P6）：
+          </p>
+          <MathBlock label="CLOSED-LOOP PD DYNAMICS (VIRTUAL SPRING + VIRTUAL DAMPER)">{String.raw`m\ddot{x} + b\dot{x} + kx = -k_p x - k_v \dot{x} \;\iff\; m\ddot{x} + (b + k_v)\dot{x} + (k + k_p)x = 0`}</MathBlock>
+          <p>
+            调大 <M>{String.raw`k_p`}</M> 相当于增大等效刚度 <M>{String.raw`k+k_p`}</M>（加快响应、减小静差，但过大易振荡）；调大 <M>{String.raw`k_v`}</M> 相当于增大等效阻尼 <M>{String.raw`b+k_v`}</M>（抑制超调，但过大既拖慢速度又会放大传感器高频噪声）。
+          </p>
           <p>
             <strong>为什么纯 PD 遇到恒定外扰 <M>{String.raw`f_{\text{dist}}`}</M>（比如机械臂提着重物）会有永久静差？</strong>（L8P1 P30）
             考察单位质量误差方程 <M>{String.raw`\ddot{e} + k_v\dot{e} + k_p e = f_{\text{dist}}`}</M>（注：若 <M>{String.raw`f_{\text{dist}}`}</M> 是未除以质量 <M>m</M> 的原始外力，则右边为 <M>{String.raw`f_{\text{dist}}/m`}</M>，结果多一个因子 <M>{String.raw`1/m`}</M>）。当系统最终停稳进入稳态（<M>{String.raw`\dot{e} = \ddot{e} = 0`}</M>）时，方程退化为：
           </p>
           <MathBlock label="PD STEADY-STATE ERROR UNDER CONSTANT DISTURBANCE">{String.raw`k_p e_{ss} = f_{\text{dist}} \;\implies\; e_{ss} = \frac{f_{\text{dist}}}{k_p} \ne 0`}</MathBlock>
           <p>
-            直觉超好懂：纯 PD 就像一根弹簧吊着重物——弹簧必须被拉长一段永久下垂量 <M>{String.raw`e_{ss}`}</M>，才能产生刚好托住重力的拉力！除非把 <M>{String.raw`k_p`}</M> 拧到无穷大（物理上不可能），否则静差永远消不掉。
+            物理原因很直接：纯 PD 就像一根弹簧吊着重物——弹簧必须被拉长一段永久下垂量 <M>{String.raw`e_{ss}`}</M>，才能产生刚好托住重力的拉力。除非把 <M>{String.raw`k_p`}</M> 拧到无穷大（物理上不可能），否则静差无法归零。
           </p>
           <p>
-            <strong>解法：加入积分项组成完整 PID 控制器</strong> <M>{String.raw`u = k_p e + k_i \int e\,dt + k_d \dot{e}`}</M>（L8P1 P31–P32）！误差方程变为 <M>{String.raw`\ddot{e} + k_v\dot{e} + k_p e + k_i\int e\,dt = f_{\text{dist}}`}</M>。因为 <M>{String.raw`f_{\text{dist}}`}</M> 是常数，对等式两边<strong>同时求一次时间导数</strong>，常数扰动直接灰飞烟灭：
+            <strong>解法：加入积分项组成完整 PID 控制器</strong> <M>{String.raw`u = k_p e + k_i \int e\,dt + k_d \dot{e}`}</M>（L8P1 P31–P32）。误差方程变为 <M>{String.raw`\ddot{e} + k_v\dot{e} + k_p e + k_i\int e\,dt = f_{\text{dist}}`}</M>。因为 <M>{String.raw`f_{\text{dist}}`}</M> 是常数，对等式两边<strong>同时求一次时间导数</strong>，常数扰动直接消去：
           </p>
           <MathBlock label="PID ERROR ODE & ROUTH–HURWITZ STABILITY CONDITION">{String.raw`\dddot{e} + k_v\ddot{e} + k_p\dot{e} + k_i e = \dot{f}_{\text{dist}} = 0 \;\xrightarrow{\text{稳态 } \dddot{e}=\ddot{e}=\dot{e}=0}\; k_i e_{ss} = 0 \implies e_{ss} = 0`}</MathBlock>
           <p>
-            只要闭环三阶特征方程 <M>{String.raw`s^3 + k_v s^2 + k_p s + k_i = 0`}</M> 的 3 个极点全留在左半平面——由 <strong>Routh–Hurwitz 判据</strong>，这等价于 4 条极其简洁的不等式：
-            <M>{String.raw`k_v > 0,\; k_p > 0,\; k_i > 0`}</M> <strong>且 <M>{String.raw`k_v k_p > k_i`}</M></strong>！一旦把积分增益 <M>{String.raw`k_i`}</M> 盲目拧过 <M>{String.raw`k_v k_p`}</M>，极点就会跨过虚轴冲进右半平面导致系统爆炸！不信？马上在下面亲手试一试：
+            只要闭环三阶特征方程 <M>{String.raw`s^3 + k_v s^2 + k_p s + k_i = 0`}</M> 的 3 个极点全留在左半平面——由 <strong>Routh–Hurwitz 判据</strong>，这等价于 4 条简洁的不等式：
+            <M>{String.raw`k_v > 0,\; k_p > 0,\; k_i > 0`}</M> <strong>且 <M>{String.raw`k_v k_p > k_i`}</M></strong>。一旦把积分增益 <M>{String.raw`k_i`}</M> 调过 <M>{String.raw`k_v k_p`}</M>，极点就会跨过虚轴进入右半平面导致系统发散。可在下方交互实验亲手验证：
           </p>
         </Prose>
 
         <SecondOrderPidDemo />
-
-        <InlineVideoStrip
-          label="PID 专题配套本地视频（终值定理与稳态误差 + DRCAN PID 原理精剪 + 原课件内置两支调参神片）"
-          codes={['D4_09', 'D4_10', 'D4_11', 'D4_12', 'D4_13']}
-        />
 
         <ExerciseBox
           source="Lecture 8 Part 1 & 2 · 高频考题精练"
@@ -494,7 +581,12 @@ export function Chapter8Blog() {
       </BlogSection>
 
       {/* 04 */}
-      <BlogSection id="ch8-partition" num="04" title="控制律划分（Control Law Partitioning）与轨迹跟踪">
+      <BlogSection
+        id="ch8-partition"
+        num="04"
+        title="控制律划分（Control Law Partitioning）与轨迹跟踪"
+        bridge="直接调 PD 参数会与对象的 m, b, k 强耦合。通过把控制律拆成“模型抵消”与“伺服纠偏”两半，可以将任意对象化简为纯单位质量系统，轻松实现动态轨迹跟踪。"
+      >
         <Prose>
           <p>
             回头看上一节的 PD 调参，你会发现一个麻烦事：控制器增益 <M>{String.raw`k_p, k_v`}</M> 必须死死耦合着滑块的质量 <M>m</M>、弹簧 <M>k</M> 和摩擦 <M>b</M>——只要机器人换个工具抓手导致质量变了，或者面对的是非线性耦合机械臂，直接调参立马崩溃！
@@ -641,7 +733,12 @@ export function Chapter8Blog() {
       </BlogSection>
 
       {/* 05 */}
-      <BlogSection id="ch8-manipulator" num="05" title="机械臂计算力矩法（Computed Torque，含 P13 勘误）">
+      <BlogSection
+        id="ch8-manipulator"
+        num="05"
+        title="机械臂计算力矩法（Computed Torque，含 P13 勘误）"
+        bridge="将控制律划分推广到多关节非线性机械臂，用惯性矩阵 M(q) 的可逆性抵消所有非线性耦合项，这就是计算力矩法（逆动力学反馈线性化）。"
+      >
         <Prose>
           <p>
             把上一节的“两半拆分魔法”直接升级到多关节非线性机器人，就是机器人控制皇冠上的明珠——<strong>计算力矩法（Computed Torque Control / 逆动力学反馈线性化）</strong>！Lecture 8 Part 2（P11–P17）用一台 2 自由度平面双连杆机械臂（末端集中质点 <M>{String.raw`m_1, m_2`}</M>，杆长 <M>{String.raw`l_1, l_2`}</M>，角度 <M>{String.raw`\mathbf{q} = [\theta_1, \theta_2]^T`}</M>）完整走通了全程。
@@ -690,14 +787,9 @@ export function Chapter8Blog() {
           </p>
           <MathBlock label="DECOUPLED LINEAR ERROR DYNAMICS">{String.raw`\ddot{\mathbf{E}} + \mathbf{K}_v \dot{\mathbf{E}} + \mathbf{K}_p \mathbf{E} = \mathbf{0} \;\xRightarrow{\mathbf{K}_v, \mathbf{K}_p \text{ 取对角阵}}\; \begin{cases} \ddot{e}_1 + k_{v1}\dot{e}_1 + k_{p1}e_1 = 0 \\ \ddot{e}_2 + k_{v2}\dot{e}_2 + k_{p2}e_2 = 0 \end{cases}`}</MathBlock>
           <p>
-            震撼之处在于：原本高度非线性、关节 1 动一下就会甩飞关节 2 的耦合怪物，在计算力矩法下被彻底<strong>线性化 + 逐关节解耦</strong>成了 <M>n</M> 条互不干扰的标准二阶线性系统！
+            震撼之处在于：原本高度非线性、关节 1 动一下就会甩飞关节 2 的耦合系统，在计算力矩法下被彻底<strong>线性化并逐关节解耦</strong>成了 <M>n</M> 条互不干扰的标准二阶线性系统。
           </p>
         </Prose>
-
-        <InlineVideoStrip
-          label="机械臂控制配套本地视频（逆动力学与计算力矩法 / 反馈线性化精讲）"
-          codes={['D4_14']}
-        />
 
         <ExerciseBox
           source="Lecture 8 Part 2 · P14–P17 完整数值实战"
@@ -744,40 +836,58 @@ export function Chapter8Blog() {
       </BlogSection>
 
       {/* 06 */}
-      <BlogSection id="ch8-lyapunov" num="06" title="李雅普诺夫直接法（Lyapunov）与能量碗稳定性证明">
-        <Prose>
+      <BlogSection
+        id="ch8-lyapunov"
+        num="06"
+        title="李雅普诺夫直接法（Lyapunov）与能量碗稳定性证明"
+        bridge="遇到无法精确抵消的非线性系统时，我们无法解出解析轨迹，也算不出全局极点。李雅普诺夫直接法通过构造“广义能量碗”，彻底绕开解 ODE 的难题。"
+      >
+        <PrereqBox title="前置补课：多元链式求导与“不解微分方程也能证稳定”的能量逻辑">
           <p>
-            前面判断线性系统稳不稳定，我们直接解特征方程找极点。可如果是一个<strong>非线性系统</strong>（比如单摆、或者不做完整模型抵消的机械臂），根本解不出微分方程、也算不出全局极点，怎么严格证明它一定会稳稳回到平衡点？
+            设系统状态为向量 <M>{String.raw`\mathbf{x}(t) = [x_1(t), \dots, x_n(t)]^T`}</M>，我们构造一个只依赖状态的标量函数（广义能量）<M>{String.raw`V(\mathbf{x})`}</M>。当状态随时间运动时，如何求能量随时间的变化率 <M>{String.raw`\dot{V}(\mathbf{x}) = \frac{dV}{dt}`}</M>？使用微积分的<strong>多元函数链式法则（Multivariable Chain Rule）</strong>：
+          </p>
+          <MathBlock>{String.raw`\dot{V}(\mathbf{x}) = \frac{\partial V}{\partial x_1}\dot{x}_1 + \frac{\partial V}{\partial x_2}\dot{x}_2 + \cdots + \frac{\partial V}{\partial x_n}\dot{x}_n = \nabla V(\mathbf{x})^T \dot{\mathbf{x}}`}</MathBlock>
+          <p>
+            例如对二维状态 <M>{String.raw`(x, \dot{x})`}</M> 取总机械能 <M>{String.raw`V(x,\dot{x}) = \frac{1}{2}m\dot{x}^2 + \frac{1}{2}kx^2`}</M>，按链式法则求导即得 <M>{String.raw`\dot{V} = m\dot{x}\ddot{x} + kx\dot{x}`}</M>——此时只需把原动力学方程里的 <M>{String.raw`m\ddot{x}`}</M> 直接代进去化简！
           </p>
           <p>
-            俄国数学家李雅普诺夫在 1892 年给出了一个天才般的几何直觉——<strong>李雅普诺夫直接法（Lyapunov's Direct / Second Method, L8P2 P19–P22）</strong>：把系统想象成一颗<strong>在光滑大碗里滚动的弹珠</strong>！你根本不需要解出弹珠每一毫秒的坐标轨迹，只需要观察碗里的“广义能量” <M>{String.raw`V(\mathbf{x})`}</M>：
+            <strong>为什么不需要解微分方程就能证稳定？</strong>绝大多数非线性 ODE 根本求不出解析解 <M>{String.raw`\mathbf{x}(t)`}</M>。但只要能证明：① <M>{String.raw`V(\mathbf{x}) > 0`}</M>（且仅在原点取 0）像一只开口向上的<strong>正定能量碗</strong>；② 把动力学 <M>{String.raw`\dot{\mathbf{x}} = \mathbf{f}(\mathbf{x})`}</M> 代入 <M>{String.raw`\nabla V(\mathbf{x})^T\dot{\mathbf{x}}`}</M> 后恒有 <M>{String.raw`\dot{V}(\mathbf{x}) \le 0`}</M>，那么轨迹就绝不可能越爬越高飞出碗外——<strong>仅凭代数符号判定就严格证明了稳定性</strong>。
           </p>
+        </PrereqBox>
+
+        <VisualFigure
+          src="images/math/ch8_lyapunov_bowl.png"
+          alt="三维正定李雅普诺夫能量碗曲面示意图"
+          title="李雅普诺夫正定能量碗 V(x) = x²/4 + y²/4：原点处唯一取零，其余各点严格为正"
+          maxWidth={440}
+          caption={
+            <>
+              正定函数 <M>{String.raw`V(\mathbf{x}) = \frac{1}{4}x^2 + \frac{1}{4}y^2`}</M> 在三维空间中呈现一只严格向上开口的光滑能量碗：碗底唯一位于平衡点 <M>(0,0)</M> 且高度为 0；任意非零状态对应的高度严格为正。若沿系统轨线恒有 <M>{String.raw`\dot{V}(\mathbf{x}) \le 0`}</M>，状态点只能沿着碗壁留在等高线内侧或不断向碗底滑落。
+            </>
+          }
+        />
+
+        <ConceptCard
+          term="李雅普诺夫直接法与 LaSalle 不变集原理"
+          english="Lyapunov Direct Method & LaSalle's Invariance Principle (L8P2 P19–P22)"
+        >
           <ul className="qi-arrow-list">
             <li>
-              <strong>条件 1 · 像一个碗（正定 Positive Definite）：</strong>碗底刚好在平衡点 <M>{String.raw`\mathbf{x}=\mathbf{0}`}</M> 且高度为 0（<M>{String.raw`V(\mathbf{0}) = 0`}</M>），碗壁处处高于碗底（对一切 <M>{String.raw`\mathbf{x}\ne\mathbf{0}`}</M> 有 <M>{String.raw`V(\mathbf{x}) > 0`}</M>）。如果要证<strong>全局</strong>稳定，还需碗壁无限高（径向无界 <M>{String.raw`\|\mathbf{x}\|\to\infty \implies V(\mathbf{x})\to\infty`}</M>）。
+              <strong>条件 1 · 正定能量碗（Positive Definite）：</strong><M>{String.raw`V(\mathbf{0}) = 0`}</M>，且对一切 <M>{String.raw`\mathbf{x}\ne\mathbf{0}`}</M> 有 <M>{String.raw`V(\mathbf{x}) > 0`}</M>。若要证明<strong>全局</strong>稳定，还需碗壁无限高（径向无界 <M>{String.raw`\|\mathbf{x}\|\to\infty \implies V(\mathbf{x})\to\infty`}</M>）。
             </li>
             <li>
-              <strong>条件 2a · 能量不增（半负定 <M>{String.raw`\dot{V}(\mathbf{x}) \le 0`}</M>）：</strong>弹珠绝不可能越滚越高飞出碗外 <M>{String.raw`\implies`}</M> <strong>李雅普诺夫意义下稳定（Lyapunov Stable）</strong>。
+              <strong>条件 2a · 能量不增（<M>{String.raw`\dot{V}(\mathbf{x}) \le 0`}</M> 半负定）：</strong>状态不会飞出初始等高线 <M>{String.raw`\implies`}</M> <strong>李雅普诺夫意义下稳定（Lyapunov Stable）</strong>。
             </li>
             <li>
-              <strong>条件 2b · 能量严格流失（负定 <M>{String.raw`\dot{V}(\mathbf{x}) < 0,\;\forall\mathbf{x}\ne\mathbf{0}`}</M>）：</strong>弹珠能量每时每刻都在减少，唯一去处就是滚回碗底 <M>{String.raw`\implies`}</M> <strong>渐近稳定（Asymptotically Stable）</strong>！
+              <strong>条件 2b · 能量严格流失（<M>{String.raw`\dot{V}(\mathbf{x}) < 0,\;\forall\mathbf{x}\ne\mathbf{0}`}</M> 负定）：</strong>能量持续耗散，必然滑回碗底 <M>{String.raw`\implies`}</M> <strong>渐近稳定（Asymptotically Stable）</strong>。
             </li>
           </ul>
           <p>
-            <strong>考场最关键的一步 · LaSalle 不变集原理（LaSalle's Invariance Principle）：</strong>
-            真实物理系统（例如有摩擦的弹簧滑块或机械臂）中，摩擦只在有速度时消耗能量，所以算出来的能量导数往往是<strong>半负定</strong>的 <M>{String.raw`\dot{V} = -b\dot{x}^2 \le 0`}</M>——每当滑块到达最大振幅瞬间静止（<M>{String.raw`\dot{x} = 0`}</M>，但 <M>{String.raw`x \ne 0`}</M>）时，<M>{String.raw`\dot{V}`}</M> 会瞬间摸到 0！那它会不会卡在半山腰不往下滚了？
+            <strong>考场最关键补步 · LaSalle 不变集原理：</strong>有摩擦的物理系统通常只能算出半负定的 <M>{String.raw`\dot{V} = -b\dot{x}^2 \le 0`}</M>（速度瞬间为零但位移 <M>{String.raw`x \ne 0`}</M> 时 <M>{String.raw`\dot{V}=0`}</M>）。此时令 <M>{String.raw`\dot{V} \equiv 0`}</M> 得 <M>{String.raw`\dot{x} \equiv 0 \implies \ddot{x} \equiv 0`}</M>，代回原动力学 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M> 立刻逼出 <M>{String.raw`kx = 0 \implies x = 0`}</M>——证明除原点外没有任何轨迹能永远停留在 <M>{String.raw`\dot{V}=0`}</M> 上，从而由 LaSalle 原理严格升级为<strong>全局渐近稳定</strong>。
           </p>
-          <p>
-            <strong>绝不会！</strong>因为如果它想永远停在 <M>{String.raw`\dot{V} \equiv 0`}</M>（即恒有 <M>{String.raw`\dot{x} \equiv 0`}</M>），那么它的加速度也必须恒为 0（<M>{String.raw`\ddot{x} \equiv 0`}</M>）；代入原动力学方程 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M>，立刻逼出 <M>{String.raw`kx = 0 \implies x = 0`}</M>！也就是说，<strong>除碗底原点外，没有任何轨线能永远赖在 <M>{String.raw`\dot{V}=0`}</M> 上</strong>——因此系统必然渐近收敛到唯一平衡点！这就是 Lecture 8 Part 2 P21–P22 背后的完整数学逻辑。
-          </p>
-        </Prose>
+        </ConceptCard>
 
         <LyapunovBowlDemo />
-
-        <InlineVideoStrip
-          label="Lyapunov 稳定性配套本地视频（DRCAN 李雅普诺夫稳定性 + 非线性 Lyapunov 直接方法）"
-          codes={['D4_15', 'D4_16']}
-        />
 
         <ExerciseBox
           source="Lecture 8 Part 2 · P19–P22 原题 + 机械臂进阶必考证明"
@@ -834,7 +944,12 @@ export function Chapter8Blog() {
       </BlogSection>
 
       {/* 07 */}
-      <BlogSection id="ch8-template" num="07" title="开卷考场万能英文模板与 30 秒防错检查单">
+      <BlogSection
+        id="ch8-template"
+        num="07"
+        title="开卷考场万能英文模板与 30 秒防错检查单"
+        bridge="最后汇总考场决策树、Lyapunov 英文证明模板与高频易错点自检，确保每一类控制大题都有章可循。"
+      >
         <StepWalkthrough
           title="开卷遇到控制大题的 4 步秒杀决策树"
           steps={[
@@ -921,9 +1036,76 @@ export function Chapter8Blog() {
             <strong>② 矩阵维度对齐秒杀笔误：</strong>写出 <M>{String.raw`\boldsymbol{\tau} = \mathbf{M}(\mathbf{q})\ddot{\mathbf{q}} + \mathbf{V}(\mathbf{q},\dot{\mathbf{q}}) + \mathbf{G}(\mathbf{q})`}</M> 后，扫一眼维度：<M>{String.raw`\mathbf{M}`}</M> 是 <M>{String.raw`n\times n`}</M>，而 <M>{String.raw`\boldsymbol{\tau}, \ddot{\mathbf{q}}, \mathbf{V}, \mathbf{G}`}</M> <strong>全都是 <M>{String.raw`n\times 1`}</M> 列向量</strong>（切勿被 L8P2 P13 的 <code>n×n</code> 笔误带偏！）。
           </p>
           <p>
-            <strong>③ 极点实部与 Routh 快检：</strong>最终设计的控制器参数，二阶看 <M>{String.raw`b+k_v > 0,\; k+k_p > 0`}</M>，三阶 PID 看 <M>{String.raw`k_v k_p > k_i > 0`}</M>，确保所有极点严格位于左半平面（LHP）！接下来进入第 9 章，我们看看当传感器测不到全部状态（比如测不到速度 <M>{String.raw`\dot{q}`}</M>）时，怎么用<strong>状态观测器</strong>把隐藏状态“猜”出来！
+            <strong>③ 极点实部与 Routh 快检：</strong>最终设计的控制器参数，二阶看 <M>{String.raw`b+k_v > 0,\; k+k_p > 0`}</M>，三阶 PID 看 <M>{String.raw`k_v k_p > k_i > 0`}</M>，确保所有极点严格位于左半平面（LHP）！接下来进入第 9 章，我们看看当传感器测不到全部状态（比如测不到速度 <M>{String.raw`\dot{q}`}</M>）时，怎么用<strong>状态观测器</strong>把隐藏状态估计出来。
           </p>
         </BlogCallout>
+
+        <ConceptCheck
+          question={
+            <>
+              对单位质量 PID 闭环误差系统 <M>{String.raw`\dddot{e} + k_v\ddot{e} + k_p\dot{e} + k_i e = 0`}</M>（外部承受恒定非零重力扰动 <M>{String.raw`f_{\text{dist}}`}</M>），已知已选定 <M>{String.raw`k_v = 3,\; k_p = 4`}</M>。以下关于积分增益 <M>{String.raw`k_i`}</M> 与稳态误差的说法，哪一项是正确的？
+            </>
+          }
+          options={[
+            {
+              id: 'a',
+              label: (
+                <>
+                  只要 <M>{String.raw`k_i > 0`}</M>，闭环系统就一定渐近稳定，且稳态误差 <M>{String.raw`e_{ss} = 0`}</M>。
+                </>
+              ),
+              feedback: (
+                <>
+                  忽略了三阶 Routh–Hurwitz 稳定上界！当 <M>{String.raw`k_i \ge k_v k_p = 12`}</M> 时，特征方程 <M>{String.raw`s^3 + 3s^2 + 4s + k_i = 0`}</M> 会出现位于虚轴或右半平面的极点，系统将等幅振荡甚至发散失稳。
+                </>
+              ),
+            },
+            {
+              id: 'b',
+              correct: true,
+              label: (
+                <>
+                  必须满足 <M>{String.raw`0 < k_i < 12`}</M> 系统才渐近稳定；在此区间内恒定扰动下的稳态误差严格为 <M>{String.raw`e_{ss} = 0`}</M>。
+                </>
+              ),
+              feedback: (
+                <>
+                  完全正确。由三阶 Routh–Hurwitz 判据，三系数全正且 <M>{String.raw`k_i < k_v k_p = 3\times 4 = 12`}</M> 是全部 3 个极点落在左半平面的充要条件；收敛至稳态后由 <M>{String.raw`k_i e_{ss} = 0`}</M> 立得 <M>{String.raw`e_{ss} = 0`}</M>。
+                </>
+              ),
+            },
+            {
+              id: 'c',
+              label: (
+                <>
+                  为了完全抵消恒定重力扰动，必须把积分增益调到足够大（<M>{String.raw`k_i > 12`}</M>）。
+                </>
+              ),
+              feedback: (
+                <>
+                  刚好反了。只要系统稳定且 <M>{String.raw`k_i > 0`}</M>，任意正的积分增益都能消除恒定扰动静差；但超过 <M>{String.raw`k_v k_p = 12`}</M> 会让闭环极点冲进右半平面导致失稳。
+                </>
+              ),
+            },
+            {
+              id: 'd',
+              label: (
+                <>
+                  令 <M>{String.raw`k_i = 0`}</M>（纯 PD 控制）同样稳定，且恒定外扰下的稳态误差也是 <M>{String.raw`e_{ss} = 0`}</M>。
+                </>
+              ),
+              feedback: (
+                <>
+                  纯 PD 控制虽然稳定（<M>{String.raw`k_v, k_p > 0`}</M>），但在恒定非零外扰下会留下永久静差 <M>{String.raw`e_{ss} = f_{\text{dist}}/k_p \neq 0`}</M>，这正是必须引入积分项 I 的根本原因。
+                </>
+              ),
+            },
+          ]}
+        />
+
+        <ReferenceVideos
+          codes={['D4_07', 'D4_08', 'D4_09', 'D4_10', 'D4_11', 'D4_12', 'D4_13', 'D4_14', 'D4_15', 'D4_16', 'L8']}
+        />
       </BlogSection>
     </BlogArticleShell>
   );

@@ -3,9 +3,14 @@ import {
   BlogArticleShell,
   BlogCallout,
   BlogSection,
+  ConceptCheck,
   ExerciseBox,
-  InlineVideoStrip,
+  PrereqBox,
   Prose,
+  ReferenceVideos,
+  TheoremCard,
+  VisualFigure,
+  type RoadmapStep,
   type TocHeading,
 } from '@/src/components/BlogPrimitives';
 import { M, MathBlock } from '@/src/components/Math';
@@ -14,6 +19,13 @@ import {
   MultivariateEllipseDemo,
 } from '@/src/components/demos/Chapter10Demos';
 import type { RouteId } from '@/src/context/StudyContext';
+
+const ROADMAP: RoadmapStep[] = [
+  { id: 'ch10-full-order', num: '01–02', title: '全维观测器与汽轮机反例', role: '确定性估计实战' },
+  { id: 'ch10-noise', num: '03–04', title: '噪声困境、概率与贝叶斯', role: '随机估计基础' },
+  { id: 'ch10-gauss-1d', num: '05–06', title: '一维与多元高斯融合传播', role: '卡尔曼增益来源' },
+  { id: 'ch10-kalman-bridge', num: '07', title: '卡尔曼五公式与课程闭环', role: '预测更新迭代' },
+];
 
 const TOC: TocHeading[] = [
   { id: 'ch10-full-order', num: '01', title: '全维状态观测器三步流程 & 例题 1 逐行精解（k₁=53, k₂=32）' },
@@ -31,7 +43,8 @@ export function Chapter10Blog() {
       chapterBadge="CHAPTER 10 · LECTURE 10"
       metaLine="Lecture 10 Part 1 & 2 · Full-Order State Observer, Bayesian Gaussian Fusion & Kalman Bridge"
       title="全维状态观测器实战、贝叶斯高斯融合与卡尔曼滤波之门"
-      subtitle="收官之战分上下半场！上半场（L10 Part 1）把第 9 章的观测器变成考试能 3 分钟满分的“三步流水线”，逐行拿下经典例题 k₁=53, k₂=32 和汽轮机不可观案例；下半场（L10 Part 2）直面真实机器人的随机噪声，用贝叶斯定理、一维高斯乘法和多元高斯协方差椭球，亲手推导出卡尔曼增益的数学灵魂，把全 10 章连成一个完美闭环！"
+      subtitle="零基础完全自洽版：上半场先补齐特征多项式逐项对比系数速算法，逐行完成 k₁=53, k₂=32 经典例题与汽轮机不可观案例；下半场从零补齐概率密度、贝叶斯定理、期望协方差与指数配方法，配齐高斯曲线、二元协方差椭圆与卡尔曼闭环图，亲手推导出卡尔曼增益与预测–更新五公式。"
+      roadmap={ROADMAP}
       toc={TOC}
       sourcePdfs={[
         { id: 'Lecture 10 part 1-State Observer', label: 'Lecture 10 Part 1 · State Observer' },
@@ -41,7 +54,12 @@ export function Chapter10Blog() {
       nextChapter={{ route: 'vault-cheatsheet', label: '前往开卷公式速查卡（全 10 章总复习）' }}
     >
       {/* 01 */}
-      <BlogSection id="ch10-full-order" num="01" title="全维状态观测器三步流程 & 例题 1 逐行精解（k₁=53, k₂=32）">
+      <BlogSection
+        id="ch10-full-order"
+        num="01"
+        title="全维状态观测器三步流程 & 例题 1 逐行精解（k₁=53, k₂=32）"
+        bridge="紧接第 9 章的 Luenberger 观测器理论，本节将其提炼为考场三步标准流程，并手把手攻克 Lecture 10 Part 1 最核心的全维观测器数值大题。"
+      >
         <Prose>
           <p>
             Lecture 10 Part 1（Slides 10–13）直接从最一般的 <M>n</M> 阶观测器结构出发，用三行代数漂亮地推导出<strong>全维状态观测器（Full-Order State Observer，阶数与原系统同为 <M>n</M>）</strong>的唯一结构：
@@ -72,6 +90,25 @@ export function Chapter10Blog() {
             </li>
           </ul>
         </Prose>
+
+        <PrereqBox title="前置补课：特征多项式展开与“逐项对比系数”速算法">
+          <p>
+            极点配置最后一步其实只是初中多项式代数：把“含未知增益的实际特征多项式”与“由期望极点乘出的目标多项式”按同次幂逐项画等号。掌握两条速算规则，手算 <M>k_1 = 53, k_2 = 32</M> 就会非常轻松：
+          </p>
+          <ol className="flex flex-col gap-2 pl-5 list-decimal">
+            <li>
+              <strong><M>{String.raw`2\times 2`}</M> 特征多项式捷径：</strong>对任意 <M>{String.raw`2\times 2`}</M> 矩阵 <M>{String.raw`\mathbf{M} = \begin{bmatrix}m_{11} & m_{12}\\ m_{21} & m_{22}\end{bmatrix}`}</M>，其首一特征多项式永远满足：
+              <MathBlock>{String.raw`\det(\lambda\mathbf{I} - \mathbf{M}) = \lambda^2 - \underbrace{(m_{11} + m_{22})}_{\operatorname{tr}(\mathbf{M})}\lambda + \underbrace{(m_{11}m_{22} - m_{12}m_{21})}_{\det(\mathbf{M})}`}</MathBlock>
+            </li>
+            <li>
+              <strong>逐项对比系数：</strong>若希望观测器极点落在 <M>{String.raw`-p_1, -p_2`}</M>（如 <M>-10, -12</M>），先展开期望多项式 <M>{String.raw`(\lambda + p_1)(\lambda + p_2) = \lambda^2 + (p_1 + p_2)\lambda + p_1 p_2`}</M>，再令同次幂系数分别相等：
+              <MathBlock>{String.raw`s^2 + (a + k_1)s + (b + k_2) \equiv s^2 + (p_1 + p_2)s + p_1 p_2 \;\Longleftrightarrow\; \begin{cases} a + k_1 = p_1 + p_2 \\ b + k_2 = p_1 p_2 \end{cases}`}</MathBlock>
+            </li>
+          </ol>
+          <p>
+            特别提醒符号一致性：第 10 章采用 <M>{String.raw`\dot{\hat{\mathbf{x}}} = \mathbf{A}\hat{\mathbf{x}} + \mathbf{B}u + \mathbf{K}(y - \mathbf{C}\hat{\mathbf{x}})`}</M>，对应误差矩阵是 <strong><M>{String.raw`\mathbf{A} - \mathbf{K}\mathbf{C}`}</M></strong>（与第 9 章课件的 <M>{String.raw`\mathbf{A} + \mathbf{L}\mathbf{C}`}</M> 仅差一个负号）。
+          </p>
+        </PrereqBox>
 
         <ExerciseBox
           source="Lecture 10 Part 1 · Slides 14–17 必考核心例题"
@@ -143,15 +180,15 @@ k_1 - k_2 + 1 = 22 \implies k_1 = 22 + 32 - 1 = 53
             </>
           }
         />
-
-        <InlineVideoStrip
-          label="状态观测器与极点配置配套视频（DR_CAN 观测器上下 + 现代控制极点配置例题 + 原课 L10）"
-          codes={['D5_03', 'D5_04', 'D5_05', 'D5_06', 'L10']}
-        />
       </BlogSection>
 
       {/* 02 */}
-      <BlogSection id="ch10-turbine" num="02" title="工程反例诊断：汽轮机高压汽缸壁温的不可观陷阱">
+      <BlogSection
+        id="ch10-turbine"
+        num="02"
+        title="工程反例诊断：汽轮机高压汽缸壁温的不可观陷阱"
+        bridge="并不是所有系统都能顺利完成上面的三步设计。来看 Lecture 10 Part 1 的真实工业案例：如果传感器装错了位置，可观测性矩阵 Q_o 会第一时间发出警报。"
+      >
         <Prose>
           <p>
             Lecture 10 Part 1（Slides 18–19）给出了一个极具工程震撼力的工业反例：<strong>火电厂汽轮机高压汽缸金属壁温调节系统</strong>。高压主蒸汽（流量 <M>u</M>、温度 <M>T_i</M>）冲入汽缸内部，系统包含 3 个金属壁温状态：
@@ -255,7 +292,12 @@ k_1 - k_2 + 1 = 22 \implies k_1 = 22 + 32 - 1 = 53
       </BlogSection>
 
       {/* 03 */}
-      <BlogSection id="ch10-noise" num="03" title="从确定性迈向噪声世界：固定增益的两难困境">
+      <BlogSection
+        id="ch10-noise"
+        num="03"
+        title="从确定性迈向噪声世界：固定增益的两难困境"
+        bridge="上半场假设模型和传感器都绝对干净；下半场进入真实机器人的含噪环境，先看清固定增益观测器为何会陷入两难。"
+      >
         <Prose>
           <p>
             到目前为止，我们一直活在<strong>确定性（Deterministic）理想国</strong>里：同样的初值永远演化出分毫不差的轨迹，传感器读数 <M>{String.raw`\mathbf{y}=\mathbf{C}\mathbf{x}`}</M> 干净得没有一丝杂波。
@@ -300,15 +342,36 @@ k_1 - k_2 + 1 = 22 \implies k_1 = 22 + 32 - 1 = 53
             状态转移矩阵：A_k ⇔ F_k　｜　传感器观测：y_k ⇔ z_k　｜　观测矩阵：C_k ⇔ H_k
           </p>
         </BlogCallout>
-
-        <InlineVideoStrip
-          label="贝叶斯直觉 + DR_CAN 卡尔曼滤波器全系列本地精讲视频（强烈推荐顺着看完！）"
-          codes={['D5_11', 'D5_07', 'D5_08', 'D5_09', 'D5_10']}
-        />
       </BlogSection>
 
       {/* 04 */}
-      <BlogSection id="ch10-prob-bayes" num="04" title="概率密度、贝叶斯推断与期望/协方差矩">
+      <BlogSection
+        id="ch10-prob-bayes"
+        num="04"
+        title="概率密度、贝叶斯推断与期望/协方差矩"
+        bridge="要量化“系统模型有多不确定、传感器有多靠谱”，必须用概率分布代替单一确定数字。先用一分钟把概率密度、条件概率、贝叶斯公式与期望方差协方差彻底补齐。"
+      >
+        <PrereqBox title="前置补课：零基础概率论速通——PDF、条件概率、贝叶斯定理与期望/方差/协方差">
+          <ul className="qi-arrow-list">
+            <li>
+              <strong>随机变量（Random Variable）<M>X</M>：</strong>取值受随机噪声影响而不确定的量（例如机器人真实坐标或带噪激光测距读数）。
+            </li>
+            <li>
+              <strong>概率密度函数（PDF）<M>p(x)</M>：</strong>刻画数值落在 <M>x</M> 附近的“密集程度”。真正的概率等于<strong>曲线下的面积</strong>：<M>{String.raw`\Pr(c \le X \le d) = \int_c^d p(x)\,dx`}</M>，且整条曲线下总面积恒等于 1（<M>{String.raw`\int_{-\infty}^{\infty} p(x)\,dx = 1`}</M>）。<strong>常见误区：</strong>某一点处的高度 <M>p(x_0)</M> 是密度而非概率，因此<strong>完全可以大于 1</strong>（例如区间 <M>[0, 0.5]</M> 上的均匀分布高度恒为 <M>p(x)=2</M>，面积 <M>{String.raw`0.5\times 2 = 1`}</M>）。
+            </li>
+            <li>
+              <strong>条件概率 <M>{String.raw`p(x\mid y)`}</M> 与贝叶斯公式（Bayes&apos; Rule）：</strong>竖杠读作“在已知……的条件下”，<M>{String.raw`p(x\mid y)`}</M> 表示“已经看到传感器读数 <M>y</M> 后，真实状态 <M>x</M> 的分布”。由联合密度对称拆分 <M>{String.raw`p(x,y) = p(x\mid y)p(y) = p(y\mid x)p(x)`}</M> 两边同除 <M>p(y)</M>，立即得到：
+              <MathBlock>{String.raw`p(x\mid y) = \frac{p(y\mid x)\,p(x)}{p(y)} \quad\Longleftrightarrow\quad \text{后验 Posterior} = \frac{\text{似然 Likelihood}\times\text{先验 Prior}}{\text{归一化证据 Evidence}}`}</MathBlock>
+            </li>
+            <li>
+              <strong>期望、方差与协方差：</strong>
+              <strong>期望（均值）</strong> <M>{String.raw`\mu = \mathbb{E}[X] = \int x\,p(x)\,dx`}</M> 是分布的重心位置；
+              <strong>方差</strong> <M>{String.raw`\sigma^2 = \mathbb{E}\!\left[(X-\mu)^2\right]`}</M> 衡量围绕重心的离散程度（方差越小越集中、越可靠）；
+              <strong>协方差</strong> <M>{String.raw`\operatorname{Cov}(X,Y) = \mathbb{E}\!\left[(X-\mu_X)(Y-\mu_Y)\right]`}</M> 衡量两个随机变量的联动方向（正值同增同减、负值此消彼长、0 表示线性不相关）。
+            </li>
+          </ul>
+        </PrereqBox>
+
         <Prose>
           <p>
             在含噪世界里，我们不再说“机器人此刻一定在 <M>x = 5.0</M> 米”，而是用一条<strong>概率密度函数（PDF, <M>p(x)</M>）</strong>来描述我们对机器人位置的“信念分布”（Belief，L10P2 Slides 11–14）：
@@ -345,18 +408,58 @@ p(\mathbf{y}\mid\mathbf{x})\,p(\mathbf{x})`}</MathBlock>
       </BlogSection>
 
       {/* 05 */}
-      <BlogSection id="ch10-gauss-1d" num="05" title="一维高斯贝叶斯融合：卡尔曼增益的诞生（交互实验 + 例题）">
+      <BlogSection
+        id="ch10-gauss-1d"
+        num="05"
+        title="一维高斯贝叶斯融合：卡尔曼增益的诞生（交互实验 + 例题）"
+        bridge="把贝叶斯公式落到最经典的高斯分布上：两个高斯钟形曲线相乘时，指数上的配方法会自然推导出卡尔曼增益 K。"
+      >
         <Prose>
           <p>
             高斯分布（正态分布）是随机估计的绝对主角，因为它的全部信息只由两个参数完全钉死——中心位置<strong>均值 <M>{String.raw`\mu`}</M></strong> 和离散程度<strong>方差 <M>{String.raw`\sigma^2`}</M></strong>（标准差 <M>{String.raw`\sigma`}</M>）（L10P2 Slide 19）：
           </p>
           <MathBlock label="1D GAUSSIAN PROBABILITY DENSITY FUNCTION">{String.raw`p(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\!\left(-\frac{1}{2}\frac{(x - \mu)^2}{\sigma^2}\right), \qquad x \sim \mathcal{N}(\mu, \sigma^2)`}</MathBlock>
           <p>
-            （细心提示：L10P2 Slide 19 标题简写成了 <M>{String.raw`\mathcal{N}(\mu,\sigma)`}</M>，而主体公式严格使用的是方差 <M>{String.raw`\sigma^2`}</M>；做题看清第二项给的是方差还是标准差！）
+            （细心提示：L10P2 Slide 19 标题简写成了 <M>{String.raw`\mathcal{N}(\mu,\sigma)`}</M>，而主体公式严格使用的是方差 <M>{String.raw`\sigma^2`}</M>；做题时务必看清第二项给的是方差还是标准差。）
+          </p>
+        </Prose>
+
+        <VisualFigure
+          src="images/math/ch10_normal_pdf.png"
+          alt="不同均值与方差下的一维正态分布概率密度曲线对比"
+          title="一维高斯（正态）概率密度曲线：均值 μ 决定中心位置，方差 σ² 决定胖瘦（不确定度）"
+          maxWidth={480}
+          caption={
+            <>
+              均值 <M>{String.raw`\mu`}</M> 决定钟形曲线的水平对称轴；方差 <M>{String.raw`\sigma^2`}</M> 越小，曲线越瘦高、峰值越高（例如 <M>{String.raw`\sigma^2 = 0.2`}</M> 的蓝色曲线峰值接近 <M>0.9</M>，若再缩小到 <M>{String.raw`\sigma^2 = 0.1`}</M> 峰值即可超过 1），但每一条曲线下方的总面积都严格等于 1。
+            </>
+          }
+        />
+
+        <PrereqBox title="前置补课：指数上的配方法——为什么两个高斯相乘仍是更窄的高斯，并直接生出卡尔曼增益 K？">
+          <p>
+            回忆中学两条基本代数法则：① 同底数幂相乘等于指数相加 <M>{String.raw`e^{A}\cdot e^{B} = e^{A+B}`}</M>；② 对任意开口向上的二次式 <M>{String.raw`ax^2 - 2bx + c`}</M>（<M>{String.raw`a > 0`}</M>），<strong>配方法（Completing the Square）</strong>把它整理成完全平方：
+          </p>
+          <MathBlock>{String.raw`ax^2 - 2bx + c = a\!\left(x - \frac{b}{a}\right)^2 + \text{const}`}</MathBlock>
+          <p>
+            对照高斯指数 <M>{String.raw`-\frac{1}{2}\cdot\frac{(x-\mu)^2}{\sigma^2}`}</M> 一眼看出：系数 <M>{String.raw`a`}</M> 就是新分布的<strong>精度 <M>{String.raw`1/\sigma_{\text{post}}^2`}</M></strong>，而括号里的中心 <M>{String.raw`\frac{b}{a}`}</M> 就是<strong>新均值 <M>{String.raw`\mu_{\text{post}}`}</M></strong>！
           </p>
           <p>
-            <strong>见证奇迹的时刻：两个独立高斯分布用贝叶斯定理相乘会发生什么？</strong>
-            假设机器人先验位置服从 <M>{String.raw`\mathcal{N}(\mu_1, \sigma_1^2)`}</M>，此刻又来了一个独立传感器观测 <M>{String.raw`\mathcal{N}(\mu_2, \sigma_2^2)`}</M>。由贝叶斯定理 <M>{String.raw`p_{\text{post}}(x) \propto p_1(x)\cdot p_2(x)`}</M>，两个指数相乘等于指数相加：
+            现在把先验高斯 <M>{String.raw`\exp\!\bigl(-\frac{(x-\mu_1)^2}{2\sigma_1^2}\bigr)`}</M> 与观测高斯 <M>{String.raw`\exp\!\bigl(-\frac{(x-\mu_2)^2}{2\sigma_2^2}\bigr)`}</M> 相乘，指数直接相加并按 <M>x^2</M> 和 <M>x</M> 合并同类项，立刻读出：
+          </p>
+          <MathBlock>{String.raw`a = \frac{1}{\sigma_1^2} + \frac{1}{\sigma_2^2} = \frac{1}{\sigma_{\text{post}}^2}, \qquad b = \frac{\mu_1}{\sigma_1^2} + \frac{\mu_2}{\sigma_2^2}`}</MathBlock>
+          <p>
+            马上得到两个震撼结论：① <strong>精度相加</strong> <M>{String.raw`\frac{1}{\sigma_{\text{post}}^2} = \frac{1}{\sigma_1^2} + \frac{1}{\sigma_2^2}`}</M>，因此新方差一定严格更小（钟形曲线变得更窄更尖）；② <strong>均值是按精度（<M>{String.raw`1/\sigma^2`}</M>）加权的平均</strong>：
+          </p>
+          <MathBlock>{String.raw`\mu_{\text{post}} = \frac{b}{a} = \frac{\frac{1}{\sigma_1^2}\mu_1 + \frac{1}{\sigma_2^2}\mu_2}{\frac{1}{\sigma_1^2} + \frac{1}{\sigma_2^2}} = \frac{\sigma_2^2\mu_1 + \sigma_1^2\mu_2}{\sigma_1^2 + \sigma_2^2} = \mu_1 + \underbrace{\frac{\sigma_1^2}{\sigma_1^2 + \sigma_2^2}}_{K}(\mu_2 - \mu_1)`}</MathBlock>
+          <p>
+            最后一步只需把分子凑成 <M>{String.raw`(\sigma_1^2 + \sigma_2^2)\mu_1 + \sigma_1^2(\mu_2 - \mu_1)`}</M>——这就是大名鼎鼎的<strong>卡尔曼增益 <M>K</M></strong>！
+          </p>
+        </PrereqBox>
+
+        <Prose>
+          <p>
+            <strong>完整公式收束：</strong>假设机器人先验位置服从 <M>{String.raw`\mathcal{N}(\mu_1, \sigma_1^2)`}</M>，此刻又来了一个独立传感器观测 <M>{String.raw`\mathcal{N}(\mu_2, \sigma_2^2)`}</M>。由贝叶斯定理 <M>{String.raw`p_{\text{post}}(x) \propto p_1(x)\cdot p_2(x)`}</M> 配方得：
           </p>
           <MathBlock label="COMPLETING THE SQUARE → BAYESIAN GAUSSIAN FUSION">{String.raw`\frac{(x-\mu_1)^2}{\sigma_1^2} + \frac{(x-\mu_2)^2}{\sigma_2^2}
 = \left(\frac{1}{\sigma_1^2} + \frac{1}{\sigma_2^2}\right)x^2 - 2\left(\frac{\mu_1}{\sigma_1^2} + \frac{\mu_2}{\sigma_2^2}\right)x + \text{const}
@@ -423,7 +526,12 @@ p(\mathbf{y}\mid\mathbf{x})\,p(\mathbf{x})`}</MathBlock>
       </BlogSection>
 
       {/* 06 */}
-      <BlogSection id="ch10-gauss-nd" num="06" title="多元高斯、协方差椭球与线性变换闭环（交互实验 + 例题）">
+      <BlogSection
+        id="ch10-gauss-nd"
+        num="06"
+        title="多元高斯、协方差椭球与线性变换闭环（交互实验 + 例题）"
+        bridge="真实机器人的状态是包含位置、姿态与速度的 N 维向量。把一维高斯推广到高维，并用第 4 章的谱分解看透协方差椭球的几何形状与线性传播规律。"
+      >
         <Prose>
           <p>
             真实的机器人状态从来不是一维标量，而是包含位置、姿态、速度的 <M>N</M> 维向量 <M>{String.raw`\mathbf{x}\in\mathbb{R}^N`}</M>（比如 2D 平面的 <M>{String.raw`[p_x,\, p_y]`}</M> 或 1D 运动体的 <M>{String.raw`[p,\, v]`}</M>）。把一维高斯自然推广到 <M>N</M> 维，就得到 <strong>Lecture 10 Part 2 Slides 20–21 的压轴核心公式——多元高斯概率密度（Multivariate Gaussian PDF）</strong>：
@@ -461,6 +569,18 @@ p(\mathbf{y}\mid\mathbf{x})\,p(\mathbf{x})`}</MathBlock>
             （证明极短：<M>{String.raw`\mathbb{E}[\mathbf{y}] = \mathbf{A}\mathbb{E}[\mathbf{x}]+\mathbf{b} = \mathbf{A}\boldsymbol{\mu}+\mathbf{b}`}</M>，<M>{String.raw`\boldsymbol{\Sigma}_{\mathbf{y}} = \mathbb{E}[\mathbf{A}(\mathbf{x}-\boldsymbol{\mu})(\mathbf{x}-\boldsymbol{\mu})^T\mathbf{A}^T] = \mathbf{A}\boldsymbol{\Sigma}\mathbf{A}^T`}</M>！记住那个经典的三明治结构 <M>{String.raw`\mathbf{A}\boldsymbol{\Sigma}\mathbf{A}^T`}</M>！）
           </p>
         </Prose>
+
+        <VisualFigure
+          src="images/math/ch10_bivariate.png"
+          alt="二元高斯分布散点云、边缘分布与协方差等概率椭圆示意"
+          title="二元高斯分布散点云、边缘分布与协方差等概率椭圆示意"
+          maxWidth={460}
+          caption={
+            <>
+              当二维状态的两个分量存在非零相关性（非对角协方差 <M>{String.raw`\Sigma_{12} \ne 0`}</M>）时，采样点云与等概率轮廓呈现倾斜椭圆：椭圆长短轴方向由协方差矩阵 <M>{String.raw`\boldsymbol{\Sigma}`}</M> 的单位特征向量决定，半轴长度与特征值平方根 <M>{String.raw`\sqrt{\lambda_i}`}</M> 成正比；投影到两根坐标轴上则各自退化为一维边缘高斯钟形曲线。
+            </>
+          }
+        />
 
         <MultivariateEllipseDemo />
 
@@ -517,15 +637,48 @@ p(\mathbf{y}\mid\mathbf{x})\,p(\mathbf{x})`}</MathBlock>
       </BlogSection>
 
       {/* 07 */}
-      <BlogSection id="ch10-kalman-bridge" num="07" title="收官桥梁：卡尔曼滤波五公式直觉总览与全课程闭环">
+      <BlogSection
+        id="ch10-kalman-bridge"
+        num="07"
+        title="收官桥梁：卡尔曼滤波五公式直觉总览与全课程闭环"
+        bridge="把“高斯线性传播（预测）”与“高斯贝叶斯融合（更新）”首尾相连，就得到了贯穿整个现代机器人状态估计的卡尔曼滤波闭环。"
+      >
         <Prose>
           <p>
-            现在把第 05 节的<strong>高斯贝叶斯融合</strong>和第 06 节的<strong>高斯线性变换传播</strong>拼在一起，神奇的事情发生了——你其实已经把鼎鼎大名的<strong>卡尔曼滤波器（Kalman Filter）五大核心公式</strong>全部自己推出来了！
-          </p>
-          <p>
-            卡尔曼滤波就是一个永不停歇的<strong>「预测（Predict）↔ 更新（Update）」</strong>两步循环：
+            现在把第 05 节的<strong>高斯贝叶斯融合</strong>和第 06 节的<strong>高斯线性变换传播</strong>拼在一起，就自然得到了<strong>卡尔曼滤波器（Kalman Filter）五大核心公式</strong>：它就是一个不断循环的<strong>「预测（Predict）↔ 更新（Update）」</strong>两步闭环。
           </p>
         </Prose>
+
+        <VisualFigure
+          src="images/math/ch10_kalman.png"
+          alt="卡尔曼滤波预测与更新交替迭代闭环结构图"
+          title="卡尔曼滤波核心闭环：模型预测（Prediction）与传感器测量更新（Update）交替迭代"
+          maxWidth={520}
+          caption={
+            <>
+              每一拍循环都由两步衔接：① <strong>预测步</strong>利用状态转移矩阵 <M>{String.raw`\mathbf{F}_k`}</M> 向前推进均值，并按 <M>{String.raw`\mathbf{F}_k\mathbf{P}\mathbf{F}_k^T + \mathbf{Q}_k`}</M> 传播协方差（不确定椭球膨胀）；② <strong>更新步</strong>计算最优卡尔曼增益 <M>{String.raw`\mathbf{K}_k`}</M>，用传感器残差修正估计并按 <M>{String.raw`(\mathbf{I}-\mathbf{K}_k\mathbf{H}_k)\mathbf{P}_{k|k-1}`}</M> 收缩协方差，送入下一时刻。
+            </>
+          }
+        />
+
+        <TheoremCard
+          title="一维到高维卡尔曼滤波核心对应"
+          formula={String.raw`\mathbf{K}_k = \mathbf{P}_{k|k-1}\mathbf{H}_k^T\bigl(\mathbf{H}_k\mathbf{P}_{k|k-1}\mathbf{H}_k^T + \mathbf{R}_k\bigr)^{-1}, \qquad \mathbf{P}_{k|k} = (\mathbf{I} - \mathbf{K}_k\mathbf{H}_k)\mathbf{P}_{k|k-1}`}
+          parts={[
+            {
+              token: <M>{String.raw`\mathbf{P}_{k|k-1}`}</M>,
+              meaning: <>先验协方差：对应一维的 <M>{String.raw`\sigma_1^2`}</M>（模型预测的不确定度）。</>,
+            },
+            {
+              token: <M>{String.raw`\mathbf{R}_k`}</M>,
+              meaning: <>测量噪声协方差：对应一维的 <M>{String.raw`\sigma_2^2`}</M>（传感器的不确定度）。</>,
+            },
+            {
+              token: <M>{String.raw`\mathbf{K}_k`}</M>,
+              meaning: <>时变最优增益：退化到标量 <M>{String.raw`\mathbf{H}_k=1`}</M> 时即为 <M>{String.raw`K = \frac{\sigma_1^2}{\sigma_1^2 + \sigma_2^2}`}</M>。</>,
+            },
+          ]}
+        />
 
         <BlogCallout kind="pitfall" title="期末考纲边界提醒">
           <p>
@@ -590,6 +743,69 @@ p(\mathbf{y}\mid\mathbf{x})\,p(\mathbf{x})`}</MathBlock>
           }
         />
 
+        <ConceptCheck
+          question={
+            <>
+              在一维高斯贝叶斯融合中，机器人里程计先验为 <M>{String.raw`\mathcal{N}(\mu_1 = 10,\; \sigma_1^2 = 9)`}</M>，某无偏传感器的测量为 <M>{String.raw`\mathcal{N}(\mu_2 = 16,\; \sigma_2^2 = 3)`}</M>。若该传感器因环境变差导致测量方差 <M>{String.raw`\sigma_2^2`}</M> 骤增至原来的 10 倍（变为 <M>30</M>），关于融合后的后验分布与卡尔曼增益 <M>K</M>，以下哪项判断正确？
+            </>
+          }
+          options={[
+            {
+              id: 'a',
+              correct: true,
+              label: (
+                <>
+                  后验方差 <M>{String.raw`\sigma_{\text{post}}^2`}</M> 仍严格小于先验方差 <M>9</M>，且卡尔曼增益 <M>K</M> 显著减小（融合结果更贴近先验 <M>10</M>）。
+                </>
+              ),
+              feedback: (
+                <>
+                  完全正确。因为精度相加 <M>{String.raw`\frac{1}{\sigma_{\text{post}}^2} = \frac{1}{9} + \frac{1}{30} > \frac{1}{9}`}</M>，故 <M>{String.raw`\sigma_{\text{post}}^2 = \frac{270}{39} \approx 6.92 < 9`}</M>（融合已知方差的无偏传感器绝不会让估计变差）；同时 <M>{String.raw`K = \frac{\sigma_1^2}{\sigma_1^2+\sigma_2^2}`}</M> 从 <M>{String.raw`\frac{9}{12}=0.75`}</M> 降至 <M>{String.raw`\frac{9}{39}\approx 0.23`}</M>，自动降低对噪声大传感器的信任权重。
+                </>
+              ),
+            },
+            {
+              id: 'b',
+              label: (
+                <>
+                  因为传感器方差 <M>30</M> 远大于先验方差 <M>9</M>，融合后的后验方差 <M>{String.raw`\sigma_{\text{post}}^2`}</M> 会被拖累得比 <M>9</M> 更大。
+                </>
+              ),
+              feedback: (
+                <>
+                  这是最常见的直觉误区！只要传感器无偏且方差已知，贝叶斯融合满足精度直接相加 <M>{String.raw`\frac{1}{\sigma_{\text{post}}^2} = \frac{1}{\sigma_1^2} + \frac{1}{\sigma_2^2}`}</M>，因此后验方差永远严格小于 <M>{String.raw`\min(\sigma_1^2, \sigma_2^2)`}</M>。
+                </>
+              ),
+            },
+            {
+              id: 'c',
+              label: (
+                <>
+                  卡尔曼增益 <M>{String.raw`K = \frac{\sigma_2^2}{\sigma_1^2+\sigma_2^2}`}</M> 会增大到接近 <M>1</M>，融合均值会紧贴传感器读数 <M>16</M>。
+                </>
+              ),
+              feedback: (
+                <>
+                  把分子写反了！卡尔曼增益的正确公式是 <M>{String.raw`K = \frac{\sigma_1^2}{\sigma_1^2+\sigma_2^2}`}</M>（分子是先验方差 <M>{String.raw`\sigma_1^2`}</M>）。当传感器噪声 <M>{String.raw`\sigma_2^2 \to \infty`}</M> 时，<M>{String.raw`K \to 0`}</M>，算法应当忽略不可靠的测量、维持先验预测。
+                </>
+              ),
+            },
+            {
+              id: 'd',
+              label: (
+                <>
+                  融合后验均值始终等于两者的算术平均 <M>{String.raw`\frac{10+16}{2}=13`}</M>，方差只影响曲线宽窄。
+                </>
+              ),
+              feedback: (
+                <>
+                  只有在两个方差完全相等（<M>{String.raw`\sigma_1^2 = \sigma_2^2`}</M>）时均值才是简单算术平均；一般情形下后验均值严格按精度 <M>{String.raw`1/\sigma^2`}</M> 加权，偏向方差更小、更可信的那一方。
+                </>
+              ),
+            },
+          ]}
+        />
+
         <BlogCallout kind="template" title="恭喜通关 AIR 5023 全部 10 章精讲博客！">
           <p>
             回头看你走过的完整机器人数学地图：<strong>第 1–4 章</strong>用逻辑证明、向量空间、正交投影最小二乘与谱分解/SVD 锻造了线性代数武器库；<strong>第 5–7 章</strong>用齐次变换、DH 参数、逆运动学雅可比伪逆与牛顿-欧拉/拉格朗日方程给机器人装上了骨骼和肌肉；<strong>第 8–10 章</strong>则用 PID、计算力矩法、Lyapunov 稳定性、Luenberger 状态观测器、分离原理与贝叶斯高斯估计给机器人注入了清醒的大脑与抗噪的感官！
@@ -598,6 +814,10 @@ p(\mathbf{y}\mid\mathbf{x})\,p(\mathbf{x})`}</MathBlock>
             考前冲刺强烈建议点击右下角前往<strong>「开卷公式速查卡（全 10 章总复习）」</strong>，配合打印功能整理出你的考场一页纸防错清单——祝你 AIR 5023 期末高分通关！
           </p>
         </BlogCallout>
+
+        <ReferenceVideos
+          codes={['D5_03', 'D5_04', 'D5_05', 'D5_06', 'D5_07', 'D5_08', 'D5_09', 'D5_10', 'D5_11', 'L10']}
+        />
       </BlogSection>
     </BlogArticleShell>
   );

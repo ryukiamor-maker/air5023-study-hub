@@ -3,15 +3,27 @@ import {
   BlogArticleShell,
   BlogCallout,
   BlogSection,
+  ConceptCheck,
   ExerciseBox,
-  InlineVideoStrip,
+  PrereqBox,
   Prose,
+  ReferenceVideos,
   StepWalkthrough,
+  TheoremCard,
+  VisualFigure,
+  type RoadmapStep,
   type TocHeading,
 } from '@/src/components/BlogPrimitives';
 import { M, MathBlock } from '@/src/components/Math';
 import { LuenbergerObserverDemo } from '@/src/components/demos/Chapter9Demos';
 import type { RouteId } from '@/src/context/StudyContext';
+
+const ROADMAP: RoadmapStep[] = [
+  { id: 'ch9-why', num: '01', title: '状态空间与软件传感器', role: '观测器动机' },
+  { id: 'ch9-obs-intuition', num: '02–03', title: '可观测性、秩与对偶性', role: '能观性判据' },
+  { id: 'ch9-luenberger', num: '04–05', title: 'Luenberger 极点配置', role: '残差纠偏实战' },
+  { id: 'ch9-separation', num: '06–07', title: '分离原理与对偶速查', role: '闭环互不干扰' },
+];
 
 const TOC: TocHeading[] = [
   { id: 'ch9-why', num: '01', title: '为什么需要状态观测器？（软件传感器与输出反馈）' },
@@ -28,15 +40,42 @@ export function Chapter9Blog() {
     <BlogArticleShell
       chapterBadge="CHAPTER 09 · LECTURE 9"
       metaLine="Lecture 9 · Observability, Luenberger Observer, Detectability & Separation Principle"
-      title="可观测性、Luenberger 状态观测器与分离原理：造一台“软件传感器”"
-      subtitle="第 8 章的状态反馈控制器 u = −Kx 很强，但它有个致命前提：你得知道机器人此刻的每一个状态（角度、角速度、电流、温度……）。可真实机器人往往只装得起便宜的位置编码器！第 9 章教你两件大事：先用可观测性矩阵 O 诊断“光看输出 y 能不能反推全状态 x”，再用 Luenberger 观测器 + 分离原理，把软件估计出的 x̂ 放心地塞进控制器闭环！"
+      title="可观测性、Luenberger 状态观测器与分离原理"
+      subtitle="零基础完全自洽版：先手把手演示如何把熟悉的二阶标量 ODE 改写为状态空间矩阵方程，补齐线性方程组满秩唯一解与分块上三角矩阵行列式规则，配齐复 s 平面极点与观测器框图，系统贯通可观测性、Luenberger 观测器与分离原理。"
+      roadmap={ROADMAP}
       toc={TOC}
       sourcePdfs={[{ id: 'Lecture 9 Observers', label: 'Lecture 9 · Observers' }]}
       prevChapter={{ route: 'blog-ch8' as RouteId, label: '第 8 章 · 机器人控制与稳定性' }}
       nextChapter={{ route: 'blog-ch10' as RouteId, label: '第 10 章 · 状态观测器与随机估计' }}
     >
       {/* 01 */}
-      <BlogSection id="ch9-why" num="01" title="为什么需要状态观测器？（软件传感器与输出反馈）">
+      <BlogSection
+        id="ch9-why"
+        num="01"
+        title="为什么需要状态观测器？（软件传感器与输出反馈）"
+        bridge="第 8 章的控制器默认我们能同时拿到位置与速度等全部内部状态；但现实机器人往往只有局部传感器。先把高阶微分方程统一写成状态空间矩阵形式，再看如何用软件重建隐藏状态。"
+      >
+        <PrereqBox title="前置补课：零基础看懂状态空间（State-Space）——把二阶 ODE 改写为 2×2 矩阵方程">
+          <p>
+            第 8 章里我们熟悉单个二阶标量微分方程，例如一个机器人关节满足 <M>{String.raw`\ddot{\theta} + 2\dot{\theta} + 3\theta = u`}</M>（其中 <M>u</M> 为电机力矩，编码器只测量角度 <M>{String.raw`y = \theta`}</M>）。<strong>状态空间表示法</strong>的核心动作只有一个：把“一条高阶方程”拆成“一组一阶方程”，打包成矩阵 <M>{String.raw`\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u},\; \mathbf{y} = \mathbf{C}\mathbf{x}`}</M>：
+          </p>
+          <ol className="flex flex-col gap-2 pl-5 list-decimal">
+            <li>
+              <strong>定义状态变量：</strong>令 <M>{String.raw`x_1 = \theta`}</M>（角度），<M>{String.raw`x_2 = \dot{\theta}`}</M>（角速度），组成状态列向量 <M>{String.raw`\mathbf{x} = \begin{bmatrix}x_1\\ x_2\end{bmatrix}`}</M>。
+            </li>
+            <li>
+              <strong>对每个状态求一阶导数：</strong>由定义立刻有 <M>{String.raw`\dot{x}_1 = \dot{\theta} = x_2`}</M>；把原方程移项得 <M>{String.raw`\dot{x}_2 = \ddot{\theta} = -3\theta - 2\dot{\theta} + u = -3x_1 - 2x_2 + u`}</M>。
+            </li>
+            <li>
+              <strong>写成 <M>{String.raw`2\times 2`}</M> 矩阵方程与输出方程：</strong>
+            </li>
+          </ol>
+          <MathBlock>{String.raw`\begin{bmatrix}\dot{x}_1\\ \dot{x}_2\end{bmatrix} = \underbrace{\begin{bmatrix}0 & 1\\ -3 & -2\end{bmatrix}}_{\mathbf{A}}\begin{bmatrix}x_1\\ x_2\end{bmatrix} + \underbrace{\begin{bmatrix}0\\ 1\end{bmatrix}}_{\mathbf{B}}u, \qquad y = \underbrace{\begin{bmatrix}1 & 0\end{bmatrix}}_{\mathbf{C}}\begin{bmatrix}x_1\\ x_2\end{bmatrix}`}</MathBlock>
+          <p>
+            记住三个矩阵的分工：<strong><M>{String.raw`\mathbf{A}`}</M></strong> 刻画系统内部状态之间的自然演化规律，<strong><M>{String.raw`\mathbf{B}`}</M></strong> 刻画电机输入如何注入各状态，<strong><M>{String.raw`\mathbf{C}`}</M></strong> 则像一扇“观测窗口”——决定传感器实际能读出哪几个状态的组合（这里 <M>{String.raw`[1,0]`}</M> 表示只能看到 <M>x_1</M>，看不到速度 <M>x_2</M>）。
+          </p>
+        </PrereqBox>
+
         <Prose>
           <p>
             回忆我们描述一切线性机器人动力学系统的通用<strong>状态空间方程（State-Space Model，L9 P3）</strong>：
@@ -138,15 +177,15 @@ export function Chapter9Blog() {
             </svg>
           </div>
         </div>
-
-        <InlineVideoStrip
-          label="本章配套本地视频（状态空间入门 + DR_CAN 观测器与分离原理 + 原课导学 L9）"
-          codes={['D5_01', 'D5_02', 'D5_03', 'D5_04', 'D5_05', 'L9']}
-        />
       </BlogSection>
 
       {/* 02 */}
-      <BlogSection id="ch9-obs-intuition" num="02" title="可观测性直觉：典范反例与双水箱对称陷阱">
+      <BlogSection
+        id="ch9-obs-intuition"
+        num="02"
+        title="可观测性直觉：典范反例与双水箱对称陷阱"
+        bridge="软件观测器并非万能：如果某些内部状态对传感器输出完全“隐身”，再聪明的算法也无法重建它。先通过两个经典反例看清不可观测的本质。"
+      >
         <Prose>
           <p>
             在动手造观测器之前，必须先问一个根本性的<strong>可能性问题</strong>：凭输出信号 <M>{String.raw`\mathbf{y}(t)`}</M> 真的能唯一反推出内部状态吗？为了看清本质，我们先关掉输入（<M>{String.raw`\mathbf{u}\equiv \mathbf{0}`}</M>，因为已知输入项 <M>{String.raw`\mathbf{B}\mathbf{u}`}</M> 的影响可以精确扣掉），考察自治系统（L9 P9）：
@@ -225,7 +264,33 @@ export function Chapter9Blog() {
       </BlogSection>
 
       {/* 03 */}
-      <BlogSection id="ch9-rank-dual" num="03" title="可观测性矩阵 O、对偶性、椭球与可检测性">
+      <BlogSection
+        id="ch9-rank-dual"
+        num="03"
+        title="可观测性矩阵 O、对偶性、椭球与可检测性"
+        bridge="如何不解微分方程、只做几次矩阵乘法就瞬间判定系统是否可观？把输出随时间的连续信息拼成线性方程组，矩阵满秩判据自然浮现。"
+      >
+        <PrereqBox title="前置补课：线性方程组唯一解与矩阵秩——为什么连续求导能拼出可观测性矩阵 O？">
+          <p>
+            回顾线性代数核心结论：含 <M>n</M> 个未知数的线性方程组 <M>{String.raw`\mathbf{M}\mathbf{x}_0 = \mathbf{Y}`}</M> <strong>存在唯一解，当且仅当系数矩阵满列秩 <M>{String.raw`\operatorname{rank}(\mathbf{M}) = n`}</M></strong>（若 <M>{String.raw`\mathbf{M}`}</M> 为 <M>{String.raw`n\times n`}</M> 方阵，等价于 <M>{String.raw`\det(\mathbf{M}) \neq 0`}</M>，不存在非零向量让 <M>{String.raw`\mathbf{M}\mathbf{x}_0 = \mathbf{0}`}</M>）。
+          </p>
+          <p>
+            现在考察无输入系统 <M>{String.raw`\dot{\mathbf{x}} = \mathbf{A}\mathbf{x},\; y(t) = \mathbf{C}\mathbf{x}(t)`}</M>。仅看 <M>t=0</M> 一瞬间的读数 <M>{String.raw`y(0) = \mathbf{C}\mathbf{x}(0)`}</M>，只有 1 条方程解不出 <M>n</M> 个未知初态分量！但我们观测到的是一整条连续曲线 <M>y(t)</M>，因此它的各阶时间导数 <M>{String.raw`\dot{y}(0), \ddot{y}(0), \dots`}</M> 也全部已知。反复求导并代入 <M>{String.raw`\dot{\mathbf{x}} = \mathbf{A}\mathbf{x}`}</M>：
+          </p>
+          <MathBlock>{String.raw`\begin{aligned}
+y(0) &= \mathbf{C}\mathbf{x}(0) \\
+\dot{y}(0) &= \mathbf{C}\dot{\mathbf{x}}(0) = \mathbf{C}\mathbf{A}\mathbf{x}(0) \\
+\ddot{y}(0) &= \mathbf{C}\mathbf{A}\dot{\mathbf{x}}(0) = \mathbf{C}\mathbf{A}^2\mathbf{x}(0) \\
+&\;\;\vdots \\
+y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
+\end{aligned}
+\;\Longleftrightarrow\;
+\underbrace{\begin{bmatrix}\mathbf{C}\\ \mathbf{C}\mathbf{A}\\ \mathbf{C}\mathbf{A}^2\\ \vdots\\ \mathbf{C}\mathbf{A}^{n-1}\end{bmatrix}}_{\mathcal{O}}\mathbf{x}(0) = \underbrace{\begin{bmatrix}y(0)\\ \dot{y}(0)\\ \ddot{y}(0)\\ \vdots\\ y^{(n-1)}(0)\end{bmatrix}}_{\mathbf{Y}}`}</MathBlock>
+          <p>
+            这就是<strong>可观测性矩阵 <M>{String.raw`\mathcal{O}`}</M></strong> 的直接来历！初态 <M>{String.raw`\mathbf{x}(0)`}</M> 能否由输出曲线唯一反推，严格等价于这个线性方程组是否满秩——即 <strong><M>{String.raw`\operatorname{rank}(\mathcal{O}) = n`}</M></strong>。
+          </p>
+        </PrereqBox>
+
         <Prose>
           <p>
             难道每次判断可观测性都要硬解微分方程吗？当然不用！Lecture 9 Slides 16–18 用<strong>离散递推</strong>给出了最直白的矩阵判据推导：假设系统按节拍运行 <M>{String.raw`\mathbf{x}_{k+1} = \mathbf{A}\mathbf{x}_k + \mathbf{B}\mathbf{u}_k,\; \mathbf{y}_k = \mathbf{C}\mathbf{x}_k + \mathbf{D}\mathbf{u}_k`}</M>，把连续几步观测依次展开：
@@ -292,7 +357,24 @@ export function Chapter9Blog() {
       </BlogSection>
 
       {/* 04 */}
-      <BlogSection id="ch9-luenberger" num="04" title="Luenberger 观测器与极点配置（含符号陷阱防坑）">
+      <BlogSection
+        id="ch9-luenberger"
+        num="04"
+        title="Luenberger 观测器与极点配置（含符号陷阱防坑）"
+        bridge="确认系统完全可观（或至少可检测）后，就可以正式动手构造软件观测器：在模型预测之外引入输出残差反馈，把估计误差极点精准按在复 s 平面左半边。"
+      >
+        <VisualFigure
+          src="images/math/ch9_luenberger.png"
+          alt="Luenberger 状态观测器闭环结构框图"
+          title="Luenberger 状态观测器闭环结构框图：真实系统（上）与带输出误差校正的软件模型（下）"
+          maxWidth={500}
+          caption={
+            <>
+              上半部为真实物理对象（输出 <M>{String.raw`\mathbf{y} = \mathbf{C}\mathbf{x}`}</M>），下半部为运行在控制器芯片里的软件观测器：两者同步接收已知输入 <M>{String.raw`\mathbf{u}`}</M>，并实时比较实测输出 <M>{String.raw`\mathbf{y}`}</M> 与预测输出 <M>{String.raw`\hat{\mathbf{y}} = \mathbf{C}\hat{\mathbf{x}}`}</M>，将残差乘以增益 <M>{String.raw`\mathbf{L}`}</M> 反馈回内部积分器，持续把 <M>{String.raw`\hat{\mathbf{x}}`}</M> 拉向真值 <M>{String.raw`\mathbf{x}`}</M>。
+            </>
+          }
+        />
+
         <Prose>
           <p>
             <strong>第一步试错：直接做个“开环克隆机”行不行？</strong>
@@ -313,9 +395,21 @@ export function Chapter9Blog() {
             看这个误差方程 <M>{String.raw`\dot{\mathbf{e}} = (\mathbf{A} - \mathbf{L}\mathbf{C})\mathbf{e}`}</M> 是多么优雅——它<strong>完全不依赖输入 <M>{String.raw`\mathbf{u}`}</M> 也不依赖真实状态 <M>{String.raw`\mathbf{x}`}</M></strong>！只要系统 <M>{String.raw`(\mathbf{A}, \mathbf{C})`}</M> 完全可观测，由对偶性定理我们就可以自由选择 <M>{String.raw`\mathbf{L}`}</M>，把误差矩阵 <M>{String.raw`\mathbf{A} - \mathbf{L}\mathbf{C}`}</M> 的全部特征值（观测器极点）配置到复平面左半边任意指定位置！
           </p>
           <p>
-            <strong>工程极点选址黄金法则：</strong>通常把观测器极点放在控制器极点左侧 <strong>2 到 5 倍</strong>的位置——这样估计误差 <M>{String.raw`\mathbf{e}(t)`}</M> 比系统响应快得多地归零，让控制器几乎像拿到真状态一样工作；同时又不至于推得过左（增益 <M>{String.raw`\mathbf{L}`}</M> 过大），免得把真实传感器的高频噪声疯狂放大！
+            <strong>工程极点选址黄金法则：</strong>通常把观测器极点放在控制器极点左侧 <strong>2 到 5 倍</strong>的位置——这样估计误差 <M>{String.raw`\mathbf{e}(t)`}</M> 比系统响应快得多地归零，让控制器几乎像拿到真状态一样工作；同时又不至于推得过左（增益 <M>{String.raw`\mathbf{L}`}</M> 过大），免得把真实传感器的高频噪声过度放大。
           </p>
         </Prose>
+
+        <VisualFigure
+          src="images/math/ch9_splane.png"
+          alt="复 s 平面左半平面共轭极点分布与实部虚部几何意义"
+          title="复 s 平面左半平面共轭极点几何意义：实部 −ρ 决定衰减速度，虚部 ±μ 决定振荡频率"
+          maxWidth={340}
+          caption={
+            <>
+              配置观测器误差矩阵 <M>{String.raw`\mathbf{A} - \mathbf{L}\mathbf{C}`}</M> 的极点时，极点在复 <M>s</M> 平面上的坐标直接映射时域表现：左半平面（<M>{String.raw`-\rho < 0`}</M>）越靠左，包络 <M>{String.raw`e^{-\rho t}`}</M> 衰减越快；离实轴的纵距 <M>{String.raw`\pm\mu`}</M> 越大，估计收敛过程中的振荡频率越高。工程上把观测器极点配置在控制器极点左侧 2–5 倍处，即可在“快收敛”与“抗测量噪声”之间取得平衡。
+            </>
+          }
+        />
 
         <BlogCallout kind="pitfall" title="考试超级避坑：Lecture 9 的 (A + LC) 与 Lecture 10 的 (A − KC) 符号差异！">
           <p>
@@ -334,7 +428,12 @@ export function Chapter9Blog() {
       </BlogSection>
 
       {/* 05 */}
-      <BlogSection id="ch9-demo-ex" num="05" title="交互实验 + 精解：二阶机器人关节观测器设计">
+      <BlogSection
+        id="ch9-demo-ex"
+        num="05"
+        title="交互实验 + 精解：二阶机器人关节观测器设计"
+        bridge="理论公式落到具体数字上只需要固定的三步。先在交互实验里亲手拖动增益观察收敛过程，再对照完整手算例题练熟极点配置。"
+      >
         <Prose>
           <p>
             理论不如亲眼所见！下面这个交互实验室提供两个模式：在<strong>模式 A</strong>里，机器人关节只用编码器测角度 <M>y = x_1</M>，而我们的观测器一开始把角速度猜反了（真值 <M>+1.0</M>，瞎猜 <M>-2.0</M>），快拖动增益 <M>l_1, l_2</M> 或点击预设按钮，看看闭环极点如何像磁铁一样把 <M>{String.raw`\hat{x}_2(t)`}</M> 瞬间吸附到真实角速度上；再切到<strong>模式 B</strong>，亲自测试 L9 的双水箱对称陷阱！
@@ -405,7 +504,49 @@ export function Chapter9Blog() {
       </BlogSection>
 
       {/* 06 */}
-      <BlogSection id="ch9-separation" num="06" title="分离原理：控制器与观测器互不干扰的分块三角证明">
+      <BlogSection
+        id="ch9-separation"
+        num="06"
+        title="分离原理：控制器与观测器互不干扰的分块三角证明"
+        bridge="最后解决闭环拼装的核心悬念：把软件估计的 x̂ 接入状态反馈 u = −Kx̂ 后，原来的控制器极点与观测器极点会不会互相偏移？答案藏在分块三角矩阵的行列式性质里。"
+      >
+        <PrereqBox title="前置补课：分块上三角矩阵的行列式乘法规则">
+          <p>
+            先看一个普通的 <M>{String.raw`2\times 2`}</M> 上三角矩阵（左下角为 0）：
+          </p>
+          <MathBlock>{String.raw`\det\begin{bmatrix}a & b\\ 0 & d\end{bmatrix} = a\cdot d - b\cdot 0 = a\cdot d`}</MathBlock>
+          <p>
+            右上角的耦合项 <M>b</M> 无论有多大，在计算行列式（以及特征值）时都会被左下角的 <M>0</M> 彻底乘掉、<strong>对特征值零影响</strong>。
+          </p>
+          <p>
+            这个性质可以原封不动地推广到任意维度的<strong>分块上三角矩阵</strong>（例如把一个 <M>{String.raw`4\times 4`}</M> 矩阵按 <M>{String.raw`2\times 2`}</M> 切成四块，其中 <M>{String.raw`\mathbf{M}_1, \mathbf{M}_3`}</M> 为方阵块，左下角整块为 <M>{String.raw`\mathbf{0}`}</M>）：
+          </p>
+          <MathBlock>{String.raw`\det\begin{bmatrix}\mathbf{M}_1 & \mathbf{M}_2\\[3pt] \mathbf{0} & \mathbf{M}_3\end{bmatrix} = \det(\mathbf{M}_1)\cdot\det(\mathbf{M}_3)`}</MathBlock>
+          <p>
+            正是这条定理成就了控制论的<strong>分离原理</strong>：只要通过坐标换元把 <M>{String.raw`2n\times 2n`}</M> 耦合闭环矩阵化成左下角全零的分块上三角阵，右上角再复杂的耦合块 <M>{String.raw`\mathbf{B}\mathbf{K}`}</M> 也会在求特征多项式时自动消失，控制器极点与观测器极点像两个独立多项式一样干净相乘、互不干扰。
+          </p>
+        </PrereqBox>
+
+        <TheoremCard
+          title="分离原理（Separation Principle）"
+          formula={String.raw`\det\!\bigl(s\mathbf{I}_{2n} - \mathbf{A}_{\mathrm{cl}}\bigr) = \det\!\bigl(s\mathbf{I}_n - (\mathbf{A} - \mathbf{B}\mathbf{K})\bigr)\cdot\det\!\bigl(s\mathbf{I}_n - (\mathbf{A} - \mathbf{L}\mathbf{C})\bigr)`}
+          parts={[
+            {
+              token: <M>{String.raw`\mathbf{A} - \mathbf{B}\mathbf{K}`}</M>,
+              meaning: <>独立设计的状态反馈控制器极点（决定系统跟踪与响应速度）。</>,
+            },
+            {
+              token: <M>{String.raw`\mathbf{A} - \mathbf{L}\mathbf{C}`}</M>,
+              meaning: <>独立设计的 Luenberger 观测器极点（决定估计误差衰减速度）。</>,
+            },
+          ]}
+          note={
+            <>
+              联合 <M>2n</M> 维输出反馈闭环系统的全部极点精确等于两者的并集，因此控制器增益 <M>{String.raw`\mathbf{K}`}</M> 与观测器增益 <M>{String.raw`\mathbf{L}`}</M> 可以完全分开设计。
+            </>
+          }
+        />
+
         <Prose>
           <p>
             现在来到整章最高潮的悬念（L9 Slide 28 末尾的灵魂拷问）：
@@ -531,7 +672,12 @@ export function Chapter9Blog() {
       </BlogSection>
 
       {/* 07 */}
-      <BlogSection id="ch9-summary" num="07" title="考场速查：可控 vs 可观对偶对照表">
+      <BlogSection
+        id="ch9-summary"
+        num="07"
+        title="考场速查：可控 vs 可观对偶对照表"
+        bridge="用一张对偶对照表收束全章全部判据，再做一道高频符号与分离原理自检题巩固易错点。"
+      >
         <div className="qi-blog-prose overflow-x-auto rounded-2xl bg-card ring-1 ring-inset ring-border shade-1">
           <table className="w-full border-collapse text-left text-body">
             <thead>
@@ -571,11 +717,76 @@ export function Chapter9Blog() {
           </table>
         </div>
 
+        <ConceptCheck
+          question={
+            <>
+              某二阶线性系统采用 Lecture 9 课件记号构造观测器 <M>{String.raw`\dot{\hat{\mathbf{x}}} = \mathbf{A}\hat{\mathbf{x}} + \mathbf{B}u + \mathbf{L}_{\mathrm{L9}}(\mathbf{C}\hat{\mathbf{x}} - y)`}</M>（误差矩阵为 <M>{String.raw`\mathbf{A} + \mathbf{L}_{\mathrm{L9}}\mathbf{C}`}</M>）。若按常规教材记号 <M>{String.raw`\mathbf{A} - \mathbf{L}\mathbf{C}`}</M> 已算出使观测器极点位于 <M>{String.raw`-4, -5`}</M> 的增益 <M>{String.raw`\mathbf{L} = [8, 10]^T`}</M>，且另行设计了极点在 <M>{String.raw`-1, -3`}</M> 的状态反馈 <M>{String.raw`u = -\mathbf{K}\hat{\mathbf{x}}`}</M>。则 <M>{String.raw`\mathbf{L}_{\mathrm{L9}}`}</M> 及 <M>{String.raw`4\times 4`}</M> 联合闭环系统的全部极点为？
+            </>
+          }
+          options={[
+            {
+              id: 'a',
+              label: (
+                <>
+                  <M>{String.raw`\mathbf{L}_{\mathrm{L9}} = [8, 10]^T`}</M>，联合闭环极点为 <M>{String.raw`\{-1, -3, -4, -5\}`}</M>。
+                </>
+              ),
+              feedback: (
+                <>
+                  中了符号陷阱！L9 课件把残差写成 <M>{String.raw`\mathbf{C}\hat{\mathbf{x}} - y`}</M>（误差矩阵 <M>{String.raw`\mathbf{A} + \mathbf{L}_{\mathrm{L9}}\mathbf{C}`}</M>），必须取负号 <M>{String.raw`\mathbf{L}_{\mathrm{L9}} = -\mathbf{L}`}</M> 才能得到相同的极点 <M>{String.raw`-4, -5`}</M>。
+                </>
+              ),
+            },
+            {
+              id: 'b',
+              correct: true,
+              label: (
+                <>
+                  <M>{String.raw`\mathbf{L}_{\mathrm{L9}} = [-8, -10]^T`}</M>，联合闭环极点为 <M>{String.raw`\{-1, -3, -4, -5\}`}</M>。
+                </>
+              ),
+              feedback: (
+                <>
+                  完全正确。因为 <M>{String.raw`\mathbf{A} + \mathbf{L}_{\mathrm{L9}}\mathbf{C} = \mathbf{A} - \mathbf{L}\mathbf{C} \implies \mathbf{L}_{\mathrm{L9}} = -\mathbf{L} = [-8, -10]^T`}</M>；同时由分离原理与分块上三角行列式规则，右上角耦合块 <M>{String.raw`\mathbf{B}\mathbf{K}`}</M> 不影响特征值，闭环极点精确为 <M>{String.raw`\{-1, -3, -4, -5\}`}</M>。
+                </>
+              ),
+            },
+            {
+              id: 'c',
+              label: (
+                <>
+                  <M>{String.raw`\mathbf{L}_{\mathrm{L9}} = [-8, -10]^T`}</M>，但接入 <M>{String.raw`u = -\mathbf{K}\hat{\mathbf{x}}`}</M> 后耦合项 <M>{String.raw`\mathbf{B}\mathbf{K}`}</M> 会使四个闭环极点全部发生偏移。
+                </>
+              ),
+              feedback: (
+                <>
+                  符号换算对了，但忽略了分离原理的核心结论：换到 <M>{String.raw`(\mathbf{x}, \mathbf{e})`}</M> 坐标后系统成为分块上三角矩阵，右上角的 <M>{String.raw`\mathbf{B}\mathbf{K}`}</M> 对行列式和特征值零影响，4 个极点纹丝不动。
+                </>
+              ),
+            },
+            {
+              id: 'd',
+              label: (
+                <>
+                  只有当开环矩阵 <M>{String.raw`\mathbf{A}`}</M> 本身稳定时，联合闭环极点才等于 <M>{String.raw`\{-1, -3, -4, -5\}`}</M>。
+                </>
+              ),
+              feedback: (
+                <>
+                  分离原理并不要求开环 <M>{String.raw`\mathbf{A}`}</M> 本身稳定！只要 <M>{String.raw`(\mathbf{A},\mathbf{B})`}</M> 可控且 <M>{String.raw`(\mathbf{A},\mathbf{C})`}</M> 可观，哪怕开环对象本身不稳定（例如倒立摆或第 10 章例题 1），控制器与观测器依然可以各自独立把全部极点配置到左半平面。
+                </>
+              ),
+            },
+          ]}
+        />
+
         <BlogCallout kind="template" title="承上启下：下一步进入第 10 章，从确定性观测器迈向含噪声的贝叶斯与卡尔曼估计！">
           <p>
             第 9 章帮你彻底打通了确定性线性系统的<strong>可观测性、Luenberger 观测器与分离原理</strong>。下一章（Lecture 10 Part 1 &amp; Part 2）我们将先手撕原课件最经典的 <strong><M>{String.raw`k_1=53,\; k_2=32`}</M> 全维观测器例题</strong>和<strong>汽轮机壁温不可观案例</strong>，然后直面真实传感器的随机噪声，用<strong>贝叶斯定理、一维高斯融合、多元高斯协方差椭球</strong>一路推到卡尔曼滤波的核心大门！
           </p>
         </BlogCallout>
+
+        <ReferenceVideos codes={['D5_01', 'D5_02', 'D5_03', 'D5_04', 'D5_05', 'L9']} />
       </BlogSection>
     </BlogArticleShell>
   );

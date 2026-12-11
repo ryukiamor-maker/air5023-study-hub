@@ -23,7 +23,6 @@ import {
 import { StatusBadge } from '@/registry/qi/ui/badge';
 import { Button } from '@/registry/qi/ui/button';
 import { ButtonGroup, ButtonGroupItem, ButtonGroupSeparator } from '@/registry/qi/ui/button-group';
-import { QI_SPRING } from '@/src/motion';
 import { useStudy, type RouteId } from '@/src/context/StudyContext';
 import { PdfChip, VideoChip } from '@/src/components/MediaPills';
 import { MathBlock } from '@/src/components/Math';
@@ -48,8 +47,6 @@ export function BlogArticleShell({
   chapterBadge,
   title,
   subtitle,
-  toc,
-  roadmap,
   sourcePdfs,
   prevChapter,
   nextChapter,
@@ -59,7 +56,7 @@ export function BlogArticleShell({
   metaLine?: string;
   title: string;
   subtitle: string;
-  toc: TocHeading[];
+  toc?: TocHeading[];
   masthead?: boolean;
   roadmap?: RoadmapStep[];
   sourcePdfs?: { id: string; label: string }[];
@@ -68,68 +65,9 @@ export function BlogArticleShell({
   children: React.ReactNode;
 }) {
   const { navigate } = useStudy();
-  const [progress, setProgress] = React.useState(0);
-  const [activeId, setActiveId] = React.useState<string>(toc[0]?.id ?? '');
-  const [tocOpen, setTocOpen] = React.useState(false);
-
-  React.useEffect(() => {
-    const scrollHost = document.querySelector('[data-slot="sidebar-inset"]') ?? window;
-
-    const update = () => {
-      let scrollTop = 0;
-      let maxScroll = 1;
-      if (scrollHost instanceof HTMLElement) {
-        scrollTop = scrollHost.scrollTop;
-        maxScroll = Math.max(1, scrollHost.scrollHeight - scrollHost.clientHeight);
-      } else {
-        scrollTop = window.scrollY;
-        maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      }
-      setProgress(Math.min(1, Math.max(0, scrollTop / maxScroll)));
-
-      let current = toc[0]?.id ?? '';
-      for (const item of toc) {
-        const el = document.getElementById(item.id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= 160) current = item.id;
-      }
-      setActiveId(current);
-    };
-
-    update();
-    scrollHost.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update, { passive: true });
-    return () => {
-      scrollHost.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, [toc]);
-
-  const activeHeading = toc.find((t) => t.id === activeId) ?? toc[0];
-  const radius = 8;
-  const circumference = 2 * Math.PI * radius;
-  const strokeOffset = circumference * (1 - progress);
-
-  const jumpTo = (id: string) => {
-    setTocOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 
   return (
     <article className="relative flex w-full flex-col gap-10 pb-16">
-      {/* Backlink */}
-      <div className="qi-blog-prose flex items-center">
-        <button
-          type="button"
-          onClick={() => navigate('blog-index')}
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-small font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" aria-hidden="true" />
-          <span>返回目录</span>
-        </button>
-      </div>
-
       {/* Article Hero Header (original serene open typography) */}
       <header className="qi-blog-prose flex flex-col gap-4 border-b border-border pb-8">
         <div className="flex flex-wrap items-center gap-2">
@@ -145,32 +83,6 @@ export function BlogArticleShell({
               <PdfChip key={p.id} id={p.id} label={p.label} />
             ))}
           </div>
-        )}
-        {roadmap && roadmap.length > 0 && (
-          <nav
-            aria-label="本章脉络"
-            className="mt-2 flex flex-wrap items-center gap-y-1.5 gap-x-2 text-small text-muted-foreground"
-          >
-            {roadmap.map((step, i) => (
-              <React.Fragment key={step.id}>
-                <button
-                  type="button"
-                  onClick={() => jumpTo(step.id)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-(--qi-wash) px-3 py-1 text-xs text-foreground ring-1 ring-inset ring-border transition-colors hover:bg-muted"
-                >
-                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                    {step.num}
-                  </span>
-                  <span className="font-medium">{step.title}</span>
-                </button>
-                {i < roadmap.length - 1 && (
-                  <span aria-hidden="true" className="font-mono text-xs text-muted-foreground/60">
-                    →
-                  </span>
-                )}
-              </React.Fragment>
-            ))}
-          </nav>
         )}
       </header>
 
@@ -203,90 +115,6 @@ export function BlogArticleShell({
           </Button>
         )}
       </footer>
-
-      {/* Floating Scroll-Progress + TOC Pill */}
-      {toc.length > 0 && (
-        <div className="qi-screen-only fixed right-5 bottom-5 z-30 flex flex-col items-end gap-2">
-          <AnimatePresence>
-            {tocOpen && (
-              <motion.nav
-                aria-label="本章目录"
-                initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 6, scale: 0.97 }}
-                transition={QI_SPRING.snappy}
-                className="frost-thick w-72 overflow-hidden rounded-2xl p-2 shade-4"
-              >
-                <div className="px-2.5 py-1.5 font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                  本章目录
-                </div>
-                <ul className="flex max-h-80 flex-col gap-0.5 overflow-y-auto">
-                  {toc.map((item) => {
-                    const isActive = item.id === activeId;
-                    return (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          onClick={() => jumpTo(item.id)}
-                          className={cn(
-                            'flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors',
-                            isActive
-                              ? 'bg-foreground/10 font-medium text-foreground'
-                              : 'text-muted-foreground hover:bg-foreground/5 hover:text-foreground',
-                          )}
-                        >
-                          <span className="font-mono text-[11px] opacity-65 tabular-nums">
-                            {item.num}
-                          </span>
-                          <span className="min-w-0 flex-1 truncate">{item.title}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </motion.nav>
-            )}
-          </AnimatePresence>
-
-          <button
-            type="button"
-            onClick={() => setTocOpen((v) => !v)}
-            aria-expanded={tocOpen}
-            className="frost-thick inline-flex h-10 max-w-[290px] items-center gap-2.5 rounded-full px-3.5 text-xs font-semibold text-foreground shade-3 transition-transform active:scale-[0.97]"
-          >
-            <svg className="size-5 shrink-0 -rotate-90" viewBox="0 0 22 22" aria-hidden="true">
-              <circle
-                cx="11"
-                cy="11"
-                r={radius}
-                fill="none"
-                stroke="currentColor"
-                strokeOpacity="0.18"
-                strokeWidth="2.2"
-              />
-              <circle
-                cx="11"
-                cy="11"
-                r={radius}
-                fill="none"
-                stroke="var(--qi-accent)"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={strokeOffset}
-              />
-            </svg>
-            <span className="truncate">{activeHeading?.title ?? title}</span>
-            <ChevronDown
-              className={cn(
-                'size-3.5 shrink-0 text-muted-foreground transition-transform duration-200',
-                tocOpen && 'rotate-180',
-              )}
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-      )}
     </article>
   );
 }
@@ -489,7 +317,10 @@ export function Breakout({
   children: React.ReactNode;
 }) {
   return (
-    <figure className="qi-blog-breakout my-1 overflow-hidden rounded-3xl bg-card shade-2">
+    <figure
+      data-qi-no-highlight=""
+      className="qi-blog-breakout my-1 overflow-hidden rounded-3xl bg-card shade-2"
+    >
       <div className="flex items-center gap-2 border-b border-border bg-(--qi-wash) px-5 py-3 text-sm font-semibold text-foreground">
         <Sparkles className="size-4 text-muted-foreground" aria-hidden="true" />
         <span>{title}</span>

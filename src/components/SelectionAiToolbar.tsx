@@ -7,15 +7,20 @@ import {
   CircleAlert,
   Copy,
   Globe,
+  Highlighter,
+  History,
   MessageSquareText,
   Pause,
   Quote,
   RotateCw,
   Send,
+  Trash,
   X,
 } from '@/registry/qi/lib/icons';
 import { cn } from '@/registry/qi/lib/cn';
+import { toast } from '@/registry/qi/ui/toast';
 import { QI_REDUCED, QI_SPRING } from '@/src/motion';
+import type { RouteId } from '@/src/context/StudyContext';
 import {
   DeepSeekApiError,
   streamDeepSeekSelection,
@@ -25,11 +30,47 @@ import {
   type SelectionActionMode,
 } from '@/src/lib/deepseek';
 import { RichMarkdownMath } from '@/src/components/RichMarkdownMath';
+import {
+  addHighlightRecord,
+  deleteHighlightRecord,
+  HIGHLIGHT_COLORS,
+  updateHighlightColor,
+  upsertQaHistorySession,
+  useHighlights,
+  type HighlightColor,
+  type QaHistorySession,
+  type SavedQaTurn,
+  type TextHighlightRecord,
+} from '@/src/lib/studyRecords';
+import {
+  applyRouteHighlights,
+  captureHighlightAnchor,
+  clearSelectedMathMarks,
+  extractCleanTextFromFragment,
+  extractCleanTextFromRange,
+  snapSelectionAroundMath,
+  syncSelectedMathElements,
+  type CapturedHighlightAnchor,
+} from '@/src/lib/highlightDom';
 
 interface SelectionSnapshot {
   id: number;
   selectedText: string;
   contextSnippet: string;
+  highlightAnchor: CapturedHighlightAnchor | null;
+  rect: {
+    top: number;
+    bottom: number;
+    left: number;
+    right: number;
+    width: number;
+    height: number;
+  };
+  placement: 'top' | 'bottom';
+}
+
+interface ActiveHighlightPopover {
+  record: TextHighlightRecord;
   rect: {
     top: number;
     bottom: number;
@@ -60,6 +101,10 @@ interface QaTurnItem {
   durationMs?: number;
 }
 
+export type ExternalOpenRequest =
+  | { kind: 'session'; session: QaHistorySession; seq: number }
+  | { kind: 'highlight-qa'; highlight: TextHighlightRecord; seq: number };
+
 const EMPTY_TRANSLATE_STATE: TranslateResultState = {
   status: 'idle',
   content: '',
@@ -83,52 +128,6 @@ function isIgnoredTarget(el: Element | null): boolean {
       'input, textarea, select, [contenteditable="true"], [data-selection-ai-ui], [role="dialog"]',
     ),
   );
-}
-
-/**
- * Extracts clean text from a DOM fragment, replacing KaTeX visual+MathML trees
- * with clean LaTeX (`$...$` / `$$...$$`) from `<annotation encoding="application/x-tex">`.
- */
-function extractCleanTextFromFragment(fragment: DocumentFragment): string {
-  const container = document.createElement('div');
-  container.appendChild(fragment);
-
-  const katexDisplayNodes = Array.from(container.querySelectorAll('.katex-display'));
-  for (const displayNode of katexDisplayNodes) {
-    const tex = displayNode
-      .querySelector('annotation[encoding="application/x-tex"]')
-      ?.textContent?.trim();
-    if (tex) {
-      displayNode.replaceWith(document.createTextNode(` $$${tex}$$ `));
-    }
-  }
-
-  const katexNodes = Array.from(container.querySelectorAll('.katex'));
-  for (const katexNode of katexNodes) {
-    const tex = katexNode
-      .querySelector('annotation[encoding="application/x-tex"]')
-      ?.textContent?.trim();
-    if (tex) {
-      katexNode.replaceWith(document.createTextNode(` $${tex}$ `));
-    } else {
-      katexNode.querySelector('.katex-mathml')?.remove();
-    }
-  }
-
-  // Strip stray duplicated KaTeX visual layers if a range split mid-formula
-  for (const orphan of Array.from(container.querySelectorAll('.katex-html'))) {
-    if (orphan.parentElement?.querySelector('.katex-mathml')) {
-      orphan.remove();
-    }
-  }
-
-  const raw = container.textContent ?? '';
-  return raw
-    .replace(/\u00a0/g, ' ')
-    .replace(/[ \t\f\v]+/g, ' ')
-    .replace(/ *\n */g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
 }
 
 function extractCleanTextFromElement(element: Element): string {
@@ -184,7 +183,16 @@ function readSelectionSnapshot(nextId: number): SelectionSnapshot | null {
   if (!mainEl.contains(anchorEl) || !mainEl.contains(focusEl)) return null;
   if (isIgnoredTarget(anchorEl) || isIgnoredTarget(focusEl)) return null;
 
-  const range = selection.getRangeAt(0);
+  // Snap partial math selection boundaries outward so formulas always select as one cohesive unit
+  snapSelectionAroundMath(mainEl);
+  syncSelectedMathElements();
+
+  const updatedSelection = window.getSelection();
+  if (!updatedSelection || updatedSelection.isCollapsed || updatedSelection.rangeCount === 0) {
+    return null;
+  }
+
+  const range = updatedSelection.getRangeAt(0);
   const rawRect = range.getBoundingClientRect();
   const rect =
     rawRect.width > 0 || rawRect.height > 0
@@ -192,35 +200,18 @@ function readSelectionSnapshot(nextId: number): SelectionSnapshot | null {
       : range.getClientRects().item(0);
   if (!rect || (rect.width === 0 && rect.height === 0)) return null;
 
-  // Expand a cloned range (never mutating the user's highlight) to capture full KaTeX formulas cleanly
-  const cleanRange = range.cloneRange();
-  const startKatex = nodeToElement(cleanRange.startContainer)?.closest('.katex-display, .katex');
-  if (startKatex && mainEl.contains(startKatex)) {
-    try {
-      cleanRange.setStartBefore(startKatex);
-    } catch {
-      // Keep original boundary
-    }
-  }
-  const endKatex = nodeToElement(cleanRange.endContainer)?.closest('.katex-display, .katex');
-  if (endKatex && mainEl.contains(endKatex)) {
-    try {
-      cleanRange.setEndAfter(endKatex);
-    } catch {
-      // Keep original boundary
-    }
-  }
-
-  const selectedText = extractCleanTextFromFragment(cleanRange.cloneContents());
+  const selectedText = extractCleanTextFromRange(range, mainEl);
   if (selectedText.length < 1 || selectedText.length > 800) return null;
 
   const contextSnippet = buildContextSnippet(range, mainEl, selectedText);
+  const highlightAnchor = captureHighlightAnchor(range, mainEl);
   const placement: 'top' | 'bottom' = rect.top > HEADER_SAFE_TOP ? 'top' : 'bottom';
 
   return {
     id: nextId,
     selectedText,
     contextSnippet,
+    highlightAnchor,
     rect: {
       top: rect.top,
       bottom: rect.bottom,
@@ -234,22 +225,25 @@ function readSelectionSnapshot(nextId: number): SelectionSnapshot | null {
 }
 
 function computeClampedPosition(
-  snapshot: SelectionSnapshot,
+  anchor: {
+    rect: { top: number; bottom: number; left: number; right: number; width: number; height: number };
+    placement: 'top' | 'bottom';
+  },
   boxWidth: number,
   boxHeight: number,
 ): { left: number; top: number; placement: 'top' | 'bottom' } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const anchorX = snapshot.rect.left + snapshot.rect.width / 2;
+  const anchorX = anchor.rect.left + anchor.rect.width / 2;
 
   const rawLeft = anchorX - boxWidth / 2;
   const maxLeft = Math.max(VIEWPORT_MARGIN, vw - boxWidth - VIEWPORT_MARGIN);
   const left = Math.min(maxLeft, Math.max(VIEWPORT_MARGIN, rawLeft));
 
-  const spaceAbove = snapshot.rect.top - VIEWPORT_MARGIN - ANCHOR_GAP;
-  const spaceBelow = vh - snapshot.rect.bottom - VIEWPORT_MARGIN - ANCHOR_GAP;
+  const spaceAbove = anchor.rect.top - VIEWPORT_MARGIN - ANCHOR_GAP;
+  const spaceBelow = vh - anchor.rect.bottom - VIEWPORT_MARGIN - ANCHOR_GAP;
 
-  let placement = snapshot.placement;
+  let placement = anchor.placement;
   if (placement === 'top' && spaceAbove < boxHeight && spaceBelow > spaceAbove) {
     placement = 'bottom';
   } else if (placement === 'bottom' && spaceBelow < boxHeight && spaceAbove > spaceBelow) {
@@ -258,8 +252,8 @@ function computeClampedPosition(
 
   const rawTop =
     placement === 'top'
-      ? snapshot.rect.top - ANCHOR_GAP - boxHeight
-      : snapshot.rect.bottom + ANCHOR_GAP;
+      ? anchor.rect.top - ANCHOR_GAP - boxHeight
+      : anchor.rect.bottom + ANCHOR_GAP;
 
   const maxTop = Math.max(VIEWPORT_MARGIN, vh - boxHeight - VIEWPORT_MARGIN);
   const top = Math.min(maxTop, Math.max(VIEWPORT_MARGIN, rawTop));
@@ -267,15 +261,36 @@ function computeClampedPosition(
   return { left, top, placement };
 }
 
-export interface SelectionAiToolbarProps {
-  pageTitle: string;
+function createId(prefix: string): string {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
-export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
+export interface SelectionAiToolbarProps {
+  route: RouteId;
+  pageTitle: string;
+  onOpenHistory: (tab?: 'qa' | 'highlights') => void;
+  externalOpenRequest: ExternalOpenRequest | null;
+  onConsumeExternalOpenRequest: () => void;
+}
+
+export function SelectionAiToolbar({
+  route,
+  pageTitle,
+  onOpenHistory,
+  externalOpenRequest,
+  onConsumeExternalOpenRequest,
+}: SelectionAiToolbarProps) {
   const reducedMotion = useReducedMotion();
   const { config, localProxyReady } = useDeepSeekConfig();
+  const allHighlights = useHighlights();
+
+  const routeHighlights = React.useMemo(
+    () => allHighlights.filter((h) => h.route === route),
+    [allHighlights, route],
+  );
 
   const [snapshot, setSnapshot] = React.useState<SelectionSnapshot | null>(null);
+  const [activeHighlight, setActiveHighlight] = React.useState<ActiveHighlightPopover | null>(null);
   const [view, setView] = React.useState<'pill' | 'card'>('pill');
   const [activeMode, setActiveMode] = React.useState<SelectionActionMode>('explain');
   const [qaTurns, setQaTurns] = React.useState<QaTurnItem[]>([]);
@@ -290,17 +305,30 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
     top: number;
     placement: 'top' | 'bottom';
   }>({ left: VIEWPORT_MARGIN, top: VIEWPORT_MARGIN, placement: 'top' });
+  const [hlCoords, setHlCoords] = React.useState<{
+    left: number;
+    top: number;
+    placement: 'top' | 'bottom';
+  }>({ left: VIEWPORT_MARGIN, top: VIEWPORT_MARGIN, placement: 'top' });
 
   const surfaceRef = React.useRef<HTMLDivElement | null>(null);
+  const hlSurfaceRef = React.useRef<HTMLDivElement | null>(null);
   const questionInputRef = React.useRef<HTMLInputElement | null>(null);
   const qaScrollRef = React.useRef<HTMLDivElement | null>(null);
   const abortRef = React.useRef<AbortController | null>(null);
   const selectionSeqRef = React.useRef(0);
   const requestSeqRef = React.useRef(0);
   const qaTurnSeqRef = React.useRef(0);
+  const qaSessionMetaRef = React.useRef<{
+    id: string;
+    createdAt: number;
+    route: RouteId;
+    pageTitle: string;
+  } | null>(null);
   const isComposingRef = React.useRef(false);
   const hasManualPosRef = React.useRef(false);
   const suppressSelectionUntilRef = React.useRef(0);
+  const applyingHighlightsRef = React.useRef(false);
   const dragSessionRef = React.useRef<{
     pointerId: number;
     startX: number;
@@ -312,10 +340,14 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
   viewRef.current = view;
   const snapshotRef = React.useRef(snapshot);
   snapshotRef.current = snapshot;
+  const activeHighlightRef = React.useRef(activeHighlight);
+  activeHighlightRef.current = activeHighlight;
   const qaTurnsRef = React.useRef(qaTurns);
   qaTurnsRef.current = qaTurns;
   const coordsRef = React.useRef(coords);
   coordsRef.current = coords;
+  const routeHighlightsRef = React.useRef(routeHighlights);
+  routeHighlightsRef.current = routeHighlights;
 
   const clampManualPosition = React.useCallback((rawLeft: number, rawTop: number) => {
     const el = surfaceRef.current;
@@ -340,8 +372,10 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
     abortStream();
     hasManualPosRef.current = false;
     dragSessionRef.current = null;
+    qaSessionMetaRef.current = null;
     setIsDragging(false);
     setSnapshot(null);
+    setActiveHighlight(null);
     setView('pill');
     setQaTurns([]);
     setQuestionDraft('');
@@ -350,10 +384,175 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
     setCopiedId(null);
   }, [abortStream]);
 
-  // Dismiss cleanly when navigating to a different study page
+  // Keep saved fluorescent highlights applied to the current route (including lazy-loaded chapters)
   React.useEffect(() => {
-    dismissAll();
-  }, [pageTitle, dismissAll]);
+    const mainEl = document.querySelector('main[data-qi-main]');
+    if (!mainEl) return;
+
+    let rafId = 0;
+    const reapply = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        applyingHighlightsRef.current = true;
+        try {
+          applyRouteHighlights(mainEl, routeHighlightsRef.current);
+        } finally {
+          applyingHighlightsRef.current = false;
+        }
+      });
+    };
+
+    reapply();
+
+    // Watch direct article mount/remount when React.lazy chapter finishes loading
+    const observer = new MutationObserver((mutations) => {
+      if (applyingHighlightsRef.current) return;
+      const structuralChange = mutations.some(
+        (m) =>
+          m.type === 'childList' &&
+          (m.target === mainEl ||
+            Array.from(m.addedNodes).some(
+              (n) =>
+                n.nodeType === Node.ELEMENT_NODE &&
+                ((n as Element).tagName === 'ARTICLE' || (n as Element).tagName === 'SECTION'),
+            )),
+      );
+      if (structuralChange) {
+        reapply();
+      }
+    });
+
+    observer.observe(mainEl, { childList: true, subtree: true });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [route, routeHighlights]);
+
+  // Global unified math selection sync + clean copy handler
+  React.useEffect(() => {
+    const handleSelectionChange = () => {
+      syncSelectedMathElements();
+    };
+
+    const handleCopy = (event: ClipboardEvent) => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+      const mainEl = document.querySelector('main[data-qi-main]');
+      const range = sel.getRangeAt(0);
+      const commonEl = nodeToElement(range.commonAncestorContainer);
+      if (!commonEl) return;
+      if (
+        !mainEl?.contains(commonEl) &&
+        !commonEl.closest('[data-selection-ai-ui], [role="dialog"]')
+      ) {
+        return;
+      }
+
+      const hasMath = Boolean(
+        commonEl.closest('.qi-math-inline, .qi-math-block') ||
+          commonEl.querySelector?.('.qi-math-inline, .qi-math-block'),
+      );
+      if (!hasMath) return;
+
+      const clean = extractCleanTextFromRange(range, commonEl.closest('main, [role="dialog"], [data-selection-ai-ui]') ?? document.body);
+      if (clean && event.clipboardData) {
+        event.preventDefault();
+        event.clipboardData.setData('text/plain', clean);
+      }
+    };
+
+    document.addEventListener('selectionchange', handleSelectionChange);
+    document.addEventListener('copy', handleCopy);
+    return () => {
+      document.removeEventListener('selectionchange', handleSelectionChange);
+      document.removeEventListener('copy', handleCopy);
+      clearSelectedMathMarks();
+    };
+  }, []);
+
+  // Dismiss cleanly when navigating to a different study page (unless an external session reopen is pending)
+  const prevRouteRef = React.useRef(route);
+  React.useEffect(() => {
+    if (prevRouteRef.current !== route) {
+      prevRouteRef.current = route;
+      dismissAll();
+    }
+  }, [route, dismissAll]);
+
+  // Handle reopening a saved Q&A session or asking about a saved highlight from StudyHistoryDialog
+  React.useEffect(() => {
+    if (!externalOpenRequest) return;
+    abortStream();
+    setActiveHighlight(null);
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const cardW = Math.min(440, vw - 32);
+    const centerLeft = Math.max(VIEWPORT_MARGIN, Math.round((vw - cardW) / 2));
+    const centerTop = Math.max(HEADER_SAFE_TOP, Math.round(vh * 0.16));
+
+    if (externalOpenRequest.kind === 'session') {
+      const s = externalOpenRequest.session;
+      const restoredTurns: QaTurnItem[] = s.turns.map((t, i) => ({
+        id: ++qaTurnSeqRef.current + i,
+        question: t.question,
+        answer: t.answer,
+        reasoning: t.reasoning ?? '',
+        status: t.status,
+        durationMs: t.durationMs,
+      }));
+      qaSessionMetaRef.current = {
+        id: s.id,
+        createdAt: s.createdAt,
+        route: s.route,
+        pageTitle: s.pageTitle,
+      };
+      hasManualPosRef.current = true;
+      setCoords({ left: centerLeft, top: centerTop, placement: 'bottom' });
+      setSnapshot({
+        id: ++selectionSeqRef.current,
+        selectedText: s.selectedText,
+        contextSnippet: s.contextSnippet,
+        highlightAnchor: null,
+        rect: { top: centerTop, bottom: centerTop + 20, left: centerLeft, right: centerLeft + cardW, width: cardW, height: 20 },
+        placement: 'bottom',
+      });
+      setActiveMode('explain');
+      setView('card');
+      setQaTurns(restoredTurns);
+      setQuestionDraft('');
+      setTranslateResult(EMPTY_TRANSLATE_STATE);
+      setOpenReasoningIds({});
+    } else {
+      const h = externalOpenRequest.highlight;
+      qaSessionMetaRef.current = {
+        id: createId('qa'),
+        createdAt: Date.now(),
+        route: h.route,
+        pageTitle: h.pageTitle,
+      };
+      hasManualPosRef.current = true;
+      setCoords({ left: centerLeft, top: centerTop, placement: 'bottom' });
+      setSnapshot({
+        id: ++selectionSeqRef.current,
+        selectedText: h.exact,
+        contextSnippet: `${h.prefix}${h.exact}${h.suffix}`.trim(),
+        highlightAnchor: null,
+        rect: { top: centerTop, bottom: centerTop + 20, left: centerLeft, right: centerLeft + cardW, width: cardW, height: 20 },
+        placement: 'bottom',
+      });
+      setActiveMode('explain');
+      setView('card');
+      setQaTurns([]);
+      setQuestionDraft('');
+      setTranslateResult(EMPTY_TRANSLATE_STATE);
+      setOpenReasoningIds({});
+    }
+
+    onConsumeExternalOpenRequest();
+  }, [externalOpenRequest, onConsumeExternalOpenRequest, abortStream]);
 
   // Cleanup any in-flight request on unmount
   React.useEffect(() => {
@@ -379,6 +578,45 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
       el.scrollTop = el.scrollHeight;
     }
   }, [activeMode, qaTurns]);
+
+  const persistQaSession = React.useCallback(
+    (targetSnapshot: SelectionSnapshot, turns: QaTurnItem[]) => {
+      const completedTurns: SavedQaTurn[] = turns
+        .filter((t) => (t.status === 'done' || t.status === 'stopped') && t.answer.trim())
+        .map((t) => ({
+          id: t.id,
+          question: t.question,
+          answer: t.answer,
+          reasoning: t.reasoning || undefined,
+          durationMs: t.durationMs,
+          status: t.status === 'stopped' ? 'stopped' : 'done',
+        }));
+
+      if (completedTurns.length === 0) return;
+
+      if (!qaSessionMetaRef.current) {
+        qaSessionMetaRef.current = {
+          id: createId('qa'),
+          createdAt: Date.now(),
+          route,
+          pageTitle,
+        };
+      }
+
+      const meta = qaSessionMetaRef.current;
+      upsertQaHistorySession({
+        id: meta.id,
+        route: meta.route,
+        pageTitle: meta.pageTitle,
+        selectedText: targetSnapshot.selectedText,
+        contextSnippet: targetSnapshot.contextSnippet,
+        turns: completedTurns,
+        createdAt: meta.createdAt,
+        updatedAt: Date.now(),
+      });
+    },
+    [route, pageTitle],
+  );
 
   const runTranslateRequest = React.useCallback(
     async (targetSnapshot: SelectionSnapshot) => {
@@ -511,7 +749,7 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
       const myReqId = ++requestSeqRef.current;
 
       setCopiedId(null);
-      setQaTurns([
+      const initialTurns: QaTurnItem[] = [
         ...priorTurns,
         {
           id: turnId,
@@ -520,7 +758,8 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
           reasoning: '',
           status: 'streaming',
         },
-      ]);
+      ];
+      setQaTurns(initialTurns);
 
       try {
         const res = await streamDeepSeekSelection({
@@ -529,7 +768,7 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
           userQuestion: question,
           history,
           contextSnippet: targetSnapshot.contextSnippet,
-          pageTitle,
+          pageTitle: qaSessionMetaRef.current?.pageTitle ?? pageTitle,
           config,
           signal: controller.signal,
           onChunk: (_delta, fullText) => {
@@ -555,25 +794,26 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
         });
 
         if (requestSeqRef.current !== myReqId) return;
-        setQaTurns((prev) =>
-          prev.map((t) =>
-            t.id === turnId
-              ? {
-                  ...t,
-                  status: 'done',
-                  answer: res.content,
-                  reasoning: res.reasoning,
-                  durationMs: res.durationMs,
-                }
-              : t,
-          ),
+        const completed: QaTurnItem[] = initialTurns.map((t) =>
+          t.id === turnId
+            ? {
+                ...t,
+                status: 'done',
+                answer: res.content,
+                reasoning: res.reasoning,
+                durationMs: res.durationMs,
+              }
+            : t,
         );
+        setQaTurns(completed);
+        persistQaSession(targetSnapshot, completed);
       } catch (err) {
         if (requestSeqRef.current !== myReqId) return;
 
         if (err instanceof DeepSeekApiError && err.code === 'ABORTED') {
-          setQaTurns((prev) =>
-            prev.map((t) =>
+          let stoppedSnapshot: QaTurnItem[] = [];
+          setQaTurns((prev) => {
+            stoppedSnapshot = prev.map((t) =>
               t.id === turnId
                 ? {
                     ...t,
@@ -581,8 +821,12 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
                     answer: t.answer || '已停止生成。',
                   }
                 : t,
-            ),
-          );
+            );
+            return stoppedSnapshot;
+          });
+          if (stoppedSnapshot.length > 0) {
+            persistQaSession(targetSnapshot, stoppedSnapshot);
+          }
           return;
         }
 
@@ -601,10 +845,10 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
         }
       }
     },
-    [abortStream, config, localProxyReady, pageTitle],
+    [abortStream, config, localProxyReady, pageTitle, persistQaSession],
   );
 
-  // Listen for document text selections (`mouseup`, `keyup`, `touchend`)
+  // Listen for document text selections (`mouseup`, `keyup`, `touchend`) and clicks on existing highlights
   React.useEffect(() => {
     let rafId = 0;
 
@@ -624,7 +868,9 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
           abortStream();
           hasManualPosRef.current = false;
           dragSessionRef.current = null;
+          qaSessionMetaRef.current = null;
           setIsDragging(false);
+          setActiveHighlight(null);
           setSnapshot(next);
           setView('pill');
           setQaTurns([]);
@@ -632,7 +878,36 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
           setTranslateResult(EMPTY_TRANSLATE_STATE);
           setOpenReasoningIds({});
           setCopiedId(null);
-        } else if (viewRef.current === 'pill' && snapshotRef.current) {
+          return;
+        }
+
+        // If no text was selected, check whether user clicked an existing fluorescent highlight
+        if (event.type === 'mouseup' && targetEl) {
+          const hlEl = targetEl.closest('[data-qi-hl-id]');
+          const hlId = hlEl?.getAttribute('data-qi-hl-id');
+          if (hlEl && hlId) {
+            const record = routeHighlightsRef.current.find((h) => h.id === hlId);
+            if (record) {
+              const rect = hlEl.getBoundingClientRect();
+              setSnapshot(null);
+              setActiveHighlight({
+                record,
+                rect: {
+                  top: rect.top,
+                  bottom: rect.bottom,
+                  left: rect.left,
+                  right: rect.right,
+                  width: rect.width,
+                  height: rect.height,
+                },
+                placement: rect.top > HEADER_SAFE_TOP ? 'top' : 'bottom',
+              });
+              return;
+            }
+          }
+        }
+
+        if (viewRef.current === 'pill' && snapshotRef.current) {
           setSnapshot(null);
         }
       });
@@ -643,6 +918,9 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
       if (targetEl?.closest('[data-selection-ai-ui], [role="dialog"]')) {
         return;
       }
+      if (activeHighlightRef.current && !targetEl?.closest('[data-qi-hl-id]')) {
+        setActiveHighlight(null);
+      }
       if (snapshotRef.current) {
         dismissAll();
       }
@@ -650,7 +928,7 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      if (!snapshotRef.current) return;
+      if (!snapshotRef.current && !activeHighlightRef.current) return;
       if (document.querySelector('[role="dialog"]')) return;
       event.preventDefault();
       dismissAll();
@@ -672,20 +950,20 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
     };
   }, [abortStream, dismissAll]);
 
-  // Dismiss idle pill if user scrolls the reading pane
+  // Dismiss idle pill or highlight action popover if user scrolls
   React.useEffect(() => {
-    if (!snapshot || view !== 'pill') return;
+    if ((!snapshot || view !== 'pill') && !activeHighlight) return;
 
     const handleScroll = () => {
-      setSnapshot(null);
+      if (viewRef.current === 'pill') setSnapshot(null);
+      setActiveHighlight(null);
     };
 
     window.addEventListener('scroll', handleScroll, true);
     return () => window.removeEventListener('scroll', handleScroll, true);
-  }, [snapshot, view]);
+  }, [snapshot, view, activeHighlight]);
 
-  // Measure rendered floating pill / card and keep strictly clamped inside viewport bounds.
-  // Once user drags the card, preserve their manual position and only clamp to viewport on resize/streaming growth.
+  // Position floating pill / card cleanly inside viewport
   React.useLayoutEffect(() => {
     if (!snapshot) return;
 
@@ -701,7 +979,7 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
       }
 
       const el = surfaceRef.current;
-      const fallbackWidth = view === 'card' ? Math.min(440, window.innerWidth - 24) : 204;
+      const fallbackWidth = view === 'card' ? Math.min(440, window.innerWidth - 24) : 258;
       const fallbackHeight = view === 'card' ? 300 : 42;
       const width = el ? el.offsetWidth || fallbackWidth : fallbackWidth;
       const height = el ? el.offsetHeight || fallbackHeight : fallbackHeight;
@@ -727,7 +1005,16 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
     };
   }, [snapshot, view, clampManualPosition]);
 
-  // Global window pointer listeners during drag so fast drags outside card/window never drop
+  // Position highlight click popover cleanly inside viewport
+  React.useLayoutEffect(() => {
+    if (!activeHighlight) return;
+    const el = hlSurfaceRef.current;
+    const width = el?.offsetWidth || 284;
+    const height = el?.offsetHeight || 42;
+    setHlCoords(computeClampedPosition(activeHighlight, width, height));
+  }, [activeHighlight]);
+
+  // Global window pointer listeners during drag
   React.useEffect(() => {
     if (!isDragging) return;
 
@@ -803,6 +1090,30 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
     setCoords(computeClampedPosition(snapshot, width, height));
   };
 
+  const handleApplyHighlight = (color: HighlightColor = 'blue') => {
+    if (!snapshot?.highlightAnchor) {
+      toast.info('当前选中区域暂不支持荧光标注（交互实验区除外）');
+      return;
+    }
+    const anchor = snapshot.highlightAnchor;
+    addHighlightRecord({
+      id: createId('hl'),
+      route,
+      pageTitle,
+      color,
+      exact: anchor.exact,
+      canonicalText: anchor.canonicalText,
+      startOffset: anchor.startOffset,
+      endOffset: anchor.endOffset,
+      prefix: anchor.prefix,
+      suffix: anchor.suffix,
+      createdAt: Date.now(),
+    });
+    window.getSelection()?.removeAllRanges();
+    clearSelectedMathMarks();
+    setSnapshot(null);
+  };
+
   const handleOpenMode = (mode: SelectionActionMode) => {
     if (!snapshot) return;
     setActiveMode(mode);
@@ -813,6 +1124,35 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
       if (translateResult.status === 'done' && translateResult.content) return;
       if (translateResult.status === 'streaming') return;
       void runTranslateRequest(snapshot);
+    }
+  };
+
+  const handleOpenModeFromHighlight = (mode: SelectionActionMode) => {
+    if (!activeHighlight) return;
+    const rec = activeHighlight.record;
+    const nextSnap: SelectionSnapshot = {
+      id: ++selectionSeqRef.current,
+      selectedText: rec.exact,
+      contextSnippet: `${rec.prefix}${rec.exact}${rec.suffix}`.trim(),
+      highlightAnchor: null,
+      rect: activeHighlight.rect,
+      placement: activeHighlight.placement,
+    };
+    qaSessionMetaRef.current = {
+      id: createId('qa'),
+      createdAt: Date.now(),
+      route: rec.route,
+      pageTitle: rec.pageTitle,
+    };
+    setActiveHighlight(null);
+    setSnapshot(nextSnap);
+    setActiveMode(mode);
+    setView('card');
+    setQaTurns([]);
+    setQuestionDraft('');
+    setTranslateResult(EMPTY_TRANSLATE_STATE);
+    if (mode === 'translate') {
+      void runTranslateRequest(nextSnap);
     }
   };
 
@@ -869,6 +1209,7 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
       className="qi-screen-only pointer-events-none fixed inset-0 z-40"
     >
       <AnimatePresence mode="wait">
+        {/* 1. Floating Selection Pill: 问答 | 翻译 | 标注 */}
         {snapshot && view === 'pill' && (
           <motion.div
             key={`pill-${snapshot.id}`}
@@ -896,38 +1237,145 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
             }
             transition={reducedMotion ? QI_REDUCED : QI_SPRING.pop}
             style={{ left: coords.left, top: coords.top }}
-            className="pointer-events-auto fixed flex items-center gap-0.5 rounded-full frost-thick p-1 ring-1 ring-inset ring-border shade-4"
+            className="pointer-events-auto fixed flex items-center gap-1 rounded-full frost-thick p-1 ring-1 ring-inset ring-border shade-4"
           >
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => handleOpenMode('explain')}
-              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-foreground/[0.07] active:scale-[0.97]"
+              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-violet-500/[0.1] px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-violet-500/[0.18] active:scale-[0.97] dark:bg-violet-400/[0.15] dark:hover:bg-violet-400/[0.24]"
             >
               <MessageSquareText
-                className="size-[15px] shrink-0 translate-y-[-0.5px]"
+                className="size-[15px] shrink-0 translate-y-[-0.5px] text-violet-600 dark:text-violet-300"
                 aria-hidden="true"
               />
               <span className="leading-none">问答</span>
             </button>
 
-            <span
-              aria-hidden="true"
-              className="mx-0.5 h-3.5 w-px shrink-0 bg-foreground/15"
-            />
-
             <button
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => handleOpenMode('translate')}
-              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-foreground/[0.07] active:scale-[0.97]"
+              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-emerald-500/[0.1] px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-emerald-500/[0.18] active:scale-[0.97] dark:bg-emerald-400/[0.15] dark:hover:bg-emerald-400/[0.24]"
             >
-              <Globe className="size-3.5 shrink-0 translate-y-[-0.5px]" aria-hidden="true" />
+              <Globe
+                className="size-3.5 shrink-0 translate-y-[-0.5px] text-emerald-600 dark:text-emerald-300"
+                aria-hidden="true"
+              />
               <span className="leading-none">翻译</span>
+            </button>
+
+            {snapshot.highlightAnchor && (
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => handleApplyHighlight('blue')}
+                className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-blue-500/[0.1] px-3 text-[13px] leading-none font-semibold text-foreground transition-[background-color,transform] duration-150 select-none hover:bg-blue-500/[0.18] active:scale-[0.97] dark:bg-blue-400/[0.15] dark:hover:bg-blue-400/[0.24]"
+              >
+                <Highlighter
+                  className="size-3.5 shrink-0 translate-y-[-0.5px] text-blue-600 dark:text-blue-300"
+                  aria-hidden="true"
+                />
+                <span className="leading-none">标注</span>
+              </button>
+            )}
+          </motion.div>
+        )}
+
+        {/* 2. Floating Action Pill when clicking an existing fluorescent highlight */}
+        {!snapshot && activeHighlight && (
+          <motion.div
+            key={`hl-${activeHighlight.record.id}`}
+            ref={hlSurfaceRef}
+            role="toolbar"
+            aria-label="荧光标注操作"
+            initial={
+              reducedMotion
+                ? { opacity: 0 }
+                : {
+                    opacity: 0,
+                    y: hlCoords.placement === 'top' ? 6 : -6,
+                    scale: 0.94,
+                  }
+            }
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+            transition={reducedMotion ? QI_REDUCED : QI_SPRING.pop}
+            style={{ left: hlCoords.left, top: hlCoords.top }}
+            className="pointer-events-auto fixed flex items-center gap-1 rounded-full frost-thick px-2 py-1 ring-1 ring-inset ring-border shade-4"
+          >
+            {/* Subtle highlighter-stroke bar color selector */}
+            <div className="flex items-center gap-1 px-1" role="group" aria-label="切换荧光笔颜色">
+              {HIGHLIGHT_COLORS.map((c) => {
+                const isSelected = activeHighlight.record.color === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-label={`切换为${c.label}色`}
+                    title={`${c.label}色荧光笔`}
+                    onClick={() => {
+                      updateHighlightColor(activeHighlight.record.id, c.id);
+                      setActiveHighlight((prev) =>
+                        prev
+                          ? { ...prev, record: { ...prev.record, color: c.id } }
+                          : null,
+                      );
+                    }}
+                    className={cn(
+                      'h-4 w-5 rounded-[5px] ring-1 ring-inset transition-transform hover:scale-105',
+                      c.swatchClass,
+                      isSelected && 'ring-2 ring-foreground',
+                    )}
+                  />
+                );
+              })}
+            </div>
+
+            <span aria-hidden="true" className="h-3.5 w-px shrink-0 bg-foreground/15" />
+
+            <button
+              type="button"
+              onClick={() => handleOpenModeFromHighlight('explain')}
+              className="inline-flex h-7 items-center gap-1 rounded-full bg-violet-500/[0.1] px-2.5 text-[12px] leading-none font-semibold text-foreground transition-colors hover:bg-violet-500/[0.18] dark:bg-violet-400/[0.15] dark:hover:bg-violet-400/[0.24]"
+            >
+              <MessageSquareText
+                className="size-3.5 shrink-0 text-violet-600 dark:text-violet-300"
+                aria-hidden="true"
+              />
+              <span>问答</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleOpenModeFromHighlight('translate')}
+              className="inline-flex h-7 items-center gap-1 rounded-full bg-emerald-500/[0.1] px-2.5 text-[12px] leading-none font-semibold text-foreground transition-colors hover:bg-emerald-500/[0.18] dark:bg-emerald-400/[0.15] dark:hover:bg-emerald-400/[0.24]"
+            >
+              <Globe
+                className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-300"
+                aria-hidden="true"
+              />
+              <span>翻译</span>
+            </button>
+
+            <span aria-hidden="true" className="h-3.5 w-px shrink-0 bg-foreground/15" />
+
+            <button
+              type="button"
+              aria-label="取消标注"
+              title="取消标注"
+              onClick={() => {
+                deleteHighlightRecord(activeHighlight.record.id);
+                setActiveHighlight(null);
+              }}
+              className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-(--qi-danger-bg) hover:text-(--qi-danger)"
+            >
+              <Trash className="size-3.5" aria-hidden="true" />
             </button>
           </motion.div>
         )}
 
+        {/* 3. Draggable Q&A / Translate Floating Card */}
         {snapshot && view === 'card' && (
           <motion.div
             key={`card-${snapshot.id}`}
@@ -957,7 +1405,7 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
             style={{ left: coords.left, top: coords.top }}
             className="pointer-events-auto fixed flex max-h-[min(540px,calc(100vh-32px))] w-[min(440px,calc(100vw-24px))] flex-col overflow-hidden rounded-[24px] frost-thick ring-1 ring-inset ring-border shade-4"
           >
-            {/* Draggable Header Bar: Mode Switcher + Drag Region + Close */}
+            {/* Draggable Header Bar */}
             <div
               onPointerDown={handleHeaderPointerDown}
               onDoubleClick={handleHeaderDoubleClick}
@@ -1014,14 +1462,25 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
                 })}
               </div>
 
-              <button
-                type="button"
-                onClick={dismissAll}
-                aria-label="关闭划词面板"
-                className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.07] hover:text-foreground"
-              >
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => onOpenHistory('qa')}
+                  aria-label="查看问答历史记录"
+                  title="查看问答历史记录"
+                  className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.07] hover:text-foreground"
+                >
+                  <History className="size-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissAll}
+                  aria-label="关闭划词面板"
+                  className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/[0.07] hover:text-foreground"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
             {/* Quoted Selection Chip */}
@@ -1052,14 +1511,12 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
                         const rOpen = Boolean(openReasoningIds[rKey]);
                         return (
                           <div key={turn.id} className="flex flex-col gap-2.5">
-                            {/* User Question Bubble */}
                             <div className="flex justify-end">
                               <div className="max-w-[88%] rounded-2xl bg-(--qi-wash-strong) px-3.5 py-2 text-[13px] leading-[1.6] text-foreground ring-1 ring-inset ring-border">
                                 {turn.question}
                               </div>
                             </div>
 
-                            {/* Assistant Answer */}
                             {turn.status === 'error' ? (
                               <div
                                 role="alert"
@@ -1143,8 +1600,8 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
                                     <div className="flex items-center justify-between gap-2 pt-0.5 text-[11.5px] text-muted-foreground">
                                       <span className="font-mono tabular-nums">
                                         {turn.durationMs
-                                          ? `${(turn.durationMs / 1000).toFixed(1)}s`
-                                          : ''}
+                                          ? `${(turn.durationMs / 1000).toFixed(1)}s · 已存入记录`
+                                          : '已存入记录'}
                                       </span>
                                       <div className="flex items-center gap-1.5">
                                         <button
@@ -1188,7 +1645,7 @@ export function SelectionAiToolbar({ pageTitle }: SelectionAiToolbarProps) {
                   </div>
                 )}
 
-                {/* Q&A Question Input Bar */}
+                {/* Q&A Input Bar */}
                 <form
                   onSubmit={handleQaSubmit}
                   className={cn(

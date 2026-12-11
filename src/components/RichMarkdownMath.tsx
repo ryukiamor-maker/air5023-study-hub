@@ -40,7 +40,8 @@ function KatexSpan({
   if (displayMode) {
     return (
       <div
-        className="my-2 overflow-x-auto rounded-xl bg-(--qi-wash) px-3.5 py-2.5 text-center ring-1 ring-inset ring-border"
+        data-tex={tex}
+        className="qi-math-block my-2 overflow-x-auto rounded-xl bg-(--qi-wash) px-3.5 py-2.5 text-center ring-1 ring-inset ring-border"
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
@@ -48,7 +49,8 @@ function KatexSpan({
 
   return (
     <span
-      className="inline-block align-baseline"
+      data-tex={tex}
+      className="qi-math-inline"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

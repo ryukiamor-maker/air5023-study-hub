@@ -2,14 +2,14 @@ import * as React from 'react';
 import { MotionConfig } from 'motion/react';
 import {
   BookOpen,
-  BotMessageSquare,
   Calendar,
   FileText,
-  Layers,
+  History,
   Monitor,
   Moon,
   Printer,
   Search,
+  Sparkle,
   Sun,
 } from '@/registry/qi/lib/icons';
 import { Button } from '@/registry/qi/ui/button';
@@ -42,8 +42,19 @@ import {
 } from '@/src/context/StudyContext';
 import { VideoDialog } from '@/src/components/VideoDialog';
 import { CommandSearch } from '@/src/components/CommandSearch';
-import { SelectionAiToolbar } from '@/src/components/SelectionAiToolbar';
+import {
+  SelectionAiToolbar,
+  type ExternalOpenRequest,
+} from '@/src/components/SelectionAiToolbar';
 import { DeepSeekSettingsDialog } from '@/src/components/DeepSeekSettingsDialog';
+import { StudyHistoryDialog } from '@/src/components/StudyHistoryDialog';
+import { scrollToHighlight } from '@/src/lib/highlightDom';
+import {
+  useHighlights,
+  useQaHistory,
+  type QaHistorySession,
+  type TextHighlightRecord,
+} from '@/src/lib/studyRecords';
 
 interface NavEntry {
   id: RouteId;
@@ -158,17 +169,11 @@ function SidebarInner() {
   return (
     <>
       <SidebarHeader>
-        <button
-          type="button"
-          onClick={() => handleNav('blog-index')}
-          className="flex items-center gap-2.5 rounded-xl px-3 pt-1 pb-2 text-left font-display text-base leading-5 font-semibold tracking-[-0.015em] text-foreground transition-colors hover:bg-(--qi-wash-strong)"
-        >
-          <Layers className="size-icon-sm shrink-0 text-(--qi-accent-text)" />
-          <span>AIR 5023 学习工作台</span>
-        </button>
+        {/* Reserved blank space above space tabs */}
+        <div className="h-3" aria-hidden="true" />
 
         {/* QìωíQ signature 3-space Liquid Glass Tabs switcher — compact & centered */}
-        <div className="mt-1 flex justify-center">
+        <div className="flex justify-center">
           <Tabs<WorkspaceSpace>
             aria-label="切换学习空间"
             size="sm"
@@ -290,13 +295,70 @@ function SidebarInner() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { theme, setTheme, route, space, switchSpace, setSearchOpen } = useStudy();
+  const { theme, setTheme, route, navigate, setSearchOpen } = useStudy();
   const [aiSettingsOpen, setAiSettingsOpen] = React.useState(false);
+  const [historyOpen, setHistoryOpen] = React.useState(false);
+  const [historyTab, setHistoryTab] = React.useState<'qa' | 'highlights'>('qa');
+  const [externalOpenRequest, setExternalOpenRequest] =
+    React.useState<ExternalOpenRequest | null>(null);
+  const externalSeqRef = React.useRef(0);
+  const qaHistory = useQaHistory();
+  const highlights = useHighlights();
+  const totalRecords = qaHistory.length + highlights.length;
   const meta = ROUTE_META[route];
 
   React.useEffect(() => {
     document.title = `${meta.title} · AIR 5023`;
   }, [meta.title]);
+
+  const handleOpenHistory = React.useCallback((tab: 'qa' | 'highlights' = 'qa') => {
+    setHistoryTab(tab);
+    setHistoryOpen(true);
+  }, []);
+
+  const handleContinueQa = React.useCallback(
+    (session: QaHistorySession) => {
+      if (session.route !== route) {
+        navigate(session.route);
+        window.setTimeout(() => {
+          setExternalOpenRequest({ kind: 'session', session, seq: ++externalSeqRef.current });
+        }, 80);
+      } else {
+        setExternalOpenRequest({ kind: 'session', session, seq: ++externalSeqRef.current });
+      }
+    },
+    [route, navigate],
+  );
+
+  const handleAskHighlight = React.useCallback(
+    (highlight: TextHighlightRecord) => {
+      if (highlight.route !== route) {
+        navigate(highlight.route);
+        window.setTimeout(() => {
+          setExternalOpenRequest({ kind: 'highlight-qa', highlight, seq: ++externalSeqRef.current });
+        }, 80);
+      } else {
+        setExternalOpenRequest({ kind: 'highlight-qa', highlight, seq: ++externalSeqRef.current });
+      }
+    },
+    [route, navigate],
+  );
+
+  const handleLocateHighlight = React.useCallback(
+    (highlight: TextHighlightRecord) => {
+      const attemptScroll = (triesLeft: number) => {
+        if (scrollToHighlight(highlight.id) || triesLeft <= 0) return;
+        window.setTimeout(() => attemptScroll(triesLeft - 1), 120);
+      };
+      if (highlight.route !== route) {
+        navigate(highlight.route);
+        window.setTimeout(() => attemptScroll(12), 140);
+      } else {
+        attemptScroll(4);
+      }
+    },
+    [route, navigate],
+  );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -315,25 +377,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             <SidebarTrigger label="切换侧边栏 (⌘B)" />
 
-            <nav aria-label="页面路径" className="flex min-w-0 items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => switchSpace(space)}
-                className="hidden shrink-0 rounded-md bg-(--qi-accent-soft) px-2 py-0.5 text-[11px] font-medium text-(--qi-accent-text) transition-opacity hover:opacity-80 md:inline"
-              >
-                {meta.spaceLabel}
-              </button>
-              <span
-                aria-hidden="true"
-                className="hidden shrink-0 text-small text-muted-foreground md:inline"
-              >
-                /
-              </span>
-              <span className="truncate text-small font-medium text-foreground">{meta.title}</span>
-            </nav>
-
             {/* All controls strictly sm (32px) with >= 8px gap */}
             <div className="ml-auto flex shrink-0 items-center gap-2">
+              <Button
+                size="sm"
+                material="clear"
+                pull={false}
+                className="gap-1.5 px-3"
+                aria-label="查看问答记录与荧光标注"
+                onClick={() => handleOpenHistory('qa')}
+              >
+                <History className="size-4" aria-hidden="true" />
+                <span className="hidden text-xs xl:inline">记录</span>
+                {totalRecords > 0 && (
+                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                    {totalRecords}
+                  </span>
+                )}
+              </Button>
+
               <Button
                 size="sm"
                 material="clear"
@@ -342,7 +404,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 aria-label="DeepSeek 接口配置"
                 onClick={() => setAiSettingsOpen(true)}
               >
-                <BotMessageSquare variant="fill" className="size-4" aria-hidden="true" />
+                <Sparkle className="size-4" aria-hidden="true" />
                 <span className="hidden text-xs xl:inline">DeepSeek</span>
               </Button>
 
@@ -399,8 +461,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <VideoDialog />
       <CommandSearch />
-      <SelectionAiToolbar pageTitle={meta.title} />
+      <SelectionAiToolbar
+        route={route}
+        pageTitle={meta.title}
+        onOpenHistory={handleOpenHistory}
+        externalOpenRequest={externalOpenRequest}
+        onConsumeExternalOpenRequest={() => setExternalOpenRequest(null)}
+      />
       <DeepSeekSettingsDialog open={aiSettingsOpen} onOpenChange={setAiSettingsOpen} />
+      <StudyHistoryDialog
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        defaultTab={historyTab}
+        onContinueQa={handleContinueQa}
+        onAskHighlight={handleAskHighlight}
+        onLocateHighlight={handleLocateHighlight}
+      />
 
       <Toaster
         side="bottom"
