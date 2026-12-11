@@ -3,14 +3,13 @@
 @import 'katex/dist/katex.min.css';
 @import '../registry/qi/foundations/tokens.css';
 
-/* Study Hub Chinese Typography Override: MiSans VF (Design System untouched) */
+/* Study Hub Unified Typography Override: MiSans VF (Design System untouched) */
 :root,
 [data-theme='light'],
 [data-theme='dark'],
 [data-theme='system'] {
   --qi-font-sans:
-    'Source Sans 3 Variable', 'MiSans VF', 'MiSans', 'PingFang SC', 'Microsoft YaHei', system-ui,
-    sans-serif;
+    'MiSans VF', 'MiSans', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
   --qi-font-head: var(--qi-font-sans);
   --qi-font-display: var(--qi-font-sans);
 }
