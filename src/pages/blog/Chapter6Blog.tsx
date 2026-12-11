@@ -76,16 +76,16 @@ export function Chapter6Blog() {
           </p>
           <ul className="qi-arrow-list">
             <li>
-              <strong>① 解的存在性——工作空间（Workspace）边界：</strong>
-              机械臂杆长有限。<strong>可达工作空间（Reachable Workspace）</strong>指末端至少能以某一种姿态到达的区域；<strong>灵活工作空间（Dextrous Workspace）</strong>指末端能以任意空间姿态到达的区域（必为可达工作空间的子集）。目标超出可达工作空间时，IK 无实数解。
+              ① 解的存在性——工作空间（Workspace）边界：
+              机械臂杆长有限。可达工作空间（Reachable Workspace）指末端至少能以某一种姿态到达的区域；灵活工作空间（Dextrous Workspace）指末端能以任意空间姿态到达的区域（必为可达工作空间的子集）。目标超出可达工作空间时，IK 无实数解。
             </li>
             <li>
-              <strong>② 解的非唯一性——多解性（Multiple Solutions）：</strong>
-              三角函数具有周期性与多值性。同一个末端位姿，平面 2R/3R 机械臂通常对应 <strong>Elbow-Down（肘部向下）</strong> 与 <strong>Elbow-Up（肘部向上）</strong> 两组解；6-DOF 工业臂（如 PUMA 560，P13）最多可达 <strong>8 组</strong> 不同构型。
+              ② 解的非唯一性——多解性（Multiple Solutions）：
+              三角函数具有周期性与多值性。同一个末端位姿，平面 2R/3R 机械臂通常对应 Elbow-Down（肘部向下） 与 Elbow-Up（肘部向上） 两组解；6-DOF 工业臂（如 PUMA 560，P13）最多可达 <strong>8 组</strong> 不同构型。
             </li>
             <li>
-              <strong>③ 多解选取原则（L6P1 P15）：</strong>
-              (a) 优先选取距离当前关节角<strong>最近</strong>的解（运动最平滑、能耗最低）；(b) 剔除超出<strong>关节物理限位</strong>的解；(c) 优先选取能够<strong>避开障碍物（Obstacle Avoidance）</strong>的构型。
+              ③ 多解选取原则（L6P1 P15）：
+              (a) 优先选取距离当前关节角<strong>最近</strong>的解（运动最平滑、能耗最低）；(b) 剔除超出关节物理限位的解；(c) 优先选取能够避开障碍物（Obstacle Avoidance）的构型。
             </li>
           </ul>
         </ConceptCard>
@@ -150,7 +150,7 @@ export function Chapter6Blog() {
       >
         <PrereqBox title="前置补课：余弦定理、两角和差公式与四象限反切 atan2(y, x)">
           <p>
-            <strong>1. 余弦定理（Law of Cosines）：</strong>在任意三角形中，若两边长为 <M>a, b</M>、夹角为 <M>C</M>，则对边 <M>c</M> 满足：
+            1. 余弦定理（Law of Cosines）：在任意三角形中，若两边长为 <M>a, b</M>、夹角为 <M>C</M>，则对边 <M>c</M> 满足：
           </p>
           <MathBlock>{String.raw`c^2 = a^2 + b^2 - 2ab\cos C`}</MathBlock>
           <p>
@@ -165,14 +165,14 @@ export function Chapter6Blog() {
 \cos(\alpha - \beta) &= \cos\alpha\cos\beta + \sin\alpha\sin\beta
 \end{aligned}`}</MathBlock>
           <p>
-            <strong>3. 反三角函数的值域差异——为何 <M>{String.raw`\arctan(y/x)`}</M> 会差整整 <M>{String.raw`180^\circ`}</M>：</strong>
+            3. 反三角函数的值域差异——为何 <M>{String.raw`\arctan(y/x)`}</M> 会差整整 <M>{String.raw`180^\circ`}</M>：
           </p>
           <ul className="qi-arrow-list">
             <li>
               <M>{String.raw`\arccos(u) \in [0, \pi]`}</M>：只输出非负角，无法区分 <M>{String.raw`+\theta_2`}</M>（Elbow-Down）与 <M>{String.raw`-\theta_2`}</M>（Elbow-Up），必须手动补写 <M>{String.raw`\pm`}</M> 号。
             </li>
             <li>
-              <M>{String.raw`\arctan(y/x) \in \bigl(-\frac{\pi}{2}, \frac{\pi}{2}\bigr)`}</M>：取具体点 <M>{String.raw`(x, y) = (-1, -1)`}</M>（位于第三象限，真实极角为 <M>{String.raw`-135^\circ`}</M> 即 <M>{String.raw`-\frac{3\pi}{4}`}</M>）。但商 <M>{String.raw`y/x = (-1)/(-1) = +1`}</M>，直接算 <M>{String.raw`\arctan(1) = +45^\circ`}</M>（第一象限）——<strong>与真实方向整整相差 <M>{String.raw`180^\circ`}</M></strong>！若 <M>x = 0</M>（例如点 <M>(0, 2)</M>），<M>y/x</M> 还会直接除零。
+              <M>{String.raw`\arctan(y/x) \in \bigl(-\frac{\pi}{2}, \frac{\pi}{2}\bigr)`}</M>：取具体点 <M>{String.raw`(x, y) = (-1, -1)`}</M>（位于第三象限，真实极角为 <M>{String.raw`-135^\circ`}</M> 即 <M>{String.raw`-\frac{3\pi}{4}`}</M>）。但商 <M>{String.raw`y/x = (-1)/(-1) = +1`}</M>，直接算 <M>{String.raw`\arctan(1) = +45^\circ`}</M>（第一象限）——与真实方向整整相差 <M>{String.raw`180^\circ`}</M>！若 <M>x = 0</M>（例如点 <M>(0, 2)</M>），<M>y/x</M> 还会直接除零。
             </li>
             <li>
               <M>{String.raw`\operatorname{atan2}(y, x) \in (-\pi, \pi]`}</M>：同时接收带符号的 <M>y</M> 与 <M>x</M>，对 <M>(-1,-1)</M> 准确返回 <M>{String.raw`-135^\circ`}</M>，对 <M>(0, 2)</M> 准确返回 <M>{String.raw`+90^\circ`}</M>，完整覆盖四个象限且永不除零。
@@ -194,7 +194,7 @@ export function Chapter6Blog() {
 
         <Prose>
           <p>
-            Lecture 6 Part 1（P18–P27）以经典的<strong>平面 3R 机械臂</strong>为例，展示了两大解析求解方法。先执行一步前置解耦：若题目给定末端夹爪尖端坐标 <M>{String.raw`(x_e, y_e)`}</M> 与总朝向角 <M>{String.raw`\phi = \theta_1 + \theta_2 + \theta_3`}</M>（杆长 <M>{String.raw`l_1, l_2, l_3`}</M>），沿夹爪反方向退回 <M>{String.raw`l_3`}</M>，即可先锁定<strong>腕部关节（第 3 关节）原点 <M>{String.raw`(x, y)`}</M></strong>：
+            Lecture 6 Part 1（P18–P27）以经典的<strong>平面 3R 机械臂</strong>为例，展示了两大解析求解方法。先执行一步前置解耦：若题目给定末端夹爪尖端坐标 <M>{String.raw`(x_e, y_e)`}</M> 与总朝向角 <M>{String.raw`\phi = \theta_1 + \theta_2 + \theta_3`}</M>（杆长 <M>{String.raw`l_1, l_2, l_3`}</M>），沿夹爪反方向退回 <M>{String.raw`l_3`}</M>，即可先锁定腕部关节（第 3 关节）原点 <M>{String.raw`(x, y)`}</M>：
           </p>
           <MathBlock label="STEP 0 · 平面 3R 拆出腕心（退化为 2R 位置子问题）">{String.raw`x = x_e - l_3\cos\phi, \qquad y = y_e - l_3\sin\phi \qquad (\text{若题干已直接给出腕部帧 } {}^{\text{Base}}T_{\text{Wrist}}\text{，直接读取 } x, y, \phi)`}</MathBlock>
           <p>
@@ -255,13 +255,13 @@ y = l_1 s_1 + l_2 s_{12} \\
 
         <BlogCallout kind="pitfall" title="为什么机器人公式必须写 atan2(s, c)，而不要用 atan(s/c) 或 acos(c)？">
           <p>
-            <strong>1. <code>atan(y/x)</code> 象限模糊且会除零：</strong>值域仅为 <M>{String.raw`(-\frac{\pi}{2}, \frac{\pi}{2})`}</M>，无法区分第一象限 <M>(1,1)</M> 与第三象限 <M>(-1,-1)</M>（比值均为 <M>+1</M>），且当 <M>x=0</M> 时产生除零异常。
+            1. <code>atan(y/x)</code> 象限模糊且会除零：值域仅为 <M>{String.raw`(-\frac{\pi}{2}, \frac{\pi}{2})`}</M>，无法区分第一象限 <M>(1,1)</M> 与第三象限 <M>(-1,-1)</M>（比值均为 <M>+1</M>），且当 <M>x=0</M> 时产生除零异常。
           </p>
           <p>
-            <strong>2. <code>acos(c)</code> 易丢解且边界数值敏感：</strong>仅返回 <M>{String.raw`[0, \pi]`}</M>，容易遗漏负角分支 <M>{String.raw`-\theta_2`}</M>（Elbow-Up）；且在 <M>{String.raw`c \to \pm 1`}</M> 处导数 <M>{String.raw`-1/\sqrt{1-c^2} \to \infty`}</M>，极小的浮点舍入误差就会导致数度的角度抖动。
+            2. <code>acos(c)</code> 易丢解且边界数值敏感：仅返回 <M>{String.raw`[0, \pi]`}</M>，容易遗漏负角分支 <M>{String.raw`-\theta_2`}</M>（Elbow-Up）；且在 <M>{String.raw`c \to \pm 1`}</M> 处导数 <M>{String.raw`-1/\sqrt{1-c^2} \to \infty`}</M>，极小的浮点舍入误差就会导致数度的角度抖动。
           </p>
           <p>
-            <strong>3. <code>atan2(y, x)</code> 全象限精确稳健：</strong>同时利用两个带符号分量，唯一确定 <M>{String.raw`(-\pi, \pi]`}</M> 内的真实角度；例如 <M>(0, 2)</M> 直接返回 <M>{String.raw`+90^\circ`}</M>，无除零风险。
+            3. <code>atan2(y, x)</code> 全象限精确稳健：同时利用两个带符号分量，唯一确定 <M>{String.raw`(-\pi, \pi]`}</M> 内的真实角度；例如 <M>(0, 2)</M> 直接返回 <M>{String.raw`+90^\circ`}</M>，无除零风险。
           </p>
         </BlogCallout>
 
@@ -506,7 +506,7 @@ y_w &= y_e - l_3\sin 60^\circ = \left(2 + \frac{\sqrt{3}}{2}\right) - 1\cdot\fra
 
         <BlogCallout kind="intuition" title="考场概念辨析：Pieper 准则是「充分条件」而非「必要条件」">
           <p>
-            L6P1 P29 特别强调：Pieper 准则给出的是<strong>充分条件（Sufficient Condition）</strong>——满足「3 个相邻轴交于一点」就<strong>一定</strong>存在闭式解；但不满足球形腕的某些特殊结构（例如 3 个相邻关节轴互相平行，如 UR5/UR10 协作机械臂）同样可以推导出闭式解析解。
+            L6P1 P29 特别强调：Pieper 准则给出的是充分条件（Sufficient Condition）——满足「3 个相邻轴交于一点」就<strong>一定</strong>存在闭式解；但不满足球形腕的某些特殊结构（例如 3 个相邻关节轴互相平行，如 UR5/UR10 协作机械臂）同样可以推导出闭式解析解。
           </p>
         </BlogCallout>
       </BlogSection>
@@ -520,8 +520,8 @@ y_w &= y_e - l_3\sin 60^\circ = \left(2 + \frac{\sqrt{3}}{2}\right) - 1\cdot\fra
       >
         <PrereqBox title="前置补课：偏导数、全微分链式法则与 3D 叉积行列式">
           <p>
-            <strong>1. 什么是偏导数 <M>{String.raw`\frac{\partial f}{\partial q_i}`}</M>？</strong>
-            对于依赖多个关节变量的函数 <M>{String.raw`x(\theta_1, \theta_2)`}</M>，对 <M>{String.raw`\theta_i`}</M> 求偏导的规则只有一句话：<strong>把其他所有关节角暂时当成锁死的常数，只微调第 <M>i</M> 个关节，看输出坐标变化多快</strong>。
+            1. 什么是偏导数 <M>{String.raw`\frac{\partial f}{\partial q_i}`}</M>？
+            对于依赖多个关节变量的函数 <M>{String.raw`x(\theta_1, \theta_2)`}</M>，对 <M>{String.raw`\theta_i`}</M> 求偏导的规则只有一句话：把其他所有关节角暂时当成锁死的常数，只微调第 <M>i</M> 个关节，看输出坐标变化多快。
             例如对 <M>{String.raw`x(\theta_1,\theta_2) = l_1\cos\theta_1 + l_2\cos(\theta_1+\theta_2)`}</M>：
           </p>
           <ul className="qi-arrow-list">
@@ -533,12 +533,12 @@ y_w &= y_e - l_3\sin 60^\circ = \left(2 + \frac{\sqrt{3}}{2}\right) - 1\cdot\fra
             </li>
           </ul>
           <p>
-            <strong>2. 全微分与多元链式法则（为什么会自然拼出矩阵乘法）：</strong>
+            2. 全微分与多元链式法则（为什么会自然拼出矩阵乘法）：
             当所有关节同时以速度 <M>{String.raw`\dot{q}_1, \dot{q}_2`}</M> 运动时，末端坐标的总变化率等于各关节单独贡献之和：
           </p>
           <MathBlock>{String.raw`\dot{x} = \frac{\partial x}{\partial q_1}\dot{q}_1 + \frac{\partial x}{\partial q_2}\dot{q}_2, \qquad \dot{y} = \frac{\partial y}{\partial q_1}\dot{q}_1 + \frac{\partial y}{\partial q_2}\dot{q}_2 \iff \begin{bmatrix}\dot{x}\\ \dot{y}\end{bmatrix} = \begin{bmatrix}\frac{\partial x}{\partial q_1} & \frac{\partial x}{\partial q_2}\\[4pt] \frac{\partial y}{\partial q_1} & \frac{\partial y}{\partial q_2}\end{bmatrix}\begin{bmatrix}\dot{q}_1\\ \dot{q}_2\end{bmatrix}`}</MathBlock>
           <p>
-            中间这张由全部偏导数排成的矩阵，就是<strong>雅可比矩阵 <M>{String.raw`\mathbf{J}(\mathbf{q})`}</M></strong>。
+            中间这张由全部偏导数排成的矩阵，就是雅可比矩阵 <M>{String.raw`\mathbf{J}(\mathbf{q})`}</M>。
           </p>
           <p>
             <strong>3. 三维叉积 <M>{String.raw`\mathbf{z} \times \mathbf{p}`}</M> 行列式公式：</strong>
@@ -562,13 +562,13 @@ y_w &= y_e - l_3\sin 60^\circ = \left(2 + \frac{\sqrt{3}}{2}\right) - 1\cdot\fra
           english="Analytical Partial Derivatives vs. Geometric Cross-Product Columns (L6P2 · P15–P26)"
         >
           <p>
-            <strong>方法 1 · 解析偏导法（Analytical Jacobian，适合平面 2R / 3R，L6P2 P15–P18）：</strong>
+            方法 1 · 解析偏导法（Analytical Jacobian，适合平面 2R / 3R，L6P2 P15–P18）：
             直接对正运动学表达式 <M>{String.raw`x(\mathbf{q}), y(\mathbf{q})`}</M> 逐个求偏导，可得平面 2R（<M>{String.raw`2\times 2`}</M>）与平面 3R（<M>{String.raw`2\times 3`}</M>）雅可比矩阵：
           </p>
           <MathBlock label="2R & 3R ANALYTICAL JACOBIANS (L6P2 · P15–P18)">{String.raw`J_{2R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} & -l_2 s_{12} \\ l_1 c_1 + l_2 c_{12} & l_2 c_{12} \end{bmatrix}, \qquad
 J_{3R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} - l_3 s_{123} & -l_2 s_{12} - l_3 s_{123} & -l_3 s_{123} \\ l_1 c_1 + l_2 c_{12} + l_3 c_{123} & l_2 c_{12} + l_3 c_{123} & l_3 c_{123} \end{bmatrix}`}</MathBlock>
           <p>
-            <strong>方法 2 · 几何列组装法（Geometric Jacobian，适合 6-DOF 空间机械臂，L6P2 P22–P26）：</strong>
+            方法 2 · 几何列组装法（Geometric Jacobian，适合 6-DOF 空间机械臂，L6P2 P22–P26）：
             将 <M>{String.raw`J = \begin{bmatrix} J_1 & J_2 & \cdots & J_n \end{bmatrix}`}</M> 按列组装，第 <M>i</M> 列的物理含义是「锁死其余关节，仅令第 <M>i</M> 个关节以单位速度 <M>{String.raw`\dot{q}_i = 1`}</M> 运动时，末端产生的线速度与角速度」：
           </p>
           <MathBlock label="GEOMETRIC JACOBIAN COLUMN FORMULA (L6P2 · P22)">{String.raw`J_i = \begin{cases}
@@ -576,7 +576,7 @@ J_{3R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} - l_3 s_{123} & -l_2 s_{12} - l_3
 \begin{bmatrix} \mathbf{a}_i \\[4pt] \mathbf{0} \end{bmatrix} = \begin{bmatrix} \mathbf{z}_{i-1} \\[4pt] \mathbf{0} \end{bmatrix}, & \text{移动关节 (Prismatic)}
 \end{cases}`}</MathBlock>
           <p>
-            其中 <M>{String.raw`\boldsymbol{\omega}_i`}</M>（即标准 DH 中的 <M>{String.raw`\mathbf{z}_{i-1}`}</M>）是第 <M>i</M> 个关节轴在基座系下的单位方向向量，<M>{String.raw`\mathbf{r}_i = \mathbf{o}_n - \mathbf{o}_{i-1}`}</M> 是<strong>从第 <M>i</M> 个关节原点指向末端点</strong>的力臂向量。
+            其中 <M>{String.raw`\boldsymbol{\omega}_i`}</M>（即标准 DH 中的 <M>{String.raw`\mathbf{z}_{i-1}`}</M>）是第 <M>i</M> 个关节轴在基座系下的单位方向向量，<M>{String.raw`\mathbf{r}_i = \mathbf{o}_n - \mathbf{o}_{i-1}`}</M> 是从第 <M>i</M> 个关节原点指向末端点的力臂向量。
           </p>
         </ConceptCard>
 
@@ -628,7 +628,7 @@ J_{3R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} - l_3 s_{123} & -l_2 s_{12} - l_3
           }
           checkAndTemplate={
             <p>
-              <strong>奇异点的物理直觉：</strong>当 <M>{String.raw`\theta_2 = 0`}</M>（手臂完全伸直，触及外边界）或 <M>{String.raw`\theta_2 = \pi`}</M>（手臂完全折回，触及内边界）时，两根杆共线，两个关节推动末端的速度列向量 <M>{String.raw`J_1, J_2`}</M> <strong>互相平行（线性相关，<M>{String.raw`\operatorname{rank}(J) = 1 < 2`}</M>）</strong>。此时末端丧失了沿杆件径向瞬时移动的能力；若控制器强行计算 <M>{String.raw`\dot{\mathbf{q}} = J^{-1}\mathbf{v}`}</M>，分母 <M>{String.raw`\det(J) \to 0`}</M> 会导致电机速度指令趋向无穷大。
+              <strong>奇异点的物理直觉：</strong>当 <M>{String.raw`\theta_2 = 0`}</M>（手臂完全伸直，触及外边界）或 <M>{String.raw`\theta_2 = \pi`}</M>（手臂完全折回，触及内边界）时，两根杆共线，两个关节推动末端的速度列向量 <M>{String.raw`J_1, J_2`}</M> 互相平行（线性相关，<M>{String.raw`\operatorname{rank}(J) = 1 < 2`}</M>）。此时末端丧失了沿杆件径向瞬时移动的能力；若控制器强行计算 <M>{String.raw`\dot{\mathbf{q}} = J^{-1}\mathbf{v}`}</M>，分母 <M>{String.raw`\det(J) \to 0`}</M> 会导致电机速度指令趋向无穷大。
             </p>
           }
         />
@@ -643,14 +643,14 @@ J_{3R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} - l_3 s_{123} & -l_2 s_{12} - l_3
       >
         <PrereqBox title="前置补课：从一维牛顿–拉夫逊切线法到高维雅可比迭代">
           <p>
-            <strong>1. 一维求根（Newton–Raphson）：</strong>要求解非线性方程 <M>f(x) = 0</M>，从初始猜测 <M>x_k</M> 出发，在点 <M>(x_k, f(x_k))</M> 处画出曲线的<strong>切线</strong>（斜率为导数 <M>{String.raw`f'(x_k)`}</M>），以切线与横轴的交点作为下一个更接近真根的估计值 <M>{String.raw`x_{k+1}`}</M>：
+            1. 一维求根（Newton–Raphson）：要求解非线性方程 <M>f(x) = 0</M>，从初始猜测 <M>x_k</M> 出发，在点 <M>(x_k, f(x_k))</M> 处画出曲线的<strong>切线</strong>（斜率为导数 <M>{String.raw`f'(x_k)`}</M>），以切线与横轴的交点作为下一个更接近真根的估计值 <M>{String.raw`x_{k+1}`}</M>：
           </p>
           <MathBlock>{String.raw`0 = f(x_k) + f'(x_k)(x_{k+1} - x_k) \implies x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}`}</MathBlock>
           <p>
             若目标不是等于 0，而是追踪目标值 <M>{String.raw`f(x) = x_d`}</M>（定义残差 <M>{String.raw`e_k = x_d - f(x_k)`}</M>），只需把上式改写为 <M>{String.raw`x_{k+1} = x_k + \frac{1}{f'(x_k)}\bigl(x_d - f(x_k)\bigr)`}</M>。
           </p>
           <p>
-            <strong>2. 推广到多关节机器人数值 IK：</strong>将一维标量一一对应替换为高维向量与矩阵——标量 <M>x_k</M> → 关节向量 <M>{String.raw`\mathbf{q}_k`}</M>，标量函数 <M>f</M> → 正运动学 <M>{String.raw`\mathbf{f}(\mathbf{q}_k)`}</M>，标量导数倒数 <M>{String.raw`1/f'(x_k)`}</M> → <strong>雅可比伪逆 <M>{String.raw`\mathbf{J}^+(\mathbf{q}_k)`}</M></strong>：
+            <strong>2. 推广到多关节机器人数值 IK：</strong>将一维标量一一对应替换为高维向量与矩阵——标量 <M>x_k</M> → 关节向量 <M>{String.raw`\mathbf{q}_k`}</M>，标量函数 <M>f</M> → 正运动学 <M>{String.raw`\mathbf{f}(\mathbf{q}_k)`}</M>，标量导数倒数 <M>{String.raw`1/f'(x_k)`}</M> → 雅可比伪逆 <M>{String.raw`\mathbf{J}^+(\mathbf{q}_k)`}</M>：
           </p>
           <MathBlock>{String.raw`\mathbf{q}_{k+1} = \mathbf{q}_k + \mathbf{J}^+(\mathbf{q}_k)\bigl(\mathbf{x}_d - \mathbf{f}(\mathbf{q}_k)\bigr)`}</MathBlock>
           <p>
@@ -676,7 +676,7 @@ J_{3R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} - l_3 s_{123} & -l_2 s_{12} - l_3
           </p>
           <MathBlock label="NUMERICAL IK ITERATION LOOP">{String.raw`\mathbf{e}_k = \mathbf{x}_d - \mathbf{f}(\mathbf{q}_k), \qquad \Delta\mathbf{q}_k = \mathbf{J}^+(\mathbf{q}_k)\,\mathbf{e}_k, \qquad \mathbf{q}_{k+1} = \mathbf{q}_k + \alpha\,\Delta\mathbf{q}_k \quad (\text{直到 } \|\mathbf{e}_k\| < \varepsilon)`}</MathBlock>
           <p>
-            核心问题在于（L6P2 P28）：<strong><M>{String.raw`\mathbf{J} \in \mathbb{R}^{m\times n}`}</M> 往往不是可逆方阵</strong>——例如冗余机械臂（平面 3R 为 <M>{String.raw`2\times 3`}</M>、7-DOF 协作臂为 <M>{String.raw`6\times 7`}</M>）或处于奇异点秩亏情形。此时需要调用第 4 章的 <strong>Moore–Penrose 伪逆 <M>{String.raw`\mathbf{J}^+`}</M></strong> 与阻尼最小二乘（L6P2 P29–P32）：
+            核心问题在于（L6P2 P28）：<M>{String.raw`\mathbf{J} \in \mathbb{R}^{m\times n}`}</M> 往往不是可逆方阵——例如冗余机械臂（平面 3R 为 <M>{String.raw`2\times 3`}</M>、7-DOF 协作臂为 <M>{String.raw`6\times 7`}</M>）或处于奇异点秩亏情形。此时需要调用第 4 章的 Moore–Penrose 伪逆 <M>{String.raw`\mathbf{J}^+`}</M> 与阻尼最小二乘（L6P2 P29–P32）：
           </p>
         </Prose>
 
@@ -700,7 +700,7 @@ J_{3R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} - l_3 s_{123} & -l_2 s_{12} - l_3
                   <M>{String.raw`J^+ = J^T(JJ^T)^{-1}`}</M>（右伪逆）
                 </td>
                 <td className="px-4 py-2.5 text-(--qi-ink-2)">
-                  在满足 <M>{String.raw`J\Delta\mathbf{q}=\Delta\mathbf{x}`}</M> 的无穷多解中，使<strong>关节总位移范数 <M>{String.raw`\|\Delta\mathbf{q}\|_2^2`}</M> 最小</strong>（最省力）。
+                  在满足 <M>{String.raw`J\Delta\mathbf{q}=\Delta\mathbf{x}`}</M> 的无穷多解中，使关节总位移范数 <M>{String.raw`\|\Delta\mathbf{q}\|_2^2`}</M> 最小（最省力）。
                 </td>
               </tr>
               <tr>
@@ -724,7 +724,7 @@ J_{3R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} - l_3 s_{123} & -l_2 s_{12} - l_3
                   <M>{String.raw`J^+ = (J^TJ)^{-1}J^T`}</M>（左伪逆）
                 </td>
                 <td className="px-4 py-2.5 text-(--qi-ink-2)">
-                  无法精确追踪全部任务维度，给出<strong>最小二乘误差 <M>{String.raw`\|J\Delta\mathbf{q}-\Delta\mathbf{x}\|_2^2`}</M> 最小</strong>的解（与第 3 章正规方程同源）。
+                  无法精确追踪全部任务维度，给出最小二乘误差 <M>{String.raw`\|J\Delta\mathbf{q}-\Delta\mathbf{x}\|_2^2`}</M> 最小的解（与第 3 章正规方程同源）。
                 </td>
               </tr>
               <tr>
@@ -757,7 +757,7 @@ J_{3R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} - l_3 s_{123} & -l_2 s_{12} - l_3
 
         <Prose>
           <p>
-            可在下方交互实验中依次切换「<strong>课件标准例题 (λ=0)</strong>」（观察 2R 臂 3 步将误差压至 0.0000）、「<strong>3R 冗余右伪逆</strong>」以及「<strong>奇异起步 + DLS 救援</strong>」，直接对比 <M>{String.raw`\lambda = 0`}</M> 与 <M>{String.raw`\lambda = 0.15`}</M> 的迭代轨迹。
+            可在下方交互实验中依次切换「课件标准例题 (λ=0)」（观察 2R 臂 3 步将误差压至 0.0000）、「<strong>3R 冗余右伪逆</strong>」以及「奇异起步 + DLS 救援」，直接对比 <M>{String.raw`\lambda = 0`}</M> 与 <M>{String.raw`\lambda = 0.15`}</M> 的迭代轨迹。
           </p>
         </Prose>
 
@@ -779,18 +779,18 @@ J_{3R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} - l_3 s_{123} & -l_2 s_{12} - l_3
           prompt={
             <div className="flex flex-col gap-2">
               <p>
-                <strong>(1) 2R 牛顿–拉夫逊数值 IK 迭代：</strong>
+                (1) 2R 牛顿–拉夫逊数值 IK 迭代：
                 设平面 2R 臂 <M>{String.raw`l_1 = l_2 = 1`}</M>，初始构型 <M>{String.raw`\mathbf{q}_0 = [0,\; \frac{\pi}{2}]^T`}</M>（即 <M>{String.raw`0^\circ, 90^\circ`}</M>），目标末端位置 <M>{String.raw`\mathbf{x}_d = [0.8,\; 1.2]^T`}</M>。写出前两轮完整迭代（<M>{String.raw`\alpha = 1`}</M>），观察误差 <M>{String.raw`\|\mathbf{e}_k\|`}</M> 收敛速度。
               </p>
               <p>
-                <strong>(2) 3R 冗余机械臂右伪逆（L6P2 P18 & P31 联动）：</strong>
+                (2) 3R 冗余机械臂右伪逆（L6P2 P18 & P31 联动）：
                 设平面 3R 臂 <M>{String.raw`l_1 = l_2 = l_3 = 1`}</M>，当前构型 <M>{String.raw`\mathbf{q} = [0,\; \frac{\pi}{2},\; 0]^T`}</M>。写出 <M>{String.raw`2\times 3`}</M> 雅可比矩阵 <M>{String.raw`J`}</M>，计算右伪逆 <M>{String.raw`J^+ = J^T(JJ^T)^{-1}`}</M>，并求期望位移 <M>{String.raw`\Delta\mathbf{x} = [0.1,\; -0.1]^T`}</M> 对应的最小范数关节增量 <M>{String.raw`\Delta\mathbf{q}`}</M>。
               </p>
             </div>
           }
           thinking={
             <p>
-              每轮迭代固定执行 4 步：① 正运动学算当前位置 <M>{String.raw`f(\mathbf{q}_k)`}</M> → ② 计算残差 <M>{String.raw`\mathbf{e}_k = \mathbf{x}_d - f(\mathbf{q}_k)`}</M> → ③ 代入当前角度算 <M>{String.raw`J(\mathbf{q}_k)`}</M> 及其（伪）逆 → ④ 更新 <M>{String.raw`\mathbf{q}_{k+1} = \mathbf{q}_k + J^+\mathbf{e}_k`}</M>。注意 <M>{String.raw`\Delta\mathbf{q}`}</M> 的单位恒为<strong>弧度（rad）</strong>，切勿直接与角度制混加。
+              每轮迭代固定执行 4 步：① 正运动学算当前位置 <M>{String.raw`f(\mathbf{q}_k)`}</M> → ② 计算残差 <M>{String.raw`\mathbf{e}_k = \mathbf{x}_d - f(\mathbf{q}_k)`}</M> → ③ 代入当前角度算 <M>{String.raw`J(\mathbf{q}_k)`}</M> 及其（伪）逆 → ④ 更新 <M>{String.raw`\mathbf{q}_{k+1} = \mathbf{q}_k + J^+\mathbf{e}_k`}</M>。注意 <M>{String.raw`\Delta\mathbf{q}`}</M> 的单位恒为弧度（rad），切勿直接与角度制混加。
             </p>
           }
           solution={
@@ -811,7 +811,7 @@ J_{3R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} - l_3 s_{123} & -l_2 s_{12} - l_3
                   body: (
                     <>
                       <MathBlock>{String.raw`f(\mathbf{q}_1) = \begin{bmatrix}\cos 0.2 + \cos 1.7708 \\ \sin 0.2 + \sin 1.7708\end{bmatrix} \approx \begin{bmatrix}0.7814\\ 1.1787\end{bmatrix}, \qquad \mathbf{e}_1 \approx \begin{bmatrix}0.0186\\ 0.0213\end{bmatrix}\; (\|\mathbf{e}_1\| \approx 0.0283)`}</MathBlock>
-                      <p>仅 1 步误差即缩小 <strong>10 倍</strong>。继续算得 <M>{String.raw`J(\mathbf{q}_1) \approx \begin{bmatrix}-1.1787 & -0.9801 \\ 0.7814 & -0.1987\end{bmatrix}`}</M>（<M>{String.raw`\det \approx 1.0000`}</M>）：</p>
+                      <p>仅 1 步误差即缩小 10 倍。继续算得 <M>{String.raw`J(\mathbf{q}_1) \approx \begin{bmatrix}-1.1787 & -0.9801 \\ 0.7814 & -0.1987\end{bmatrix}`}</M>（<M>{String.raw`\det \approx 1.0000`}</M>）：</p>
                       <MathBlock>{String.raw`\Delta\mathbf{q}_1 = J^{-1}(\mathbf{q}_1)\mathbf{e}_1 \approx \begin{bmatrix}0.0171\\ -0.0396\end{bmatrix}\text{ rad} \implies \mathbf{q}_2 \approx \begin{bmatrix}0.2171\\ 1.5312\end{bmatrix}\text{ rad}\;\; (12.44^\circ,\; 87.73^\circ)`}</MathBlock>
                       <p>
                         此时 <M>{String.raw`f(\mathbf{q}_2) \approx (0.7999,\; 1.1997)`}</M>，残差降至 <M>{String.raw`\|\mathbf{e}_2\| \approx 0.00029`}</M>（再缩小约 100 倍，呈典型牛顿法平方收敛；第 3 轮误差 <M>{String.raw`< 10^{-7}`}</M>）。
@@ -864,7 +864,7 @@ J_{3R} = \begin{bmatrix} -l_1 s_1 - l_2 s_{12} - l_3 s_{123} & -l_2 s_{12} - l_3
             <strong>③ 伪逆速记：</strong>冗余臂 <M>{String.raw`m<n`}</M> 右伪逆 <M>{String.raw`J^T(JJ^T)^{-1}`}</M>；欠驱动 <M>{String.raw`m>n`}</M> 左伪逆 <M>{String.raw`(J^TJ)^{-1}J^T`}</M>；通用 SVD <M>{String.raw`V D^+ U^T`}</M>；抗奇异 DLS <M>{String.raw`J^T(JJ^T+\lambda^2 I)^{-1}`}</M>。
           </p>
           <p>
-            <strong>④ 下一章衔接：</strong>将本章的雅可比矩阵取<strong>转置 <M>{String.raw`J^T`}</M></strong>，即可直接得到第 7 章静力学核心公式 <M>{String.raw`\boldsymbol{\tau} = J^T\mathbf{F}`}</M>。
+            <strong>④ 下一章衔接：</strong>将本章的雅可比矩阵取转置 <M>{String.raw`J^T`}</M>，即可直接得到第 7 章静力学核心公式 <M>{String.raw`\boldsymbol{\tau} = J^T\mathbf{F}`}</M>。
           </p>
         </BlogCallout>
 

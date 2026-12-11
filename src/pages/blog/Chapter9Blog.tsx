@@ -72,13 +72,13 @@ export function Chapter9Blog() {
           </ol>
           <MathBlock>{String.raw`\begin{bmatrix}\dot{x}_1\\ \dot{x}_2\end{bmatrix} = \underbrace{\begin{bmatrix}0 & 1\\ -3 & -2\end{bmatrix}}_{\mathbf{A}}\begin{bmatrix}x_1\\ x_2\end{bmatrix} + \underbrace{\begin{bmatrix}0\\ 1\end{bmatrix}}_{\mathbf{B}}u, \qquad y = \underbrace{\begin{bmatrix}1 & 0\end{bmatrix}}_{\mathbf{C}}\begin{bmatrix}x_1\\ x_2\end{bmatrix}`}</MathBlock>
           <p>
-            记住三个矩阵的分工：<strong><M>{String.raw`\mathbf{A}`}</M></strong> 刻画系统内部状态之间的自然演化规律，<strong><M>{String.raw`\mathbf{B}`}</M></strong> 刻画电机输入如何注入各状态，<strong><M>{String.raw`\mathbf{C}`}</M></strong> 则像一扇“观测窗口”——决定传感器实际能读出哪几个状态的组合（这里 <M>{String.raw`[1,0]`}</M> 表示只能看到 <M>x_1</M>，看不到速度 <M>x_2</M>）。
+            记住三个矩阵的分工：<M>{String.raw`\mathbf{A}`}</M> 刻画系统内部状态之间的自然演化规律，<M>{String.raw`\mathbf{B}`}</M> 刻画电机输入如何注入各状态，<M>{String.raw`\mathbf{C}`}</M> 则像一扇“观测窗口”——决定传感器实际能读出哪几个状态的组合（这里 <M>{String.raw`[1,0]`}</M> 表示只能看到 <M>x_1</M>，看不到速度 <M>x_2</M>）。
           </p>
         </PrereqBox>
 
         <Prose>
           <p>
-            回忆我们描述一切线性机器人动力学系统的通用<strong>状态空间方程（State-Space Model，L9 P3）</strong>：
+            回忆我们描述一切线性机器人动力学系统的通用状态空间方程（State-Space Model，L9 P3）：
           </p>
           <MathBlock label="CONTINUOUS & DISCRETE LTI STATE-SPACE">{String.raw`\begin{cases}
 \dot{\mathbf{x}}(t) = \mathbf{A}\mathbf{x}(t) + \mathbf{B}\mathbf{u}(t), \quad \mathbf{x}(0) = \mathbf{x}_0 \\
@@ -90,7 +90,7 @@ export function Chapter9Blog() {
 \mathbf{y}_k = \mathbf{C}\mathbf{x}_k + \mathbf{D}\mathbf{u}_k
 \end{cases}`}</MathBlock>
           <p>
-            这里 <M>{String.raw`\mathbf{x}\in\mathbb{R}^n`}</M> 是系统内部完整状态（比如机械臂关节角度与角速度），<M>{String.raw`\mathbf{u}\in\mathbb{R}^m`}</M> 是已知控制输入（电机力矩），而 <M>{String.raw`\mathbf{y}\in\mathbb{R}^p`}</M> 才是<strong>传感器真正能测出来的输出</strong>。现实中我们几乎不可能给每个状态都贴昂贵传感器：
+            这里 <M>{String.raw`\mathbf{x}\in\mathbb{R}^n`}</M> 是系统内部完整状态（比如机械臂关节角度与角速度），<M>{String.raw`\mathbf{u}\in\mathbb{R}^m`}</M> 是已知控制输入（电机力矩），而 <M>{String.raw`\mathbf{y}\in\mathbb{R}^p`}</M> 才是传感器真正能测出来的输出。现实中我们几乎不可能给每个状态都贴昂贵传感器：
           </p>
           <ul className="qi-arrow-list">
             <li>
@@ -101,7 +101,7 @@ export function Chapter9Blog() {
             </li>
           </ul>
           <p>
-            于是控制工程提出了一个天才构想：<strong>既然我们已经知道系统的物理规律（矩阵 <M>{String.raw`\mathbf{A},\mathbf{B},\mathbf{C},\mathbf{D}`}</M>），能不能在电脑里跑一个“数字孪生”动力系统，吃进已知输入 <M>{String.raw`\mathbf{u}(t)`}</M> 和实时测量 <M>{String.raw`\mathbf{y}(t)`}</M>，吐出全状态的实时估计 <M>{String.raw`\hat{\mathbf{x}}(t)`}</M>？</strong>这台软件算法就叫<strong>状态观测器（State Observer / State Estimator）</strong>！
+            于是控制工程提出了一个天才构想：既然我们已经知道系统的物理规律（矩阵 <M>{String.raw`\mathbf{A},\mathbf{B},\mathbf{C},\mathbf{D}`}</M>），能不能在电脑里跑一个“数字孪生”动力系统，吃进已知输入 <M>{String.raw`\mathbf{u}(t)`}</M> 和实时测量 <M>{String.raw`\mathbf{y}(t)`}</M>，吐出全状态的实时估计 <M>{String.raw`\hat{\mathbf{x}}(t)`}</M>？这台软件算法就叫状态观测器（State Observer / State Estimator）！
           </p>
         </Prose>
 
@@ -192,7 +192,7 @@ export function Chapter9Blog() {
           </p>
           <MathBlock label="DEFINITION OF OBSERVABILITY（L9 SLIDE 9 & 11）">{String.raw`\dot{\mathbf{x}}(t) = \mathbf{A}\mathbf{x}(t),\quad \mathbf{y}(t) = \mathbf{C}\mathbf{x}(t) \implies \mathbf{y}(t) = \mathbf{C}e^{\mathbf{A}t}\mathbf{x}_0`}</MathBlock>
           <p>
-            <strong>定义（可观测性）：</strong>如果在某段有限时间内观测输出 <M>{String.raw`\mathbf{y}(t)`}</M> 能<strong>唯一确定</strong>初始状态 <M>{String.raw`\mathbf{x}_0`}</M>，就称系统 <M>{String.raw`(\mathbf{A}, \mathbf{C})`}</M> 是<strong>可观测的（Observable）</strong>。
+            <strong>定义（可观测性）：</strong>如果在某段有限时间内观测输出 <M>{String.raw`\mathbf{y}(t)`}</M> 能唯一确定初始状态 <M>{String.raw`\mathbf{x}_0`}</M>，就称系统 <M>{String.raw`(\mathbf{A}, \mathbf{C})`}</M> 是可观测的（Observable）。
           </p>
           <p>
             利用线性性，把“能否区分任意两个不同初态 <M>{String.raw`\mathbf{x}_0^{(1)} \ne \mathbf{x}_0^{(2)}`}</M>”等价改写为看它们的差 <M>{String.raw`\Delta\mathbf{x}_0`}</M> 会不会产生恒为零的输出——由此得到 L9 Slide 11 的关键概念：
@@ -215,13 +215,13 @@ export function Chapter9Blog() {
                 为何不可观测？
               </p>
               <p>
-                <strong>反例 B [Slide 7 &amp; 12 双水箱]：</strong>两只<strong>完全相同</strong>的蓄水箱底部各自匀速漏水（<M>{String.raw`\dot{x}_1 = -a x_1,\; \dot{x}_2 = -a x_2`}</M>，其中 <M>{String.raw`a > 0`}</M>），传感器只测两箱液位差 <M>{String.raw`y(t) = x_2(t) - x_1(t)`}</M>。请找出全部不可观盲点，并说明怎样破坏对称或改换串联结构才能让它变成可观！
+                反例 B [Slide 7 &amp; 12 双水箱]：两只<strong>完全相同</strong>的蓄水箱底部各自匀速漏水（<M>{String.raw`\dot{x}_1 = -a x_1,\; \dot{x}_2 = -a x_2`}</M>，其中 <M>{String.raw`a > 0`}</M>），传感器只测两箱液位差 <M>{String.raw`y(t) = x_2(t) - x_1(t)`}</M>。请找出全部不可观盲点，并说明怎样破坏对称或改换串联结构才能让它变成可观！
               </p>
             </div>
           }
           thinking={
             <p>
-              找不可观盲点的直觉特别简单：<strong>“我偷偷改变哪个状态，传感器 <M>y(t)</M> 从头到尾纹丝不动？”</strong>
+              找不可观盲点的直觉特别简单：“我偷偷改变哪个状态，传感器 <M>y(t)</M> 从头到尾纹丝不动？”
               在反例 A 里，第一行方程只含 <M>x_1</M>、输出也只看 <M>x_1</M>，所以 <M>x_2</M> 就像躲在单向玻璃后面；在反例 B 里，两只一模一样的水箱如果同时多倒 10 升水，液位差永远抵消为 0！
             </p>
           }
@@ -246,18 +246,18 @@ export function Chapter9Blog() {
                 因此直线 <M>{String.raw`\mathbf{x}_0 = [c,\, c]^T`}</M> 上所有点都是不可观点！用矩阵秩验证：
               </p>
               <MathBlock>{String.raw`\mathcal{O} = \begin{bmatrix}\mathbf{C}\\ \mathbf{C}\mathbf{A}\end{bmatrix} = \begin{bmatrix}-1 & 1\\ a & -a\end{bmatrix} \implies \det(\mathcal{O}) = a - a = 0,\quad \operatorname{rank}(\mathcal{O}) = 1 < 2`}</MathBlock>
-              <p><strong>如何破解不可观？两种工程方案：</strong></p>
+              <p>如何破解不可观？两种工程方案：</p>
               <p>
-                ① <strong>破除对称性：</strong>把右水箱排水口改粗（<M>{String.raw`a_2 \neq a_1`}</M>），此时 <M>{String.raw`\mathcal{O} = \begin{bmatrix}-1 & 1\\ a_1 & -a_2\end{bmatrix}`}</M>，<M>{String.raw`\det(\mathcal{O}) = a_2 - a_1 \neq 0`}</M> → <strong>完全可观 ✓</strong>！因为右箱退水更快，液位差 <M>{String.raw`y(t) = c(e^{-a_2 t} - e^{-a_1 t})`}</M> 的振幅立刻暴露初始水位 <M>c</M>！
+                ① <strong>破除对称性：</strong>把右水箱排水口改粗（<M>{String.raw`a_2 \neq a_1`}</M>），此时 <M>{String.raw`\mathcal{O} = \begin{bmatrix}-1 & 1\\ a_1 & -a_2\end{bmatrix}`}</M>，<M>{String.raw`\det(\mathcal{O}) = a_2 - a_1 \neq 0`}</M> → 完全可观 ✓！因为右箱退水更快，液位差 <M>{String.raw`y(t) = c(e^{-a_2 t} - e^{-a_1 t})`}</M> 的振幅立刻暴露初始水位 <M>c</M>！
               </p>
               <p>
-                ② <strong>上下串联水箱（<M>{String.raw`\dot{x}_1 = -a x_1,\; \dot{x}_2 = a x_1 - a x_2`}</M>）：</strong>若只测上箱 <M>{String.raw`\mathbf{C}=[1,0]`}</M>，则 <M>{String.raw`\det(\mathcal{O}) = 0`}</M>（上箱感知不到下箱，不可观）；一旦把传感器移到<strong>下箱</strong> <M>{String.raw`\mathbf{C}=[0,1]`}</M>，得 <M>{String.raw`\mathcal{O}=\begin{bmatrix}0 & 1\\ a & -a\end{bmatrix},\; \det(\mathcal{O}) = -a \neq 0`}</M> → <strong>完全可观 ✓</strong>！
+                ② <strong>上下串联水箱（<M>{String.raw`\dot{x}_1 = -a x_1,\; \dot{x}_2 = a x_1 - a x_2`}</M>）：</strong>若只测上箱 <M>{String.raw`\mathbf{C}=[1,0]`}</M>，则 <M>{String.raw`\det(\mathcal{O}) = 0`}</M>（上箱感知不到下箱，不可观）；一旦把传感器移到下箱 <M>{String.raw`\mathbf{C}=[0,1]`}</M>，得 <M>{String.raw`\mathcal{O}=\begin{bmatrix}0 & 1\\ a & -a\end{bmatrix},\; \det(\mathcal{O}) = -a \neq 0`}</M> → 完全可观 ✓！
               </p>
             </>
           }
           checkAndTemplate={
             <p>
-              等下可以在第 05 节交互实验的<strong>「模式 B：双水箱反例诊断仪」</strong>里亲手切换这 4 种水箱配置，拉动水位 <M>c</M> 亲眼看 <M>{String.raw`y(t) \equiv 0`}</M> 的“隐身现象”！
+              等下可以在第 05 节交互实验的「模式 B：双水箱反例诊断仪」里亲手切换这 4 种水箱配置，拉动水位 <M>c</M> 亲眼看 <M>{String.raw`y(t) \equiv 0`}</M> 的“隐身现象”！
             </p>
           }
         />
@@ -272,7 +272,7 @@ export function Chapter9Blog() {
       >
         <PrereqBox title="前置补课：线性方程组唯一解与矩阵秩——为什么连续求导能拼出可观测性矩阵 O？">
           <p>
-            回顾线性代数核心结论：含 <M>n</M> 个未知数的线性方程组 <M>{String.raw`\mathbf{M}\mathbf{x}_0 = \mathbf{Y}`}</M> <strong>存在唯一解，当且仅当系数矩阵满列秩 <M>{String.raw`\operatorname{rank}(\mathbf{M}) = n`}</M></strong>（若 <M>{String.raw`\mathbf{M}`}</M> 为 <M>{String.raw`n\times n`}</M> 方阵，等价于 <M>{String.raw`\det(\mathbf{M}) \neq 0`}</M>，不存在非零向量让 <M>{String.raw`\mathbf{M}\mathbf{x}_0 = \mathbf{0}`}</M>）。
+            回顾线性代数核心结论：含 <M>n</M> 个未知数的线性方程组 <M>{String.raw`\mathbf{M}\mathbf{x}_0 = \mathbf{Y}`}</M> 存在唯一解，当且仅当系数矩阵满列秩 <M>{String.raw`\operatorname{rank}(\mathbf{M}) = n`}</M>（若 <M>{String.raw`\mathbf{M}`}</M> 为 <M>{String.raw`n\times n`}</M> 方阵，等价于 <M>{String.raw`\det(\mathbf{M}) \neq 0`}</M>，不存在非零向量让 <M>{String.raw`\mathbf{M}\mathbf{x}_0 = \mathbf{0}`}</M>）。
           </p>
           <p>
             现在考察无输入系统 <M>{String.raw`\dot{\mathbf{x}} = \mathbf{A}\mathbf{x},\; y(t) = \mathbf{C}\mathbf{x}(t)`}</M>。仅看 <M>t=0</M> 一瞬间的读数 <M>{String.raw`y(0) = \mathbf{C}\mathbf{x}(0)`}</M>，只有 1 条方程解不出 <M>n</M> 个未知初态分量！但我们观测到的是一整条连续曲线 <M>y(t)</M>，因此它的各阶时间导数 <M>{String.raw`\dot{y}(0), \ddot{y}(0), \dots`}</M> 也全部已知。反复求导并代入 <M>{String.raw`\dot{\mathbf{x}} = \mathbf{A}\mathbf{x}`}</M>：
@@ -287,7 +287,7 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
 \;\Longleftrightarrow\;
 \underbrace{\begin{bmatrix}\mathbf{C}\\ \mathbf{C}\mathbf{A}\\ \mathbf{C}\mathbf{A}^2\\ \vdots\\ \mathbf{C}\mathbf{A}^{n-1}\end{bmatrix}}_{\mathcal{O}}\mathbf{x}(0) = \underbrace{\begin{bmatrix}y(0)\\ \dot{y}(0)\\ \ddot{y}(0)\\ \vdots\\ y^{(n-1)}(0)\end{bmatrix}}_{\mathbf{Y}}`}</MathBlock>
           <p>
-            这就是<strong>可观测性矩阵 <M>{String.raw`\mathcal{O}`}</M></strong> 的直接来历！初态 <M>{String.raw`\mathbf{x}(0)`}</M> 能否由输出曲线唯一反推，严格等价于这个线性方程组是否满秩——即 <strong><M>{String.raw`\operatorname{rank}(\mathcal{O}) = n`}</M></strong>。
+            这就是可观测性矩阵 <M>{String.raw`\mathcal{O}`}</M> 的直接来历！初态 <M>{String.raw`\mathbf{x}(0)`}</M> 能否由输出曲线唯一反推，严格等价于这个线性方程组是否满秩——即 <M>{String.raw`\operatorname{rank}(\mathcal{O}) = n`}</M>。
           </p>
         </PrereqBox>
 
@@ -314,12 +314,12 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
             右边全都是已知的测量值 <M>{String.raw`\mathbf{y}_k`}</M> 与输入值 <M>{String.raw`\mathbf{u}_k`}</M>，左边唯一未知数就是 <M>{String.raw`\mathbf{x}_0`}</M>！（在连续时间系统里完全等价：把 <M>{String.raw`\mathbf{y}(0),\dot{\mathbf{y}}(0),\ddot{\mathbf{y}}(0),\dots,\mathbf{y}^{(n-1)}(0)`}</M> 竖着拼起来，系数矩阵同样一模一样是 <M>{String.raw`\mathcal{O}`}</M>！）
           </p>
           <p>
-            为什么只需要堆到 <M>{String.raw`\mathbf{C}\mathbf{A}^{n-1}`}</M> 就够了？因为<strong>凯莱–哈密顿定理（Cayley–Hamilton）</strong>保证任何更高次幂 <M>{String.raw`\mathbf{A}^n, \mathbf{A}^{n+1},\dots`}</M> 都是 <M>{String.raw`\mathbf{I}, \mathbf{A}, \dots, \mathbf{A}^{n-1}`}</M> 的线性组合，继续往下堆绝不会增加任何新秩！于是立得核心秩判据：
+            为什么只需要堆到 <M>{String.raw`\mathbf{C}\mathbf{A}^{n-1}`}</M> 就够了？因为凯莱–哈密顿定理（Cayley–Hamilton）保证任何更高次幂 <M>{String.raw`\mathbf{A}^n, \mathbf{A}^{n+1},\dots`}</M> 都是 <M>{String.raw`\mathbf{I}, \mathbf{A}, \dots, \mathbf{A}^{n-1}`}</M> 的线性组合，继续往下堆绝不会增加任何新秩！于是立得核心秩判据：
           </p>
           <MathBlock label="KALMAN OBSERVABILITY RANK CRITERION">{String.raw`(\mathbf{A}, \mathbf{C})\text{ 完全可观测} \iff \operatorname{rank}(\mathcal{O}) = \operatorname{rank}\!\begin{bmatrix}\mathbf{C}\\ \mathbf{C}\mathbf{A}\\ \vdots\\ \mathbf{C}\mathbf{A}^{n-1}\end{bmatrix} = n \iff \ker(\mathcal{O}) = \{\mathbf{0}\}`}</MathBlock>
 
           <p>
-            <strong>一刀两断的对偶性定理（Duality，L9 Slide 13）：</strong>把 <M>{String.raw`\mathcal{O}`}</M> 整体转置，立刻发现惊人的对称：
+            一刀两断的对偶性定理（Duality，L9 Slide 13）：把 <M>{String.raw`\mathcal{O}`}</M> 整体转置，立刻发现惊人的对称：
           </p>
           <MathBlock label="DUALITY BETWEEN OBSERVABILITY & CONTROLLABILITY">{String.raw`\mathcal{O}^T = \begin{bmatrix}\mathbf{C}^T & \mathbf{A}^T\mathbf{C}^T & \cdots & (\mathbf{A}^T)^{n-1}\mathbf{C}^T\end{bmatrix} \implies (\mathbf{A}, \mathbf{C})\text{ 可观} \iff (\mathbf{A}^T, \mathbf{C}^T)\text{ 可控}`}</MathBlock>
           <p>
@@ -327,31 +327,31 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
           </p>
 
           <p>
-            <strong>能量视角：可观测性格拉姆矩阵 <M>{String.raw`\mathbf{Y}`}</M> 与可观测性椭球 <M>{String.raw`\mathcal{E}_o`}</M>（L9 Slides 14–15, 19）：</strong>
-            当 <M>{String.raw`\mathbf{A}`}</M> Hurwitz 稳定时，初态 <M>{String.raw`\mathbf{x}_0`}</M> 释放出的输出总能量为 <M>{String.raw`\|\mathbf{y}\|_{L_2[0,\infty)}^2 = \mathbf{x}_0^T \mathbf{Y} \mathbf{x}_0`}</M>，其中<strong>可观测性 Gramian</strong> 定义为：
+            能量视角：可观测性格拉姆矩阵 <M>{String.raw`\mathbf{Y}`}</M> 与可观测性椭球 <M>{String.raw`\mathcal{E}_o`}</M>（L9 Slides 14–15, 19）：
+            当 <M>{String.raw`\mathbf{A}`}</M> Hurwitz 稳定时，初态 <M>{String.raw`\mathbf{x}_0`}</M> 释放出的输出总能量为 <M>{String.raw`\|\mathbf{y}\|_{L_2[0,\infty)}^2 = \mathbf{x}_0^T \mathbf{Y} \mathbf{x}_0`}</M>，其中可观测性 Gramian 定义为：
           </p>
           <MathBlock label="OBSERVABILITY GRAMIAN & ELLIPSOID（L9 SLIDE 15 & 19）">{String.raw`\mathbf{Y} = \int_0^\infty e^{\tau \mathbf{A}^T}\mathbf{C}^T\mathbf{C}e^{\tau \mathbf{A}}\,d\tau = \Psi_o^*\Psi_o, \qquad \mathcal{E}_o = \bigl\{\mathbf{x}\in\mathbb{R}^n \;\big|\; \mathbf{x}^T\mathbf{Y}\mathbf{x} \le 1\bigr\}`}</MathBlock>
           <p>
             结合第 4 章的谱分解：<M>{String.raw`\mathbf{Y}`}</M> 是对称半正定矩阵，椭球 <M>{String.raw`\mathcal{E}_o`}</M> 沿第 <M>i</M> 个特征向量方向的半轴长度为 <M>{String.raw`1/\sqrt{\lambda_i}`}</M>。
-            若 <M>{String.raw`\lambda_i`}</M> 很大，说明该方向很小的初态就能激发巨大输出信号，<strong>极易观测</strong>；反之若某个 <M>{String.raw`\lambda_i = 0`}</M>，椭球沿该方向被拉成无限长，说明无论初态多远输出能量都为 0——<strong>系统不可观！</strong>
+            若 <M>{String.raw`\lambda_i`}</M> 很大，说明该方向很小的初态就能激发巨大输出信号，<strong>极易观测</strong>；反之若某个 <M>{String.raw`\lambda_i = 0`}</M>，椭球沿该方向被拉成无限长，说明无论初态多远输出能量都为 0——系统不可观！
           </p>
 
           <p>
-            <strong>留条活路：可检测性（Detectability，L9 Slides 20 &amp; 23）：</strong>
+            留条活路：可检测性（Detectability，L9 Slides 20 &amp; 23）：
             现实系统如果恰好不可观，是不是彻底没救了？不一定！对任何线性系统总存在可逆坐标变换 <M>{String.raw`\mathbf{T}`}</M> 把状态劈成“可观子空间”与“不可观子空间”：
           </p>
           <MathBlock label="OBSERVABILITY DECOMPOSITION & PBH DETECTABILITY TEST">{String.raw`\mathbf{T}\mathbf{A}\mathbf{T}^{-1} = \begin{bmatrix}\widetilde{\mathbf{A}}_{11} & \mathbf{0}\\ \widetilde{\mathbf{A}}_{21} & \widetilde{\mathbf{A}}_{22}\end{bmatrix},\quad \mathbf{C}\mathbf{T}^{-1} = \begin{bmatrix}\widetilde{\mathbf{C}}_1 & \mathbf{0}\end{bmatrix}`}</MathBlock>
           <p>
-            其中 <M>{String.raw`(\widetilde{\mathbf{A}}_{11}, \widetilde{\mathbf{C}}_1)`}</M> 完全可观，而 <M>{String.raw`\widetilde{\mathbf{A}}_{22}`}</M> 对应看不见的模态。如果那些看不见的模态<strong>自己本来就会指数衰减归零</strong>（即 <M>{String.raw`\widetilde{\mathbf{A}}_{22}`}</M> 是 Hurwitz 稳定阵，等价于 PBH 判据：对一切右半闭平面特征值 <M>{String.raw`\lambda \in \mathbb{C}^+`}</M> 均有 <M>{String.raw`\operatorname{rank}\!\begin{bmatrix}\mathbf{A}-\lambda\mathbf{I}\\ \mathbf{C}\end{bmatrix} = n`}</M>），就称系统是<strong>可检测的（Detectable）</strong>！
+            其中 <M>{String.raw`(\widetilde{\mathbf{A}}_{11}, \widetilde{\mathbf{C}}_1)`}</M> 完全可观，而 <M>{String.raw`\widetilde{\mathbf{A}}_{22}`}</M> 对应看不见的模态。如果那些看不见的模态自己本来就会指数衰减归零（即 <M>{String.raw`\widetilde{\mathbf{A}}_{22}`}</M> 是 Hurwitz 稳定阵，等价于 PBH 判据：对一切右半闭平面特征值 <M>{String.raw`\lambda \in \mathbb{C}^+`}</M> 均有 <M>{String.raw`\operatorname{rank}\!\begin{bmatrix}\mathbf{A}-\lambda\mathbf{I}\\ \mathbf{C}\end{bmatrix} = n`}</M>），就称系统是可检测的（Detectable）！
           </p>
         </Prose>
 
         <BlogCallout kind="intuition" title="L9 Slide 23 核心存在定理：观测器存在的充要条件不是可观，而是可检测！">
           <p>
-            <strong>定理：</strong>系统存在渐近收敛的状态观测器 <M>{String.raw`\iff (\mathbf{A}, \mathbf{C})`}</M> 是<strong>可检测的（Detectable）</strong>。
+            <strong>定理：</strong>系统存在渐近收敛的状态观测器 <M>{String.raw`\iff (\mathbf{A}, \mathbf{C})`}</M> 是可检测的（Detectable）。
           </p>
           <p>
-            回看刚才的<strong>对称双水箱反例</strong>：虽然它不可观（<M>{String.raw`\operatorname{rank}\mathcal{O}=1`}</M>），但不可观模态的特征值是 <M>{String.raw`\lambda = -a < 0`}</M>（水会自己漏干归零），所以它<strong>其实是可检测的</strong>！只是你没法任意加速这个不可观模态的收敛速度——想自由配置全部极点，仍必须要求<strong>完全可观测</strong>。
+            回看刚才的<strong>对称双水箱反例</strong>：虽然它不可观（<M>{String.raw`\operatorname{rank}\mathcal{O}=1`}</M>），但不可观模态的特征值是 <M>{String.raw`\lambda = -a < 0`}</M>（水会自己漏干归零），所以它其实是可检测的！只是你没法任意加速这个不可观模态的收敛速度——想自由配置全部极点，仍必须要求完全可观测。
           </p>
         </BlogCallout>
       </BlogSection>
@@ -377,7 +377,7 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
 
         <Prose>
           <p>
-            <strong>第一步试错：直接做个“开环克隆机”行不行？</strong>
+            第一步试错：直接做个“开环克隆机”行不行？
             既然我们知道 <M>{String.raw`\mathbf{A}, \mathbf{B}`}</M> 和输入 <M>{String.raw`\mathbf{u}(t)`}</M>，最天真的想法是在电脑里原样跑一份方程：<M>{String.raw`\dot{\hat{\mathbf{x}}} = \mathbf{A}\hat{\mathbf{x}} + \mathbf{B}\mathbf{u}`}</M>。把真实状态与估计值相减定义<strong>估计误差</strong> <M>{String.raw`\mathbf{e}(t) = \mathbf{x}(t) - \hat{\mathbf{x}}(t)`}</M>：
           </p>
           <MathBlock>{String.raw`\dot{\mathbf{e}} = \dot{\mathbf{x}} - \dot{\hat{\mathbf{x}}} = (\mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}) - (\mathbf{A}\hat{\mathbf{x}} + \mathbf{B}\mathbf{u}) = \mathbf{A}\mathbf{e} \implies \mathbf{e}(t) = e^{\mathbf{A}t}\mathbf{e}(0)`}</MathBlock>
@@ -385,17 +385,17 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
             <strong>立刻暴露三大死穴：</strong>① 一开始我们压根不知道真初值 <M>{String.raw`\mathbf{x}(0)`}</M>，必然有 <M>{String.raw`\mathbf{e}(0) \neq \mathbf{0}`}</M>；② 如果对象本身不稳定（如倒立摆、或第 10 章例题 1 的 <M>{String.raw`\lambda=+2.37`}</M>），误差会直接爆炸到无穷大；③ 哪怕对象稳定，误差收敛慢得像乌龟，还一点都没用上传感器读数 <M>{String.raw`\mathbf{y}(t)`}</M>！
           </p>
           <p>
-            <strong>第二步破局：Luenberger 闭环纠偏！</strong>
-            怎么把实测值 <M>{String.raw`\mathbf{y}`}</M> 用起来？把我们估计状态算出来的“预测输出” <M>{String.raw`\hat{\mathbf{y}} = \mathbf{C}\hat{\mathbf{x}}`}</M> 和真实传感器读数 <M>{String.raw`\mathbf{y}`}</M> 做差，得到<strong>输出残差（Innovation）</strong> <M>{String.raw`\mathbf{y} - \mathbf{C}\hat{\mathbf{x}}`}</M>，乘以一个可调的<strong>观测器增益矩阵 <M>{String.raw`\mathbf{L}`}</M></strong> 反馈回去实时纠偏：
+            第二步破局：Luenberger 闭环纠偏！
+            怎么把实测值 <M>{String.raw`\mathbf{y}`}</M> 用起来？把我们估计状态算出来的“预测输出” <M>{String.raw`\hat{\mathbf{y}} = \mathbf{C}\hat{\mathbf{x}}`}</M> 和真实传感器读数 <M>{String.raw`\mathbf{y}`}</M> 做差，得到输出残差（Innovation） <M>{String.raw`\mathbf{y} - \mathbf{C}\hat{\mathbf{x}}`}</M>，乘以一个可调的观测器增益矩阵 <M>{String.raw`\mathbf{L}`}</M> 反馈回去实时纠偏：
           </p>
           <MathBlock label="LUENBERGER STATE OBSERVER & ERROR DYNAMICS">{String.raw`\dot{\hat{\mathbf{x}}} = \underbrace{\mathbf{A}\hat{\mathbf{x}} + \mathbf{B}\mathbf{u}}_{\text{模型动力学预测}} + \underbrace{\mathbf{L}\bigl(\mathbf{y} - \mathbf{C}\hat{\mathbf{x}}\bigr)}_{\text{传感器残差实时纠偏}}
 \;\Longrightarrow\;
 \dot{\mathbf{e}} = \dot{\mathbf{x}} - \dot{\hat{\mathbf{x}}} = (\mathbf{A} - \mathbf{L}\mathbf{C})\mathbf{e}`}</MathBlock>
           <p>
-            看这个误差方程 <M>{String.raw`\dot{\mathbf{e}} = (\mathbf{A} - \mathbf{L}\mathbf{C})\mathbf{e}`}</M> 是多么优雅——它<strong>完全不依赖输入 <M>{String.raw`\mathbf{u}`}</M> 也不依赖真实状态 <M>{String.raw`\mathbf{x}`}</M></strong>！只要系统 <M>{String.raw`(\mathbf{A}, \mathbf{C})`}</M> 完全可观测，由对偶性定理我们就可以自由选择 <M>{String.raw`\mathbf{L}`}</M>，把误差矩阵 <M>{String.raw`\mathbf{A} - \mathbf{L}\mathbf{C}`}</M> 的全部特征值（观测器极点）配置到复平面左半边任意指定位置！
+            看这个误差方程 <M>{String.raw`\dot{\mathbf{e}} = (\mathbf{A} - \mathbf{L}\mathbf{C})\mathbf{e}`}</M> 是多么优雅——它完全不依赖输入 <M>{String.raw`\mathbf{u}`}</M> 也不依赖真实状态 <M>{String.raw`\mathbf{x}`}</M>！只要系统 <M>{String.raw`(\mathbf{A}, \mathbf{C})`}</M> 完全可观测，由对偶性定理我们就可以自由选择 <M>{String.raw`\mathbf{L}`}</M>，把误差矩阵 <M>{String.raw`\mathbf{A} - \mathbf{L}\mathbf{C}`}</M> 的全部特征值（观测器极点）配置到复平面左半边任意指定位置！
           </p>
           <p>
-            <strong>工程极点选址黄金法则：</strong>通常把观测器极点放在控制器极点左侧 <strong>2 到 5 倍</strong>的位置——这样估计误差 <M>{String.raw`\mathbf{e}(t)`}</M> 比系统响应快得多地归零，让控制器几乎像拿到真状态一样工作；同时又不至于推得过左（增益 <M>{String.raw`\mathbf{L}`}</M> 过大），免得把真实传感器的高频噪声过度放大。
+            <strong>工程极点选址黄金法则：</strong>通常把观测器极点放在控制器极点左侧 2 到 5 倍的位置——这样估计误差 <M>{String.raw`\mathbf{e}(t)`}</M> 比系统响应快得多地归零，让控制器几乎像拿到真状态一样工作；同时又不至于推得过左（增益 <M>{String.raw`\mathbf{L}`}</M> 过大），免得把真实传感器的高频噪声过度放大。
           </p>
         </Prose>
 
@@ -416,10 +416,10 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
             细心看原课件你会发现两讲的符号习惯正好相反，其实<strong>本质完全等价</strong>：
           </p>
           <p>
-            • <strong>Lecture 9 Slides 27–32（D&amp;P 鲁棒控制教材习惯）：</strong>把残差写成“预测减实测” <M>{String.raw`+\mathbf{L}(\mathbf{C}\hat{\mathbf{x}} + \mathbf{D}\mathbf{u} - \mathbf{y})`}</M>，于是误差矩阵是 <M>{String.raw`\mathbf{A} + \mathbf{L}\mathbf{C}`}</M>；同时状态反馈写成 <M>{String.raw`\mathbf{u} = \mathbf{F}\hat{\mathbf{x}}`}</M>，闭环矩阵是 <M>{String.raw`\mathbf{A} + \mathbf{B}\mathbf{F}`}</M>。
+            • Lecture 9 Slides 27–32（D&amp;P 鲁棒控制教材习惯）：把残差写成“预测减实测” <M>{String.raw`+\mathbf{L}(\mathbf{C}\hat{\mathbf{x}} + \mathbf{D}\mathbf{u} - \mathbf{y})`}</M>，于是误差矩阵是 <M>{String.raw`\mathbf{A} + \mathbf{L}\mathbf{C}`}</M>；同时状态反馈写成 <M>{String.raw`\mathbf{u} = \mathbf{F}\hat{\mathbf{x}}`}</M>，闭环矩阵是 <M>{String.raw`\mathbf{A} + \mathbf{B}\mathbf{F}`}</M>。
           </p>
           <p>
-            • <strong>Lecture 10 Part 1 &amp; 绝大多数自控教材习惯：</strong>把残差写成“实测减预测” <M>{String.raw`+\mathbf{L}(\mathbf{y} - \mathbf{C}\hat{\mathbf{x}})`}</M>（L10 里把增益记作 <M>{String.raw`\mathbf{K}`}</M>），于是误差矩阵是 <M>{String.raw`\mathbf{A} - \mathbf{L}\mathbf{C}`}</M>（或 <M>{String.raw`\mathbf{A} - \mathbf{K}\mathbf{C}`}</M>）；状态反馈写成 <M>{String.raw`\mathbf{u} = -\mathbf{K}\hat{\mathbf{x}}`}</M>，闭环矩阵是 <M>{String.raw`\mathbf{A} - \mathbf{B}\mathbf{K}`}</M>。
+            • Lecture 10 Part 1 &amp; 绝大多数自控教材习惯：把残差写成“实测减预测” <M>{String.raw`+\mathbf{L}(\mathbf{y} - \mathbf{C}\hat{\mathbf{x}})`}</M>（L10 里把增益记作 <M>{String.raw`\mathbf{K}`}</M>），于是误差矩阵是 <M>{String.raw`\mathbf{A} - \mathbf{L}\mathbf{C}`}</M>（或 <M>{String.raw`\mathbf{A} - \mathbf{K}\mathbf{C}`}</M>）；状态反馈写成 <M>{String.raw`\mathbf{u} = -\mathbf{K}\hat{\mathbf{x}}`}</M>，闭环矩阵是 <M>{String.raw`\mathbf{A} - \mathbf{B}\mathbf{K}`}</M>。
           </p>
           <p>
             <strong>换算口诀：</strong><M>{String.raw`\mathbf{L}_{\text{L9}} = -\mathbf{L}_{\text{教材}}`}</M>！答题时先在草稿纸上写明你用的观测器方程形式，并确保误差矩阵跟它严格自洽，就绝对不会因正负号丢分！
@@ -436,7 +436,7 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
       >
         <Prose>
           <p>
-            理论不如亲眼所见！下面这个交互实验室提供两个模式：在<strong>模式 A</strong>里，机器人关节只用编码器测角度 <M>y = x_1</M>，而我们的观测器一开始把角速度猜反了（真值 <M>+1.0</M>，瞎猜 <M>-2.0</M>），快拖动增益 <M>l_1, l_2</M> 或点击预设按钮，看看闭环极点如何像磁铁一样把 <M>{String.raw`\hat{x}_2(t)`}</M> 瞬间吸附到真实角速度上；再切到<strong>模式 B</strong>，亲自测试 L9 的双水箱对称陷阱！
+            理论不如亲眼所见！下面这个交互实验室提供两个模式：在<strong>模式 A</strong>里，机器人关节只用编码器测角度 <M>y = x_1</M>，而我们的观测器一开始把角速度猜反了（真值 <M>+1.0</M>，瞎猜 <M>-2.0</M>），快拖动增益 <M>l_1, l_2</M> 或点击预设按钮，看看闭环极点如何像磁铁一样把 <M>{String.raw`\hat{x}_2(t)`}</M> 瞬间吸附到真实角速度上；再切到模式 B，亲自测试 L9 的双水箱对称陷阱！
           </p>
         </Prose>
 
@@ -470,11 +470,11 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
                 <M>{String.raw`\det(\mathcal{O}) = 1 \neq 0 \implies \operatorname{rank}(\mathcal{O}) = 2`}</M>，系统完全可观测，极点可任意配置 ✓！
               </p>
 
-              <p className="mt-2"><strong>第 2 步：写出误差矩阵 <M>{String.raw`\mathbf{A} - \mathbf{L}\mathbf{C}`}</M> 及特征多项式</strong></p>
+              <p className="mt-2">第 2 步：写出误差矩阵 <M>{String.raw`\mathbf{A} - \mathbf{L}\mathbf{C}`}</M> 及特征多项式</p>
               <MathBlock>{String.raw`\mathbf{A} - \mathbf{L}\mathbf{C} = \begin{bmatrix}0 & 1\\ -2 & -1\end{bmatrix} - \begin{bmatrix}l_1\\ l_2\end{bmatrix}\begin{bmatrix}1 & 0\end{bmatrix} = \begin{bmatrix}-l_1 & 1\\ -2 - l_2 & -1\end{bmatrix}`}</MathBlock>
               <MathBlock>{String.raw`\det\bigl(s\mathbf{I} - (\mathbf{A} - \mathbf{L}\mathbf{C})\bigr) = \begin{vmatrix}s + l_1 & -1\\ 2 + l_2 & s + 1\end{vmatrix} = (s + l_1)(s + 1) + (2 + l_2) = s^2 + (l_1 + 1)s + (l_1 + l_2 + 2)`}</MathBlock>
 
-              <p className="mt-2"><strong>第 3 步：对比期望特征多项式求 <M>l_1, l_2</M></strong></p>
+              <p className="mt-2">第 3 步：对比期望特征多项式求 <M>l_1, l_2</M></p>
               <MathBlock>{String.raw`\alpha_e(s) = (s + 4)(s + 5) = s^2 + 9s + 20`}</MathBlock>
               <p>令同次幂系数严格相等：</p>
               <MathBlock>{String.raw`\begin{cases} l_1 + 1 = 9 \implies l_1 = 8 \\ l_1 + l_2 + 2 = 20 \implies 8 + l_2 + 2 = 20 \implies l_2 = 10 \end{cases}
@@ -552,10 +552,10 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
             现在来到整章最高潮的悬念（L9 Slide 28 末尾的灵魂拷问）：
           </p>
           <p>
-            我们已经会独立设计<strong>状态反馈控制器</strong>（让 <M>{String.raw`\mathbf{A}-\mathbf{B}\mathbf{K}`}</M> 稳定），也会独立设计<strong>状态观测器</strong>（让 <M>{String.raw`\mathbf{A}-\mathbf{L}\mathbf{C}`}</M> 稳定）。现在把观测器估计出来的 <M>{String.raw`\hat{\mathbf{x}}`}</M> 直接喂给控制器（<M>{String.raw`\mathbf{u} = -\mathbf{K}\hat{\mathbf{x}}`}</M>），拼成一个 <M>2n</M> 维的耦合大闭环——<strong>它们俩连在一起会不会互相打架、导致整个系统突然不稳定？</strong>
+            我们已经会独立设计<strong>状态反馈控制器</strong>（让 <M>{String.raw`\mathbf{A}-\mathbf{B}\mathbf{K}`}</M> 稳定），也会独立设计状态观测器（让 <M>{String.raw`\mathbf{A}-\mathbf{L}\mathbf{C}`}</M> 稳定）。现在把观测器估计出来的 <M>{String.raw`\hat{\mathbf{x}}`}</M> 直接喂给控制器（<M>{String.raw`\mathbf{u} = -\mathbf{K}\hat{\mathbf{x}}`}</M>），拼成一个 <M>2n</M> 维的耦合大闭环——它们俩连在一起会不会互相打架、导致整个系统突然不稳定？
           </p>
           <p>
-            <strong>答案是线性控制论最美的定理之一——分离原理（Separation Principle）：绝对不会打架！</strong>联合闭环系统的 <M>2n</M> 个极点，<strong>精确等于</strong>控制器极点与观测器极点的简单并集！请点击下面四步交互推导，见证一次坐标换元如何把耦合稠密矩阵瞬间劈成分块三角阵：
+            答案是线性控制论最美的定理之一——分离原理（Separation Principle）：绝对不会打架！联合闭环系统的 <M>2n</M> 个极点，<strong>精确等于</strong>控制器极点与观测器极点的简单并集！请点击下面四步交互推导，见证一次坐标换元如何把耦合稠密矩阵瞬间劈成分块三角阵：
           </p>
         </Prose>
 
@@ -588,7 +588,7 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
 \dot{\mathbf{x}} &= \mathbf{A}\mathbf{x} - \mathbf{B}\mathbf{K}(\mathbf{x} - \mathbf{e}) = (\mathbf{A} - \mathbf{B}\mathbf{K})\mathbf{x} + \mathbf{B}\mathbf{K}\mathbf{e} \\
 \dot{\mathbf{e}} &= \dot{\mathbf{x}} - \dot{\hat{\mathbf{x}}} = (\mathbf{A} - \mathbf{L}\mathbf{C})\mathbf{e}
 \end{aligned}`}</MathBlock>
-                  <p>把这两行写成矩阵形式——左下角赫然出现了一整块<strong>零矩阵 <M>{String.raw`\mathbf{0}`}</M></strong>！</p>
+                  <p>把这两行写成矩阵形式——左下角赫然出现了一整块零矩阵 <M>{String.raw`\mathbf{0}`}</M>！</p>
                 </>
               ),
             },
@@ -601,7 +601,7 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
 \begin{bmatrix}\mathbf{A} - \mathbf{B}\mathbf{K} & \mathbf{B}\mathbf{K}\\[4pt] \mathbf{0} & \mathbf{A} - \mathbf{L}\mathbf{C}\end{bmatrix}
 \begin{bmatrix}\mathbf{x}\\[4pt] \mathbf{e}\end{bmatrix}`}</MathBlock>
                   <p>
-                    回忆线性代数定理：<strong>分块三角矩阵的行列式等于主对角线上各子块行列式的乘积</strong>，且相似变换不改变矩阵的特征值！于是整个 <M>2n</M> 维闭环系统的特征多项式严格因式分解为：
+                    回忆线性代数定理：分块三角矩阵的行列式等于主对角线上各子块行列式的乘积，且相似变换不改变矩阵的特征值！于是整个 <M>2n</M> 维闭环系统的特征多项式严格因式分解为：
                   </p>
                   <MathBlock>{String.raw`\det\!\bigl(s\mathbf{I}_{2n} - \mathbf{A}_{\mathrm{cl}}\bigr) = \det\!\bigl(s\mathbf{I}_n - (\mathbf{A} - \mathbf{B}\mathbf{K})\bigr)\cdot \det\!\bigl(s\mathbf{I}_n - (\mathbf{A} - \mathbf{L}\mathbf{C})\bigr) = 0`}</MathBlock>
                 </>
@@ -618,7 +618,7 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
 =
 \begin{bmatrix}\mathbf{A} + \mathbf{L}\mathbf{C} & \mathbf{0}\\[4pt] -\mathbf{L}\mathbf{C} & \mathbf{A} + \mathbf{B}\mathbf{F}\end{bmatrix}`}</MathBlock>
                   <p>
-                    不管上三角还是下三角，结论完全一致：<strong>控制器 <M>{String.raw`\mathbf{K}`}</M>（或 <M>{String.raw`\mathbf{F}`}</M>）与观测器 <M>{String.raw`\mathbf{L}`}</M> 可以 100% 各自独立设计，合体后各自极点纹丝不动！</strong>（<M>{String.raw`\square`}</M>）
+                    不管上三角还是下三角，结论完全一致：控制器 <M>{String.raw`\mathbf{K}`}</M>（或 <M>{String.raw`\mathbf{F}`}</M>）与观测器 <M>{String.raw`\mathbf{L}`}</M> 可以 100% 各自独立设计，合体后各自极点纹丝不动！（<M>{String.raw`\square`}</M>）
                   </p>
                 </>
               ),
@@ -642,12 +642,12 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
           }
           solution={
             <>
-              <p><strong>第 1 步：独立设计状态反馈增益 <M>{String.raw`\mathbf{K} = [k_1,\, k_2]`}</M></strong></p>
+              <p>第 1 步：独立设计状态反馈增益 <M>{String.raw`\mathbf{K} = [k_1,\, k_2]`}</M></p>
               <MathBlock>{String.raw`\mathbf{A} - \mathbf{B}\mathbf{K} = \begin{bmatrix}0 & 1\\ -2-k_1 & -1-k_2\end{bmatrix} \implies \det\bigl(s\mathbf{I} - (\mathbf{A}-\mathbf{B}\mathbf{K})\bigr) = s^2 + (1+k_2)s + (2+k_1)`}</MathBlock>
               <p>对比期望控制器多项式 <M>{String.raw`(s+1)(s+3) = s^2 + 4s + 3`}</M>：</p>
               <MathBlock>{String.raw`1 + k_2 = 4 \implies k_2 = 3, \qquad 2 + k_1 = 3 \implies k_1 = 1 \implies \mathbf{K} = \begin{bmatrix}1 & 3\end{bmatrix}`}</MathBlock>
 
-              <p className="mt-2"><strong>第 2 步：写出 <M>{String.raw`(\mathbf{x}, \mathbf{e})`}</M> 坐标下的 <M>{String.raw`4\times 4`}</M> 分块上三角闭环矩阵</strong></p>
+              <p className="mt-2">第 2 步：写出 <M>{String.raw`(\mathbf{x}, \mathbf{e})`}</M> 坐标下的 <M>{String.raw`4\times 4`}</M> 分块上三角闭环矩阵</p>
               <MathBlock>{String.raw`\begin{bmatrix}\dot{\mathbf{x}}\\[4pt] \dot{\mathbf{e}}\end{bmatrix}
 =
 \left[\begin{array}{cc|cc}
@@ -782,7 +782,7 @@ y^{(n-1)}(0) &= \mathbf{C}\mathbf{A}^{n-1}\mathbf{x}(0)
 
         <BlogCallout kind="template" title="承上启下：下一步进入第 10 章，从确定性观测器迈向含噪声的贝叶斯与卡尔曼估计！">
           <p>
-            第 9 章帮你彻底打通了确定性线性系统的<strong>可观测性、Luenberger 观测器与分离原理</strong>。下一章（Lecture 10 Part 1 &amp; Part 2）我们将先手撕原课件最经典的 <strong><M>{String.raw`k_1=53,\; k_2=32`}</M> 全维观测器例题</strong>和<strong>汽轮机壁温不可观案例</strong>，然后直面真实传感器的随机噪声，用<strong>贝叶斯定理、一维高斯融合、多元高斯协方差椭球</strong>一路推到卡尔曼滤波的核心大门！
+            第 9 章帮你彻底打通了确定性线性系统的可观测性、Luenberger 观测器与分离原理。下一章（Lecture 10 Part 1 &amp; Part 2）我们将先手撕原课件最经典的 <M>{String.raw`k_1=53,\; k_2=32`}</M> 全维观测器例题和<strong>汽轮机壁温不可观案例</strong>，然后直面真实传感器的随机噪声，用贝叶斯定理、一维高斯融合、多元高斯协方差椭球一路推到卡尔曼滤波的核心大门！
           </p>
         </BlogCallout>
 

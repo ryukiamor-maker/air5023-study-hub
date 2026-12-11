@@ -66,8 +66,8 @@ export function Chapter7Blog() {
         <Prose>
           <p>
             <strong>运动学（Kinematics）</strong>只研究运动的几何约束，不涉及产生运动的原因；
-            <strong>动力学（Dynamics）</strong>则建立<strong>关节驱动力矩 <M>{String.raw`\boldsymbol{\tau}`}</M> / 外部接触力 <M>{String.raw`\mathbf{F}`}</M></strong> 与{' '}
-            <strong>机械臂运动加速度 <M>{String.raw`\ddot{\mathbf{q}}`}</M></strong> 之间的定量物理方程（L7P1 P3, P7）。与运动学类似，动力学也分为正、逆两类问题：
+            动力学（Dynamics）则建立关节驱动力矩 <M>{String.raw`\boldsymbol{\tau}`}</M> / 外部接触力 <M>{String.raw`\mathbf{F}`}</M> 与{' '}
+            机械臂运动加速度 <M>{String.raw`\ddot{\mathbf{q}}`}</M> 之间的定量物理方程（L7P1 P3, P7）。与运动学类似，动力学也分为正、逆两类问题：
           </p>
         </Prose>
 
@@ -108,12 +108,12 @@ export function Chapter7Blog() {
           rightLabel="路径 ② · 欧拉–拉格朗日法（Euler–Lagrange）"
           left={
             <p>
-              从单刚体受力平衡（平动 <M>{String.raw`\mathbf{F} = m\dot{\mathbf{v}}_C`}</M> + 转动 <M>{String.raw`\mathbf{N} = {}^C I\dot{\boldsymbol{\omega}} + \boldsymbol{\omega}\times{}^C I\boldsymbol{\omega}`}</M>）出发，沿串联连杆递推求解，复杂度 <M>{String.raw`O(n)`}</M>，<strong>适合编写实时高频控制代码</strong>（L7P1 P9, L7P2 P2–P3）。
+              从单刚体受力平衡（平动 <M>{String.raw`\mathbf{F} = m\dot{\mathbf{v}}_C`}</M> + 转动 <M>{String.raw`\mathbf{N} = {}^C I\dot{\boldsymbol{\omega}} + \boldsymbol{\omega}\times{}^C I\boldsymbol{\omega}`}</M>）出发，沿串联连杆递推求解，复杂度 <M>{String.raw`O(n)`}</M>，适合编写实时高频控制代码（L7P1 P9, L7P2 P2–P3）。
             </p>
           }
           right={
             <p>
-              从系统总标量能量 <M>{String.raw`\mathcal{L} = K - P`}</M> 出发，自动消去所有连杆之间的未知内约束力，公式结构规整，<strong>适合笔算推导与理论控制分析</strong>。两条路径最终导出的动力学方程完全等价。
+              从系统总标量能量 <M>{String.raw`\mathcal{L} = K - P`}</M> 出发，自动消去所有连杆之间的未知内约束力，公式结构规整，适合笔算推导与理论控制分析。两条路径最终导出的动力学方程完全等价。
             </p>
           }
         />
@@ -136,11 +136,11 @@ export function Chapter7Blog() {
           </p>
           <p>
             <strong>2. 旋转力矩 <M>{String.raw`\boldsymbol{\tau} = \mathbf{r}\times\mathbf{F}`}</M>：</strong>
-            从转轴指向施力点的向量为力臂 <M>{String.raw`\mathbf{r}`}</M>。将外力 <M>{String.raw`\mathbf{F}`}</M> 分解为沿杆方向的分量 <M>{String.raw`F_\parallel = F\cos\theta`}</M> 与垂直于杆的分量 <M>{String.raw`F_\perp = F\sin\theta`}</M>：沿杆推拉只会拉扯轴承，<strong>只有垂直于力臂的分量 <M>{String.raw`F_\perp`}</M> 才产生旋转效应</strong>！因此力矩大小为 <M>{String.raw`\|\boldsymbol{\tau}\| = \|\mathbf{r}\|\,F_\perp = \|\mathbf{r}\|\,\|\mathbf{F}\|\sin\theta`}</M>，方向由右手定则垂直指向转轴。
+            从转轴指向施力点的向量为力臂 <M>{String.raw`\mathbf{r}`}</M>。将外力 <M>{String.raw`\mathbf{F}`}</M> 分解为沿杆方向的分量 <M>{String.raw`F_\parallel = F\cos\theta`}</M> 与垂直于杆的分量 <M>{String.raw`F_\perp = F\sin\theta`}</M>：沿杆推拉只会拉扯轴承，只有垂直于力臂的分量 <M>{String.raw`F_\perp`}</M> 才产生旋转效应！因此力矩大小为 <M>{String.raw`\|\boldsymbol{\tau}\| = \|\mathbf{r}\|\,F_\perp = \|\mathbf{r}\|\,\|\mathbf{F}\|\sin\theta`}</M>，方向由右手定则垂直指向转轴。
           </p>
           <p>
             <strong>3. 虚位移关系 <M>{String.raw`\delta\mathbf{x} = \mathbf{J}\delta\mathbf{q}`}</M>：</strong>
-            设想静止平衡的机械臂在某一瞬时发生了极微小的假想关节变动 <M>{String.raw`\delta\mathbf{q}`}</M>（称为<strong>虚位移</strong>）。由第 6 章雅可比线性关系，末端必定同步产生位移 <M>{String.raw`\delta\mathbf{x} = \mathbf{J}\delta\mathbf{q}`}</M>。根据能量守恒（虚功原理），电机在关节端做的虚功必等于末端对外做的虚功，两行代数立即推出静力学公式：
+            设想静止平衡的机械臂在某一瞬时发生了极微小的假想关节变动 <M>{String.raw`\delta\mathbf{q}`}</M>（称为虚位移）。由第 6 章雅可比线性关系，末端必定同步产生位移 <M>{String.raw`\delta\mathbf{x} = \mathbf{J}\delta\mathbf{q}`}</M>。根据能量守恒（虚功原理），电机在关节端做的虚功必等于末端对外做的虚功，两行代数立即推出静力学公式：
           </p>
           <MathBlock>{String.raw`\boldsymbol{\tau}^T\delta\mathbf{q} = \mathbf{F}^T\delta\mathbf{x} = \mathbf{F}^T\mathbf{J}\delta\mathbf{q} \quad (\forall\,\delta\mathbf{q}) \implies \boldsymbol{\tau}^T = \mathbf{F}^T\mathbf{J} \implies \boldsymbol{\tau} = \mathbf{J}^T\mathbf{F}`}</MathBlock>
         </PrereqBox>
@@ -178,10 +178,10 @@ export function Chapter7Blog() {
 
         <BlogCallout kind="intuition" title="为什么 τ = JᵀF 如此优雅？两个必考直觉">
           <p>
-            <strong>1. 永远不需要求逆，奇异点也不崩溃：</strong>速度逆映射是 <M>{String.raw`\dot{\mathbf{q}} = J^{-1}\mathbf{v}`}</M>（奇异点除零发散），而力矩映射只需<strong>转置 <M>{String.raw`J^T`}</M></strong>。甚至在完全伸直的奇异构型 <M>{String.raw`\theta_2=0^\circ`}</M> 时，若末端沿杆件轴向承重，金属连杆结构直接承担全部轴向力，公式算出电机仅需 <M>{String.raw`\boldsymbol{\tau}=\mathbf{0}`}</M>。
+            1. 永远不需要求逆，奇异点也不崩溃：速度逆映射是 <M>{String.raw`\dot{\mathbf{q}} = J^{-1}\mathbf{v}`}</M>（奇异点除零发散），而力矩映射只需转置 <M>{String.raw`J^T`}</M>。甚至在完全伸直的奇异构型 <M>{String.raw`\theta_2=0^\circ`}</M> 时，若末端沿杆件轴向承重，金属连杆结构直接承担全部轴向力，公式算出电机仅需 <M>{String.raw`\boldsymbol{\tau}=\mathbf{0}`}</M>。
           </p>
           <p>
-            <strong>2. 正负号约定一次记牢：</strong>公式中的 <M>{String.raw`\mathbf{F}`}</M> 是<strong>机械臂末端向外施加给环境（负载）的力/力矩</strong>（即平衡环境作用在末端上的外力 <M>{String.raw`\mathbf{F}_{\text{env}} = -\mathbf{F}`}</M>）。例如手提 <M>{String.raw`50\text{ N}`}</M> 重物：重物向下拉机械臂 <M>{String.raw`[0, -50]^T`}</M>，机械臂必须向上托举重物，即对外施加 <M>{String.raw`\mathbf{F} = [0, +50]^T\text{ N}`}</M>，代入 <M>{String.raw`\boldsymbol{\tau} = J^T\mathbf{F}`}</M> 即得电机需要输出的向上（逆时针）托举力矩。
+            <strong>2. 正负号约定一次记牢：</strong>公式中的 <M>{String.raw`\mathbf{F}`}</M> 是机械臂末端向外施加给环境（负载）的力/力矩（即平衡环境作用在末端上的外力 <M>{String.raw`\mathbf{F}_{\text{env}} = -\mathbf{F}`}</M>）。例如手提 <M>{String.raw`50\text{ N}`}</M> 重物：重物向下拉机械臂 <M>{String.raw`[0, -50]^T`}</M>，机械臂必须向上托举重物，即对外施加 <M>{String.raw`\mathbf{F} = [0, +50]^T\text{ N}`}</M>，代入 <M>{String.raw`\boldsymbol{\tau} = J^T\mathbf{F}`}</M> 即得电机需要输出的向上（逆时针）托举力矩。
           </p>
         </BlogCallout>
 
@@ -237,7 +237,7 @@ J^T = \begin{bmatrix} -\frac{1+\sqrt{3}}{2} & \frac{1+\sqrt{3}}{2} \\[4pt] -\fra
           }
           checkAndTemplate={
             <p>
-              <strong>力 × 水平力臂直接验算第 (1) 问：</strong>
+              力 × 水平力臂直接验算第 (1) 问：
               末端相对肘关节的水平距离为 <M>{String.raw`l_2\cos 60^\circ = 0.5\text{ m}`}</M>，托举 <M>{String.raw`50\text{ N}`}</M> 需力矩 <M>{String.raw`50 \times 0.5 = 25\text{ N}\cdot\text{m}`}</M> ✓；
               末端相对底座的总水平力臂为 <M>{String.raw`l_1\cos 30^\circ + l_2\cos 60^\circ = \frac{\sqrt{3}+1}{2}\text{ m}`}</M>，乘以 <M>{String.raw`50\text{ N}`}</M> 恰好为 <M>{String.raw`25(\sqrt{3}+1)\text{ N}\cdot\text{m}`}</M> ✓。
             </p>
@@ -262,7 +262,7 @@ J^T = \begin{bmatrix} -\frac{1+\sqrt{3}}{2} & \frac{1+\sqrt{3}}{2} \\[4pt] -\fra
           </p>
           <MathBlock>{String.raw`\dot{\mathbf{R}}\mathbf{R}^T + \mathbf{R}\dot{\mathbf{R}}^T = \mathbf{0} \implies \dot{\mathbf{R}}\mathbf{R}^T = -\mathbf{R}\dot{\mathbf{R}}^T = -(\dot{\mathbf{R}}\mathbf{R}^T)^T`}</MathBlock>
           <p>
-            <strong>2. 反对称矩阵（Skew-Symmetric Matrix，<M>{String.raw`\mathbf{S}^T = -\mathbf{S}`}</M>）为何对角线全为 0 且仅有 3 个独立数？</strong>
+            2. 反对称矩阵（Skew-Symmetric Matrix，<M>{String.raw`\mathbf{S}^T = -\mathbf{S}`}</M>）为何对角线全为 0 且仅有 3 个独立数？
             记 <M>{String.raw`S_{ij}`}</M> 为第 <M>i</M> 行第 <M>j</M> 列元素，条件 <M>{String.raw`\mathbf{S}^T = -\mathbf{S}`}</M> 即 <M>{String.raw`S_{ji} = -S_{ij}`}</M>：
           </p>
           <ul className="qi-arrow-list">
@@ -270,7 +270,7 @@ J^T = \begin{bmatrix} -\frac{1+\sqrt{3}}{2} & \frac{1+\sqrt{3}}{2} \\[4pt] -\fra
               <strong>主对角线（<M>i = j</M>）：</strong>要求 <M>{String.raw`S_{ii} = -S_{ii} \implies 2S_{ii} = 0 \implies S_{11} = S_{22} = S_{33} = 0`}</M>。
             </li>
             <li>
-              <strong>非对角线：</strong>左下角 3 个元素完全由右上角 3 个元素取相反数确定，因此整个 <M>{String.raw`3\times 3`}</M> 反对称矩阵只包含 <strong>3 个独立参数 <M>{String.raw`(\omega_x, \omega_y, \omega_z)`}</M></strong>。
+              <strong>非对角线：</strong>左下角 3 个元素完全由右上角 3 个元素取相反数确定，因此整个 <M>{String.raw`3\times 3`}</M> 反对称矩阵只包含 3 个独立参数 <M>{String.raw`(\omega_x, \omega_y, \omega_z)`}</M>。
             </li>
           </ul>
           <p>
@@ -306,13 +306,13 @@ J^T = \begin{bmatrix} -\frac{1+\sqrt{3}}{2} & \frac{1+\sqrt{3}}{2} \\[4pt] -\fra
             而错版算得 <M>{String.raw`[7,\; -2,\; -3]^T`}</M> ✗（前两行均错误）。
           </p>
           <p>
-            <strong>不易出错的填写法则：</strong>主对角线全 0；<strong>第 1 行第 2 列缺 <M>z</M> 填 <M>{String.raw`-\Omega_z`}</M></strong>，第 1 行第 3 列缺 <M>y</M> 填 <M>{String.raw`+\Omega_y`}</M>，第 2 行第 3 列缺 <M>x</M> 填 <M>{String.raw`-\Omega_x`}</M>；左下角直接关于主对角线取相反数。复习与整理考场公式表时请务必采用正版。
+            <strong>不易出错的填写法则：</strong>主对角线全 0；第 1 行第 2 列缺 <M>z</M> 填 <M>{String.raw`-\Omega_z`}</M>，第 1 行第 3 列缺 <M>y</M> 填 <M>{String.raw`+\Omega_y`}</M>，第 2 行第 3 列缺 <M>x</M> 填 <M>{String.raw`-\Omega_x`}</M>；左下角直接关于主对角线取相反数。复习与整理考场公式表时请务必采用正版。
           </p>
         </BlogCallout>
 
         <Prose>
           <p>
-            对动系速度公式再对时间求一次导（L7P1 P23–P26），即得刚体一般<strong>线加速度</strong>与<strong>角加速度</strong>公式——系数为 2 的<strong>科氏加速度</strong>正来自两次求导的交叉项合并：
+            对动系速度公式再对时间求一次导（L7P1 P23–P26），即得刚体一般<strong>线加速度</strong>与角加速度公式——系数为 2 的科氏加速度正来自两次求导的交叉项合并：
           </p>
           <MathBlock label="GENERAL LINEAR & ANGULAR ACCELERATION IN MOVING FRAME (L7P1 · P24–P26)">{String.raw`\begin{aligned}
 {}^A\dot{\mathbf{V}}_Q &= {}^A\dot{\mathbf{V}}_{B\text{ORG}} + {}^A R_B\,{}^B\dot{\mathbf{V}}_Q + \underbrace{2\,{}^A\boldsymbol{\Omega}_B\times ({}^A R_B\,{}^B\mathbf{V}_Q)}_{\text{科氏加速度（移动关节出现）}} + \underbrace{{}^A\dot{\boldsymbol{\Omega}}_B\times ({}^A R_B\,{}^B\mathbf{Q})}_{\text{切向加速度}} + \underbrace{{}^A\boldsymbol{\Omega}_B\times\bigl({}^A\boldsymbol{\Omega}_B\times {}^A R_B\,{}^B\mathbf{Q}\bigr)}_{\text{向心加速度}} \\[6pt]
@@ -343,16 +343,16 @@ I_{xy} = \iiint_V xy\rho\,dv,\qquad I_{xz} = \iiint_V xz\rho\,dv,\qquad I_{yz} =
 \end{cases}`}</MathBlock>
           <ul className="qi-arrow-list">
             <li>
-              <strong>主对角线（Moments of Inertia，转动惯量）：</strong>恒严格为正，且矩阵的迹 <M>{String.raw`I_{xx}+I_{yy}+I_{zz}`}</M> 在坐标系旋转下保持不变。
+              主对角线（Moments of Inertia，转动惯量）：恒严格为正，且矩阵的迹 <M>{String.raw`I_{xx}+I_{yy}+I_{zz}`}</M> 在坐标系旋转下保持不变。
             </li>
             <li>
-              <strong>非对角线带负号（Products of Inertia，惯性积）：</strong>可正可负；若参考系的两个坐标轴构成物体的<strong>质量对称面</strong>，垂直于该面的惯性积立刻全为 <strong>0</strong>（L7P2 P15）。
+              非对角线带负号（Products of Inertia，惯性积）：可正可负；若参考系的两个坐标轴构成物体的<strong>质量对称面</strong>，垂直于该面的惯性积立刻全为 0（L7P2 P15）。
             </li>
             <li>
-              <strong>主轴与主惯量（呼应第 4 章谱分解）：</strong>实对称矩阵 <M>{String.raw`{}^A I`}</M> 必可正交对角化——它的 3 个特征值为<strong>主转动惯量</strong>，对应的 3 个正交特征向量为<strong>惯性主轴</strong>。
+              主轴与主惯量（呼应第 4 章谱分解）：实对称矩阵 <M>{String.raw`{}^A I`}</M> 必可正交对角化——它的 3 个特征值为<strong>主转动惯量</strong>，对应的 3 个正交特征向量为惯性主轴。
             </li>
             <li>
-              <strong>平行轴定理（Parallel Axis / Steiner Theorem）：</strong>已知质心系 <M>{String.raw`\{C\}`}</M> 下的惯性张量 <M>{String.raw`{}^C I`}</M>，将原点平移到任意平行系 <M>{String.raw`\{A\}`}</M>（质心在 <M>{String.raw`\{A\}`}</M> 中坐标为 <M>{String.raw`\mathbf{p}_c = [x_c, y_c, z_c]^T`}</M>）时，无需重做三重积分：
+              平行轴定理（Parallel Axis / Steiner Theorem）：已知质心系 <M>{String.raw`\{C\}`}</M> 下的惯性张量 <M>{String.raw`{}^C I`}</M>，将原点平移到任意平行系 <M>{String.raw`\{A\}`}</M>（质心在 <M>{String.raw`\{A\}`}</M> 中坐标为 <M>{String.raw`\mathbf{p}_c = [x_c, y_c, z_c]^T`}</M>）时，无需重做三重积分：
             </li>
           </ul>
           <MathBlock label="3D PARALLEL AXIS THEOREM">{String.raw`{}^A I = {}^C I + m\Bigl((\mathbf{p}_c^T\mathbf{p}_c)I_3 - \mathbf{p}_c\mathbf{p}_c^T\Bigr) = {}^C I + m\begin{bmatrix} y_c^2+z_c^2 & -x_c y_c & -x_c z_c \\ -x_c y_c & x_c^2+z_c^2 & -y_c z_c \\ -x_c z_c & -y_c z_c & x_c^2+y_c^2 \end{bmatrix}`}</MathBlock>
@@ -427,7 +427,7 @@ I_{xy} &= \int_0^h\!\int_0^l\!\int_0^w xy\rho\,dx\,dy\,dz = \rho h \cdot \frac{w
           }
           checkAndTemplate={
             <p>
-              <strong>第二处原课件笔误订正（L7P2 · P13）：</strong>原版 PDF 第 13 页上方已正确算出 <M>{String.raw`I_{xy} = \frac{m}{4}wl`}</M>，但最下方拼出的 <M>{String.raw`{}^A I`}</M> 矩阵中第 (1,2) 项漏印了一个 <M>w</M>（印成 <M>{String.raw`-\frac{m}{4}l`}</M>，破坏了矩阵对称性）；正确项应与第 (2,1) 项一致，均为 <M>{String.raw`-\frac{m}{4}wl`}</M>。
+              第二处原课件笔误订正（L7P2 · P13）：原版 PDF 第 13 页上方已正确算出 <M>{String.raw`I_{xy} = \frac{m}{4}wl`}</M>，但最下方拼出的 <M>{String.raw`{}^A I`}</M> 矩阵中第 (1,2) 项漏印了一个 <M>w</M>（印成 <M>{String.raw`-\frac{m}{4}l`}</M>，破坏了矩阵对称性）；正确项应与第 (2,1) 项一致，均为 <M>{String.raw`-\frac{m}{4}wl`}</M>。
             </p>
           }
         />
@@ -457,7 +457,7 @@ I_{xy} &= \int_0^h\!\int_0^l\!\int_0^w xy\rho\,dx\,dy\,dz = \rho h \cdot \frac{w
                     底座静止固定：<M>{String.raw`\boldsymbol{\omega}_0 = \mathbf{0},\; \dot{\boldsymbol{\omega}}_0 = \mathbf{0}`}</M>。
                   </p>
                   <p>
-                    <strong>等效重力技巧（L7P2 P23）：</strong>为避免在每节连杆上单独叠加重力向量，直接令底座线加速度为<strong>竖直向上 <M>{String.raw`{}^0\dot{\mathbf{v}}_0 = g\hat{\mathbf{Y}}_0`}</M></strong>。由等效原理，整台机械臂处于以加速度 <M>+g</M> 向上加速的非惯性系中，与置于地球重力场中承受的惯性力完全等价。
+                    <strong>等效重力技巧（L7P2 P23）：</strong>为避免在每节连杆上单独叠加重力向量，直接令底座线加速度为竖直向上 <M>{String.raw`{}^0\dot{\mathbf{v}}_0 = g\hat{\mathbf{Y}}_0`}</M>。由等效原理，整台机械臂处于以加速度 <M>+g</M> 向上加速的非惯性系中，与置于地球重力场中承受的惯性力完全等价。
                   </p>
                 </>
               ),
@@ -497,7 +497,7 @@ I_{xy} &= \int_0^h\!\int_0^l\!\int_0^w xy\rho\,dx\,dy\,dz = \rho h \cdot \frac{w
         <BlogCallout kind="intuition" title="策略对比：牛顿–欧拉与欧拉–拉格朗日如何选择？">
           <p>
             对比 L7P2 的 P21–P29（牛顿–欧拉推 2R 臂涉及大量旋转矩阵与三维叉积，占 9 页篇幅）与 P36–P41（拉格朗日法仅需纯标量求导，占 6 页篇幅）：
-            <strong>编写实时机器人控制代码（如 6 轴/7 轴机械臂 1 kHz 逆动力学）首选牛顿–欧拉递推；而考试手算 1–2 自由度系统，欧拉–拉格朗日法步骤最简洁、最不易漏项。</strong>（注：L7P2 P28 中 <M>{String.raw`{}^1\mathbf{n}_1`}</M> 向量有轻微排版缺行，不影响 P29 最终的 <M>{String.raw`\tau_1, \tau_2`}</M> 结果。）
+            编写实时机器人控制代码（如 6 轴/7 轴机械臂 1 kHz 逆动力学）首选牛顿–欧拉递推；而考试手算 1–2 自由度系统，欧拉–拉格朗日法步骤最简洁、最不易漏项。（注：L7P2 P28 中 <M>{String.raw`{}^1\mathbf{n}_1`}</M> 向量有轻微排版缺行，不影响 P29 最终的 <M>{String.raw`\tau_1, \tau_2`}</M> 结果。）
           </p>
         </BlogCallout>
       </BlogSection>
@@ -519,19 +519,19 @@ I_{xy} &= \int_0^h\!\int_0^l\!\int_0^w xy\rho\,dx\,dy\,dz = \rho h \cdot \frac{w
             <strong>2. 广义坐标 <M>q_i</M>：</strong>能够唯一且无冗余地确定整个机构位形的最小独立变量集合（对平面 2R 机械臂即 <M>{String.raw`q_1=\theta_1,\; q_2=\theta_2`}</M>，无需额外写连杆长度约束方程）。
           </p>
           <p>
-            <strong>3. 零基础最关键的一条求导规则（避免 90% 的符号错误）：</strong>
+            3. 零基础最关键的一条求导规则（避免 90% 的符号错误）：
             构造拉格朗日量 <M>{String.raw`\mathcal{L}(\mathbf{q}, \dot{\mathbf{q}}) = K - P`}</M> 后，必须严格分清两个阶段：
           </p>
           <ul className="qi-arrow-list">
             <li>
-              <strong>阶段 A（内层偏导 <M>{String.raw`\frac{\partial \mathcal{L}}{\partial q_i}`}</M> 与 <M>{String.raw`\frac{\partial \mathcal{L}}{\partial \dot{q}_i}`}</M>）：</strong>把 <M>q_i</M> 和 <M>{String.raw`\dot{q}_i`}</M> 当成<strong>两个完全独立的代数符号</strong>（就像 <M>u</M> 和 <M>v</M>）！对 <M>{String.raw`\dot{q}_i`}</M> 求偏导时把所有 <M>q_i</M> 当常数；对 <M>q_i</M> 求偏导时把所有 <M>{String.raw`\dot{q}_i`}</M> 当常数。
+              阶段 A（内层偏导 <M>{String.raw`\frac{\partial \mathcal{L}}{\partial q_i}`}</M> 与 <M>{String.raw`\frac{\partial \mathcal{L}}{\partial \dot{q}_i}`}</M>）：把 <M>q_i</M> 和 <M>{String.raw`\dot{q}_i`}</M> 当成两个完全独立的代数符号（就像 <M>u</M> 和 <M>v</M>）！对 <M>{String.raw`\dot{q}_i`}</M> 求偏导时把所有 <M>q_i</M> 当常数；对 <M>q_i</M> 求偏导时把所有 <M>{String.raw`\dot{q}_i`}</M> 当常数。
             </li>
             <li>
               <strong>阶段 B（外层全时间微分 <M>{String.raw`\frac{d}{dt}\!\left(\frac{\partial \mathcal{L}}{\partial \dot{q}_i}\right)`}</M>）：</strong>偏导算完后，再恢复它们都是时间 <M>t</M> 的函数——此时用乘法法则与链式法则逐项对 <M>t</M> 求导（例如 <M>{String.raw`\frac{d}{dt}(\cos\theta_2) = -\sin\theta_2\cdot\dot{\theta}_2`}</M>，<M>{String.raw`\frac{d}{dt}(\dot{\theta}_1) = \ddot{\theta}_1`}</M>）。
             </li>
           </ul>
           <p>
-            <strong>1 自由度单摆微型热身（4 行看透全流程）：</strong>
+            1 自由度单摆微型热身（4 行看透全流程）：
             设质量 <M>m</M> 的质点系于长 <M>l</M> 的无质量刚杆末端，摆角 <M>{String.raw`\theta`}</M> 从竖直向下逆时针量起（取转轴处为零势能面），则切向速度 <M>{String.raw`v = l\dot{\theta}`}</M>，高度 <M>{String.raw`h = -l\cos\theta`}</M>：
           </p>
           <MathBlock>{String.raw`\begin{aligned}
@@ -565,7 +565,7 @@ K &= \frac{1}{2}ml^2\dot{\theta}^2, \qquad P = -mgl\cos\theta \implies \mathcal{
 
         <Prose>
           <p>
-            下面将 <strong>Lecture 7 Part 2 核心例题 Example 2（P36–P41）——平面 2R 机械臂完整动力学推导</strong>按万能 5 步逐行展开，不省略任何一项三角化简与求导步骤。
+            下面将 Lecture 7 Part 2 核心例题 Example 2（P36–P41）——平面 2R 机械臂完整动力学推导按万能 5 步逐行展开，不省略任何一项三角化简与求导步骤。
           </p>
         </Prose>
 
@@ -584,7 +584,7 @@ K &= \frac{1}{2}ml^2\dot{\theta}^2, \qquad P = -mgl\cos\theta \implies \mathcal{
               ① 写两个质心坐标 <M>{String.raw`(x_1, y_1), (x_2, y_2)`}</M> →
               ② 对时间 <M>t</M> 求导并计算 <M>{String.raw`v_1^2, v_2^2`}</M>（利用差角恒等式 <M>{String.raw`s_1 s_{12} + c_1 c_{12} = c_2`}</M>）→
               ③ 写出 <M>{String.raw`K, P, \mathcal{L} = K - P`}</M> →
-              ④ 分别对 <M>{String.raw`\theta_1, \theta_2`}</M> 计算 <M>{String.raw`\frac{d}{dt}\frac{\partial \mathcal{L}}{\partial \dot{\theta}_i} - \frac{\partial \mathcal{L}}{\partial \theta_i}`}</M>（<strong>关键易错点：对时间全微分 <M>{String.raw`\frac{d}{dt}`}</M> 时，<M>{String.raw`c_2(\theta_2)`}</M> 也是时间的函数，必须使用乘法法则求出 <M>{String.raw`-s_2\dot{\theta}_2`}</M></strong>）→
+              ④ 分别对 <M>{String.raw`\theta_1, \theta_2`}</M> 计算 <M>{String.raw`\frac{d}{dt}\frac{\partial \mathcal{L}}{\partial \dot{\theta}_i} - \frac{\partial \mathcal{L}}{\partial \theta_i}`}</M>（关键易错点：对时间全微分 <M>{String.raw`\frac{d}{dt}`}</M> 时，<M>{String.raw`c_2(\theta_2)`}</M> 也是时间的函数，必须使用乘法法则求出 <M>{String.raw`-s_2\dot{\theta}_2`}</M>）→
               ⑤ 整理为标准矩阵形式。
             </p>
           }
@@ -655,7 +655,7 @@ P &= m_1 g l_1 s_1 + m_2 g(l_1 s_1 + l_2 s_{12}) = (m_1 + m_2)g l_1 s_1 + m_2 g 
           checkAndTemplate={
             <p>
               <strong>考场三项必做自检：</strong>
-              ① 加速度耦合对称性：<M>{String.raw`\tau_1`}</M> 中 <M>{String.raw`\ddot{\theta}_2`}</M> 的系数与 <M>{String.raw`\tau_2`}</M> 中 <M>{String.raw`\ddot{\theta}_1`}</M> 的系数必须<strong>完全相等</strong>（均为 <M>{String.raw`m_2 l_2^2 + m_2 l_1 l_2 c_2`}</M>，反映惯性矩阵对称）；
+              ① 加速度耦合对称性：<M>{String.raw`\tau_1`}</M> 中 <M>{String.raw`\ddot{\theta}_2`}</M> 的系数与 <M>{String.raw`\tau_2`}</M> 中 <M>{String.raw`\ddot{\theta}_1`}</M> 的系数必须完全相等（均为 <M>{String.raw`m_2 l_2^2 + m_2 l_1 l_2 c_2`}</M>，反映惯性矩阵对称）；
               ② <M>{String.raw`\tau_2`}</M> 中的速度项：仅保留离心项 <M>{String.raw`+m_2 l_1 l_2 s_2\dot{\theta}_1^2`}</M>（不含 <M>{String.raw`\dot{\theta}_1\dot{\theta}_2`}</M> 项）；
               ③ 静态极限验算：令 <M>{String.raw`\dot{\theta}=\ddot{\theta}=0`}</M>，重力项必须与第 2 节静力学「重量 × 水平力臂」完全一致。
             </p>
@@ -706,7 +706,7 @@ C(\mathbf{q}, \dot{\mathbf{q}}) &= \begin{bmatrix} -m_2 l_1 l_2 s_2 \dot{\theta}
           </p>
           <MathBlock>{String.raw`\dot{M} - 2C = \begin{bmatrix} -2m_2 l_1 l_2 s_2\dot{\theta}_2 & -m_2 l_1 l_2 s_2\dot{\theta}_2 \\ -m_2 l_1 l_2 s_2\dot{\theta}_2 & 0 \end{bmatrix} - \begin{bmatrix} -2m_2 l_1 l_2 s_2\dot{\theta}_2 & -2m_2 l_1 l_2 s_2(\dot{\theta}_1+\dot{\theta}_2) \\ 2m_2 l_1 l_2 s_2\dot{\theta}_1 & 0 \end{bmatrix} = \begin{bmatrix} 0 & m_2 l_1 l_2 s_2(2\dot{\theta}_1+\dot{\theta}_2) \\ -m_2 l_1 l_2 s_2(2\dot{\theta}_1+\dot{\theta}_2) & 0 \end{bmatrix}`}</MathBlock>
           <p>
-            可见 <M>{String.raw`(\dot{M} - 2C)^T = -(\dot{M} - 2C)`}</M> <strong>严格反对称</strong>！因此对任意速度向量 <M>{String.raw`\dot{\mathbf{q}}`}</M> 恒有 <M>{String.raw`\dot{\mathbf{q}}^T(\dot{M} - 2C)\dot{\mathbf{q}} \equiv 0`}</M>（物理上意味着科氏力与离心力不做净功，系统满足<strong>无源性 Passivity</strong>）。在第 8 章证明「PD + 重力补偿控制器全局渐近稳定」时，这一性质将精确消去 Lyapunov 导数中的非线性耦合项。
+            可见 <M>{String.raw`(\dot{M} - 2C)^T = -(\dot{M} - 2C)`}</M> <strong>严格反对称</strong>！因此对任意速度向量 <M>{String.raw`\dot{\mathbf{q}}`}</M> 恒有 <M>{String.raw`\dot{\mathbf{q}}^T(\dot{M} - 2C)\dot{\mathbf{q}} \equiv 0`}</M>（物理上意味着科氏力与离心力不做净功，系统满足无源性 Passivity）。在第 8 章证明「PD + 重力补偿控制器全局渐近稳定」时，这一性质将精确消去 Lyapunov 导数中的非线性耦合项。
           </p>
         </BlogCallout>
 

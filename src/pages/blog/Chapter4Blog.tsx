@@ -70,7 +70,7 @@ export function Chapter4Blog() {
             在机器人控制与计算机视觉中，我们频繁求解线性方程 <M>{String.raw`\mathbf{A}\mathbf{x}=\mathbf{b}`}</M>、计算最小二乘、压缩点云或分析系统能量。若每次都直接求逆 <M>{String.raw`\mathbf{A}^{-1}`}</M>，不仅计算量大，而且当矩阵接近奇异（病态）时，浮点舍入误差会被急剧放大。
           </p>
           <p>
-            <strong>矩阵分解</strong>的逻辑与整数的质因数分解（如 <M>{String.raw`12 = 2 \times 2 \times 3`}</M>）完全一致：把一个难以直接处理的矩阵 <M>{String.raw`\mathbf{A}`}</M>，改写成两三个<strong>结构极简</strong>的矩阵乘积：
+            <strong>矩阵分解</strong>的逻辑与整数的质因数分解（如 <M>{String.raw`12 = 2 \times 2 \times 3`}</M>）完全一致：把一个难以直接处理的矩阵 <M>{String.raw`\mathbf{A}`}</M>，改写成两三个结构极简的矩阵乘积：
           </p>
           <ul className="qi-arrow-list">
             <li>
@@ -124,7 +124,7 @@ export function Chapter4Blog() {
               <tr>
                 <td className="px-3.5 py-2.5 font-semibold text-foreground">SVD (通用)</td>
                 <td className="px-3.5 py-2.5 font-mono text-xs">A = UΣVᵀ</td>
-                <td className="px-3.5 py-2.5"><strong>任意 <M>{String.raw`m\times n`}</M> 矩阵</strong></td>
+                <td className="px-3.5 py-2.5">任意 <M>{String.raw`m\times n`}</M> 矩阵</td>
                 <td className="px-3.5 py-2.5">伪逆 <M>{String.raw`\mathbf{A}^+`}</M>（逆运动学奇异区）、ICP 点云配准、PCA 降维压缩</td>
               </tr>
             </tbody>
@@ -143,20 +143,20 @@ export function Chapter4Blog() {
       >
         <PrereqBox title="前置补课：初等行变换、上下三角矩阵与前代 / 回代（2×2 实例）">
           <p>
-            <strong>1. 初等行变换（Row Elimination）：</strong>解方程组时，把「某一行减去另一行的 <M>m</M> 倍」写成 <M>{String.raw`R_2 \leftarrow R_2 - m R_1`}</M>，方程组的解保持不变，目标是把主对角线下方的数字逐个清零。
+            1. 初等行变换（Row Elimination）：解方程组时，把「某一行减去另一行的 <M>m</M> 倍」写成 <M>{String.raw`R_2 \leftarrow R_2 - m R_1`}</M>，方程组的解保持不变，目标是把主对角线下方的数字逐个清零。
           </p>
           <p>
-            <strong>2. 什么是上三角矩阵 <M>{String.raw`\mathbf{U}`}</M> 与下三角矩阵 <M>{String.raw`\mathbf{L}`}</M>？</strong>
-            <M>{String.raw`\mathbf{U}`}</M>（Upper）的主对角线<strong>下方全为 0</strong>；<M>{String.raw`\mathbf{L}`}</M>（Lower）的主对角线<strong>上方全为 0</strong>。若 <M>{String.raw`\mathbf{L}`}</M> 对角线全是 1，称为<strong>单位下三角矩阵</strong>。
+            2. 什么是上三角矩阵 <M>{String.raw`\mathbf{U}`}</M> 与下三角矩阵 <M>{String.raw`\mathbf{L}`}</M>？
+            <M>{String.raw`\mathbf{U}`}</M>（Upper）的主对角线<strong>下方全为 0</strong>；<M>{String.raw`\mathbf{L}`}</M>（Lower）的主对角线上方全为 0。若 <M>{String.raw`\mathbf{L}`}</M> 对角线全是 1，称为单位下三角矩阵。
           </p>
           <p>
-            <strong>3. 为什么三角方程能瞬间解出？看一个具体 2×2 例子：</strong>
+            3. 为什么三角方程能瞬间解出？看一个具体 2×2 例子：
             设 <M>{String.raw`\mathbf{A} = \begin{bmatrix} 2 & 1 \\ 6 & 5 \end{bmatrix}`}</M>，<M>{String.raw`\mathbf{b} = \begin{bmatrix} 5 \\ 17 \end{bmatrix}`}</M>。
             做一次行变换 <M>{String.raw`R_2 \leftarrow R_2 - 3 R_1`}</M>（乘子 <M>{String.raw`m = 6/2 = 3`}</M>）清零左下角，同时把乘子 <M>3</M> 记入 <M>{String.raw`\mathbf{L}`}</M>：
           </p>
           <MathBlock>{String.raw`\mathbf{A} = \begin{bmatrix} 2 & 1 \\ 6 & 5 \end{bmatrix} = \underbrace{\begin{bmatrix} 1 & 0 \\ 3 & 1 \end{bmatrix}}_{\mathbf{L}\text{（下三角）}} \underbrace{\begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}}_{\mathbf{U}\text{（上三角）}}`}</MathBlock>
           <p>
-            现在解 <M>{String.raw`\mathbf{L}\mathbf{y}=\mathbf{b}`}</M>（<strong>前代 Forward Substitution</strong>，从上往下，每行只多 1 个未知数）和 <M>{String.raw`\mathbf{U}\mathbf{x}=\mathbf{y}`}</M>（<strong>回代 Backward Substitution</strong>，从下往上）：
+            现在解 <M>{String.raw`\mathbf{L}\mathbf{y}=\mathbf{b}`}</M>（前代 Forward Substitution，从上往下，每行只多 1 个未知数）和 <M>{String.raw`\mathbf{U}\mathbf{x}=\mathbf{y}`}</M>（回代 Backward Substitution，从下往上）：
           </p>
           <MathBlock>{String.raw`\begin{cases} 1\cdot y_1 = 5 \implies y_1 = 5 \\ 3y_1 + y_2 = 17 \implies y_2 = 17 - 15 = 2 \end{cases} \qquad\Longrightarrow\qquad \begin{cases} 2x_2 = 2 \implies x_2 = 1 \\ 2x_1 + x_2 = 5 \implies x_1 = 2 \end{cases}`}</MathBlock>
           <p>
@@ -185,10 +185,10 @@ export function Chapter4Blog() {
 
         <BlogCallout kind="pitfall" title="两大必考追问：LU 唯一吗？主元遇到 0 怎么办？">
           <p>
-            <strong>① 唯一性（L4P1 P13）：</strong>如果不规定对角线，LU 分解<strong>不唯一</strong>。例如把 <M>{String.raw`\mathbf{L}`}</M> 的第 1 列乘 6、同时把 <M>{String.raw`\mathbf{U}`}</M> 的第 1 行除以 6，乘积 <M>{String.raw`\mathbf{L}\mathbf{U}`}</M> 不变。只有固定 <M>{String.raw`\mathbf{L}`}</M> 对角线全为 1（<strong>Doolittle 分解</strong>）或固定 <M>{String.raw`\mathbf{U}`}</M> 对角线全为 1（<strong>Crout 分解</strong>）时，无行交换的 LU 分解才唯一。
+            <strong>① 唯一性（L4P1 P13）：</strong>如果不规定对角线，LU 分解不唯一。例如把 <M>{String.raw`\mathbf{L}`}</M> 的第 1 列乘 6、同时把 <M>{String.raw`\mathbf{U}`}</M> 的第 1 行除以 6，乘积 <M>{String.raw`\mathbf{L}\mathbf{U}`}</M> 不变。只有固定 <M>{String.raw`\mathbf{L}`}</M> 对角线全为 1（Doolittle 分解）或固定 <M>{String.raw`\mathbf{U}`}</M> 对角线全为 1（Crout 分解）时，无行交换的 LU 分解才唯一。
           </p>
           <p>
-            <strong>② 部分主元选择（Partial Pivoting, <M>{String.raw`\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}`}</M>）：</strong>若消元过程中对角主元为 <M>0</M>（或极小如 <M>{String.raw`10^{-12}`}</M> 导致除法误差剧增），应先把当前列下方绝对值最大的行换到主元行。记录行交换的置换矩阵记为 <M>{String.raw`\mathbf{P}`}</M>，关系式变为 <M>{String.raw`\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}`}</M>，求解时先算 <M>{String.raw`\mathbf{L}\mathbf{y} = \mathbf{P}\mathbf{b}`}</M> 再回代 <M>{String.raw`\mathbf{U}\mathbf{x} = \mathbf{y}`}</M>。
+            ② 部分主元选择（Partial Pivoting, <M>{String.raw`\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}`}</M>）：若消元过程中对角主元为 <M>0</M>（或极小如 <M>{String.raw`10^{-12}`}</M> 导致除法误差剧增），应先把当前列下方绝对值最大的行换到主元行。记录行交换的置换矩阵记为 <M>{String.raw`\mathbf{P}`}</M>，关系式变为 <M>{String.raw`\mathbf{P}\mathbf{A} = \mathbf{L}\mathbf{U}`}</M>，求解时先算 <M>{String.raw`\mathbf{L}\mathbf{y} = \mathbf{P}\mathbf{b}`}</M> 再回代 <M>{String.raw`\mathbf{U}\mathbf{x} = \mathbf{y}`}</M>。
           </p>
         </BlogCallout>
 
@@ -268,20 +268,20 @@ export function Chapter4Blog() {
       >
         <PrereqBox title="前置补课：对称矩阵、正交矩阵，以及二次型 xᵀAx 展开后长什么样？">
           <p>
-            <strong>1. 对称矩阵（Symmetric Matrix, <M>{String.raw`\mathbf{A}^T = \mathbf{A}`}</M>）：</strong>沿主对角线镜像对称，即任意位置都满足 <M>{String.raw`a_{ij} = a_{ji}`}</M>（例如 <M>{String.raw`\begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix}`}</M>）。
+            1. 对称矩阵（Symmetric Matrix, <M>{String.raw`\mathbf{A}^T = \mathbf{A}`}</M>）：沿主对角线镜像对称，即任意位置都满足 <M>{String.raw`a_{ij} = a_{ji}`}</M>（例如 <M>{String.raw`\begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix}`}</M>）。
           </p>
           <p>
-            <strong>2. 正交矩阵（Orthogonal Matrix, <M>{String.raw`\mathbf{Q}^T\mathbf{Q} = \mathbf{I}`}</M>）：</strong>各列都是互相垂直、长度为 1 的单位向量，因此 <M>{String.raw`\mathbf{Q}^{-1} = \mathbf{Q}^T`}</M>。它在几何上就是<strong>刚体旋转或镜像</strong>——完全保持向量长度和夹角不变：
+            2. 正交矩阵（Orthogonal Matrix, <M>{String.raw`\mathbf{Q}^T\mathbf{Q} = \mathbf{I}`}</M>）：各列都是互相垂直、长度为 1 的单位向量，因此 <M>{String.raw`\mathbf{Q}^{-1} = \mathbf{Q}^T`}</M>。它在几何上就是<strong>刚体旋转或镜像</strong>——完全保持向量长度和夹角不变：
           </p>
           <MathBlock>{String.raw`\|\mathbf{Q}\mathbf{x}\|_2^2 = (\mathbf{Q}\mathbf{x})^T(\mathbf{Q}\mathbf{x}) = \mathbf{x}^T\underbrace{\mathbf{Q}^T\mathbf{Q}}_{\mathbf{I}}\mathbf{x} = \mathbf{x}^T\mathbf{x} = \|\mathbf{x}\|_2^2`}</MathBlock>
           <p>
-            <strong>3. 二次型（Quadratic Form）<M>{String.raw`\mathbf{x}^T\mathbf{A}\mathbf{x}`}</M> 到底是什么？</strong>
+            3. 二次型（Quadratic Form）<M>{String.raw`\mathbf{x}^T\mathbf{A}\mathbf{x}`}</M> 到底是什么？
             拿一个具体的 <M>{String.raw`2\times 2`}</M> 对称矩阵 <M>{String.raw`\mathbf{A} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}`}</M> 与向量 <M>{String.raw`\mathbf{x} = \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}`}</M> 实际乘开：
           </p>
           <MathBlock>{String.raw`\mathbf{x}^T\mathbf{A}\mathbf{x} = \begin{bmatrix} x_1 & x_2 \end{bmatrix}\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = 2x_1^2 + 2x_1 x_2 + 2x_2^2 = (x_1 + x_2)^2 + x_1^2 + x_2^2`}</MathBlock>
           <p>
-            结果是一个关于 <M>x_1, x_2</M> 的纯二次标量函数！因为右边是三个平方相加，只要 <M>{String.raw`\mathbf{x}\neq\mathbf{0}`}</M> 就<strong>严格大于 0</strong>——在三维空间画出高度 <M>{String.raw`z = \mathbf{x}^T\mathbf{A}\mathbf{x}`}</M>，它正好是一只<strong>开口向上的能量碗（唯一最低点在原点）</strong>，这就是<strong>正定（Positive Definite）</strong>的几何本质！
-            反观 <M>{String.raw`\mathbf{B} = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}`}</M>，展开为 <M>{String.raw`x_1^2 - x_2^2`}</M>，沿 <M>x_1</M> 方向向上翘、沿 <M>x_2</M> 方向向下弯，形成<strong>马鞍面（不定矩阵）</strong>。
+            结果是一个关于 <M>x_1, x_2</M> 的纯二次标量函数！因为右边是三个平方相加，只要 <M>{String.raw`\mathbf{x}\neq\mathbf{0}`}</M> 就<strong>严格大于 0</strong>——在三维空间画出高度 <M>{String.raw`z = \mathbf{x}^T\mathbf{A}\mathbf{x}`}</M>，它正好是一只开口向上的能量碗（唯一最低点在原点），这就是正定（Positive Definite）的几何本质！
+            反观 <M>{String.raw`\mathbf{B} = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}`}</M>，展开为 <M>{String.raw`x_1^2 - x_2^2`}</M>，沿 <M>x_1</M> 方向向上翘、沿 <M>x_2</M> 方向向下弯，形成马鞍面（不定矩阵）。
           </p>
         </PrereqBox>
 
@@ -309,13 +309,13 @@ export function Chapter4Blog() {
         >
           <ul className="qi-arrow-list">
             <li>
-              <strong>实对称矩阵（<M>{String.raw`\mathbf{A}^T = \mathbf{A}`}</M>）：</strong>三大核心性质——① 所有特征值必为<strong>实数</strong>；② 不同特征值对应的特征向量<strong>自动正交</strong>；③ 必存在正交矩阵 <M>{String.raw`\mathbf{Q}`}</M> 将其对角化为 <M>{String.raw`\mathbf{Q}^T \mathbf{A} \mathbf{Q} = \mathbf{\Lambda}`}</M>。
+              <strong>实对称矩阵（<M>{String.raw`\mathbf{A}^T = \mathbf{A}`}</M>）：</strong>三大核心性质——① 所有特征值必为实数；② 不同特征值对应的特征向量自动正交；③ 必存在正交矩阵 <M>{String.raw`\mathbf{Q}`}</M> 将其对角化为 <M>{String.raw`\mathbf{Q}^T \mathbf{A} \mathbf{Q} = \mathbf{\Lambda}`}</M>。
             </li>
             <li>
-              <strong>反对称矩阵（Skew-Symmetric, <M>{String.raw`\mathbf{W}^T = -\mathbf{W}`}</M>）：</strong>主对角元必全为 0，且对任意向量恒有 <M>{String.raw`\mathbf{x}^T \mathbf{W} \mathbf{x} = 0`}</M>（因为标量的转置等于自身：<M>{String.raw`\mathbf{x}^T \mathbf{W} \mathbf{x} = (\mathbf{x}^T \mathbf{W} \mathbf{x})^T = \mathbf{x}^T \mathbf{W}^T \mathbf{x} = -\mathbf{x}^T \mathbf{W} \mathbf{x}`}</M>）。因此，任意方阵可唯一拆为对称部与反对称部之和 <M>{String.raw`\mathbf{M} = \frac{\mathbf{M}+\mathbf{M}^T}{2} + \frac{\mathbf{M}-\mathbf{M}^T}{2}`}</M>，且二次型 <M>{String.raw`\mathbf{x}^T\mathbf{M}\mathbf{x}`}</M> <strong>仅由对称部决定</strong>。
+              反对称矩阵（Skew-Symmetric, <M>{String.raw`\mathbf{W}^T = -\mathbf{W}`}</M>）：主对角元必全为 0，且对任意向量恒有 <M>{String.raw`\mathbf{x}^T \mathbf{W} \mathbf{x} = 0`}</M>（因为标量的转置等于自身：<M>{String.raw`\mathbf{x}^T \mathbf{W} \mathbf{x} = (\mathbf{x}^T \mathbf{W} \mathbf{x})^T = \mathbf{x}^T \mathbf{W}^T \mathbf{x} = -\mathbf{x}^T \mathbf{W} \mathbf{x}`}</M>）。因此，任意方阵可唯一拆为对称部与反对称部之和 <M>{String.raw`\mathbf{M} = \frac{\mathbf{M}+\mathbf{M}^T}{2} + \frac{\mathbf{M}-\mathbf{M}^T}{2}`}</M>，且二次型 <M>{String.raw`\mathbf{x}^T\mathbf{M}\mathbf{x}`}</M> <strong>仅由对称部决定</strong>。
             </li>
             <li>
-              <strong><M>{String.raw`\mathbf{A}^T\mathbf{A}`}</M> 与 <M>{String.raw`\mathbf{A}\mathbf{A}^T`}</M> 恒对称半正定：</strong>对任意实矩阵 <M>{String.raw`\mathbf{A}`}</M>（含长方形矩阵），有 <M>{String.raw`\mathbf{x}^T(\mathbf{A}^T\mathbf{A})\mathbf{x} = \|\mathbf{A}\mathbf{x}\|_2^2 \ge 0`}</M>，所有特征值必满足 <M>{String.raw`\lambda_i \ge 0`}</M>；当且仅当 <M>{String.raw`\mathbf{A}`}</M> 列满秩（<M>{String.raw`\mathbf{A}\mathbf{x}=\mathbf{0} \iff \mathbf{x}=\mathbf{0}`}</M>）时，<M>{String.raw`\mathbf{A}^T\mathbf{A}`}</M> 严格<strong>对称正定（SPD）</strong>。
+              <strong><M>{String.raw`\mathbf{A}^T\mathbf{A}`}</M> 与 <M>{String.raw`\mathbf{A}\mathbf{A}^T`}</M> 恒对称半正定：</strong>对任意实矩阵 <M>{String.raw`\mathbf{A}`}</M>（含长方形矩阵），有 <M>{String.raw`\mathbf{x}^T(\mathbf{A}^T\mathbf{A})\mathbf{x} = \|\mathbf{A}\mathbf{x}\|_2^2 \ge 0`}</M>，所有特征值必满足 <M>{String.raw`\lambda_i \ge 0`}</M>；当且仅当 <M>{String.raw`\mathbf{A}`}</M> 列满秩（<M>{String.raw`\mathbf{A}\mathbf{x}=\mathbf{0} \iff \mathbf{x}=\mathbf{0}`}</M>）时，<M>{String.raw`\mathbf{A}^T\mathbf{A}`}</M> 严格对称正定（SPD）。
             </li>
           </ul>
         </ConceptCard>
@@ -326,9 +326,9 @@ export function Chapter4Blog() {
           </p>
           <p>
             ① <strong>能量定义：</strong>对一切非零 <M>{String.raw`\mathbf{x}\neq\mathbf{0}`}</M>，<M>{String.raw`\mathbf{x}^T \mathbf{A} \mathbf{x} > 0`}</M>（开口向上的严格凸能量碗）。<br />
-            ② <strong>特征值判据：</strong>所有特征值严格大于零（<M>{String.raw`\lambda_1, \dots, \lambda_n > 0`}</M>）。<em>（Assignment 1 Q5(4) 中最快捷。）</em><br />
-            ③ <strong>Sylvester 顺序主子式判据：</strong>左上角各阶子矩阵行列式均严格大于零（<M>{String.raw`\Delta_1, \Delta_2, \dots, \Delta_n > 0`}</M>）。<br />
-            ④ <strong>Cholesky 存在性：</strong>存在唯一主对角元全为正的下三角矩阵 <M>{String.raw`\mathbf{L}`}</M> 使 <M>{String.raw`\mathbf{A} = \mathbf{L}\mathbf{L}^T`}</M>（等价地，存在满秩矩阵 <M>{String.raw`\mathbf{N}`}</M> 使 <M>{String.raw`\mathbf{A} = \mathbf{N}^T\mathbf{N}`}</M>）。
+            ② 特征值判据：所有特征值严格大于零（<M>{String.raw`\lambda_1, \dots, \lambda_n > 0`}</M>）。<em>（Assignment 1 Q5(4) 中最快捷。）</em><br />
+            ③ Sylvester 顺序主子式判据：左上角各阶子矩阵行列式均严格大于零（<M>{String.raw`\Delta_1, \Delta_2, \dots, \Delta_n > 0`}</M>）。<br />
+            ④ Cholesky 存在性：存在唯一主对角元全为正的下三角矩阵 <M>{String.raw`\mathbf{L}`}</M> 使 <M>{String.raw`\mathbf{A} = \mathbf{L}\mathbf{L}^T`}</M>（等价地，存在满秩矩阵 <M>{String.raw`\mathbf{N}`}</M> 使 <M>{String.raw`\mathbf{A} = \mathbf{N}^T\mathbf{N}`}</M>）。
           </p>
         </BlogCallout>
 
@@ -423,10 +423,10 @@ export function Chapter4Blog() {
       >
         <Prose>
           <p>
-            回顾第 3 章的 <strong>Gram–Schmidt 正交化</strong>：我们将一组线性无关的列向量 <M>{String.raw`\mathbf{a}_1, \mathbf{a}_2, \dots, \mathbf{a}_n`}</M> 逐列扣除投影并单位化，得到标准正交基 <M>{String.raw`\mathbf{q}_1, \mathbf{q}_2, \dots, \mathbf{q}_n`}</M>。
+            回顾第 3 章的 Gram–Schmidt 正交化：我们将一组线性无关的列向量 <M>{String.raw`\mathbf{a}_1, \mathbf{a}_2, \dots, \mathbf{a}_n`}</M> 逐列扣除投影并单位化，得到标准正交基 <M>{String.raw`\mathbf{q}_1, \mathbf{q}_2, \dots, \mathbf{q}_n`}</M>。
           </p>
           <p>
-            反向写回原列向量：每个 <M>{String.raw`\mathbf{a}_k`}</M> 恰好只依赖前 <M>k</M> 根正交基 <M>{String.raw`\mathbf{q}_1, \dots, \mathbf{q}_k`}</M>，把系数按列拼成矩阵，天然出现一个<strong>上三角矩阵 <M>{String.raw`\mathbf{R}`}</M></strong>：
+            反向写回原列向量：每个 <M>{String.raw`\mathbf{a}_k`}</M> 恰好只依赖前 <M>k</M> 根正交基 <M>{String.raw`\mathbf{q}_1, \dots, \mathbf{q}_k`}</M>，把系数按列拼成矩阵，天然出现一个上三角矩阵 <M>{String.raw`\mathbf{R}`}</M>：
           </p>
           <MathBlock>{String.raw`\begin{aligned}
 \mathbf{a}_1 &= r_{11}\mathbf{q}_1 \\
@@ -541,7 +541,7 @@ export function Chapter4Blog() {
           <p>
             把 <M>{String.raw`\mathbf{A}^T\mathbf{A}`}</M> 的任意单位特征向量 <M>{String.raw`\mathbf{v}_i`}</M>（满足 <M>{String.raw`\mathbf{A}^T\mathbf{A}\mathbf{v}_i = \lambda_i\mathbf{v}_i,\;\|\mathbf{v}_i\|_2=1`}</M>）代入第 2 行，立得：
             <M>{String.raw`\lambda_i = \mathbf{v}_i^T(\mathbf{A}^T\mathbf{A})\mathbf{v}_i = \|\mathbf{A}\mathbf{v}_i\|_2^2 \ge 0`}</M>！
-            因此 <M>{String.raw`\mathbf{A}^T\mathbf{A}`}</M>（同理还有 <M>{String.raw`\mathbf{A}\mathbf{A}^T`}</M>）的每一个特征值都<strong>必然是实数且 <M>{String.raw`\ge 0`}</M></strong>，开根号取 <M>{String.raw`\sigma_i = \sqrt{\lambda_i}`}</M> 永远合法有效。
+            因此 <M>{String.raw`\mathbf{A}^T\mathbf{A}`}</M>（同理还有 <M>{String.raw`\mathbf{A}\mathbf{A}^T`}</M>）的每一个特征值都必然是实数且 <M>{String.raw`\ge 0`}</M>，开根号取 <M>{String.raw`\sigma_i = \sqrt{\lambda_i}`}</M> 永远合法有效。
           </p>
         </PrereqBox>
 
@@ -574,7 +574,7 @@ export function Chapter4Blog() {
           }
           right={
             <p>
-              <strong>不一定存在</strong>（L4P2 P19–P20）。充要条件是 <M>A</M> 恰好拥有 <strong><M>n</M> 个线性无关的特征向量</strong>（即每个重特征值的几何重数等于代数重数），且列基矩阵 <M>P</M> 一般不正交。
+              <strong>不一定存在</strong>（L4P2 P19–P20）。充要条件是 <M>A</M> 恰好拥有 <M>n</M> 个线性无关的特征向量（即每个重特征值的几何重数等于代数重数），且列基矩阵 <M>P</M> 一般不正交。
             </p>
           }
         />
@@ -717,7 +717,7 @@ export function Chapter4Blog() {
                 title: '求单位正交特征向量，拼出 V（代入公式时记得转置 Vᵀ）',
                 body: (
                   <p>
-                    求 <M>{String.raw`A^T A`}</M> 对应各 <M>{String.raw`\lambda_i`}</M> 的单位正交特征向量 <M>{String.raw`\mathbf{v}_1,\dots,\mathbf{v}_n`}</M>（若遇重特征值，在特征子空间内做 Gram–Schmidt 正交化），按列拼成 <M>V</M>；写出 <M>{String.raw`U\Sigma V^T`}</M> 时务必写<strong>转置 <M>{String.raw`V^T`}</M></strong>。
+                    求 <M>{String.raw`A^T A`}</M> 对应各 <M>{String.raw`\lambda_i`}</M> 的单位正交特征向量 <M>{String.raw`\mathbf{v}_1,\dots,\mathbf{v}_n`}</M>（若遇重特征值，在特征子空间内做 Gram–Schmidt 正交化），按列拼成 <M>V</M>；写出 <M>{String.raw`U\Sigma V^T`}</M> 时务必写转置 <M>{String.raw`V^T`}</M>。
                   </p>
                 ),
               },
@@ -743,18 +743,18 @@ export function Chapter4Blog() {
 
         <BlogCallout kind="pitfall" title="重要概念辨析（含 Lecture 4 Part 2 P26 & P28 两处勘误与陷阱）">
           <p>
-            <strong>① Full SVD vs Compact (Thin) SVD：</strong>Full SVD 中 <M>U</M> 为 <M>{String.raw`m\times m`}</M>、<M>{String.raw`\Sigma`}</M> 为 <M>{String.raw`m\times n`}</M>、<M>V</M> 为 <M>{String.raw`n\times n`}</M>；Compact SVD 仅保留非零奇异值对应的前 <M>r</M> 列，尺寸缩为 <M>{String.raw`U_r(m\times r)\,\Sigma_r(r\times r)\,V_r^T(r\times n)`}</M>。两者乘积完全相等，<strong>考试建议写出 Full SVD（把零特征值对应的 <M>{String.raw`\mathbf{u}_k`}</M> 补齐），表述最完整。</strong>
+            ① Full SVD vs Compact (Thin) SVD：Full SVD 中 <M>U</M> 为 <M>{String.raw`m\times m`}</M>、<M>{String.raw`\Sigma`}</M> 为 <M>{String.raw`m\times n`}</M>、<M>V</M> 为 <M>{String.raw`n\times n`}</M>；Compact SVD 仅保留非零奇异值对应的前 <M>r</M> 列，尺寸缩为 <M>{String.raw`U_r(m\times r)\,\Sigma_r(r\times r)\,V_r^T(r\times n)`}</M>。两者乘积完全相等，考试建议写出 Full SVD（把零特征值对应的 <M>{String.raw`\mathbf{u}_k`}</M> 补齐），表述最完整。
           </p>
           <p>
             <strong>② 课件 P26 严谨澄清：</strong>原课件 P26 曾简写过 “only SPD matrices have spectral decomposition” 和 “Spectral(<M>{String.raw`\lambda_i`}</M>) = SVD(<M>{String.raw`\sigma_i^2`}</M>)”。严格准确的关系应为：
           </p>
           <p>
             • <strong>所有实对称矩阵</strong>（即使特征值有负或零）都存在谱分解 <M>{String.raw`S = Q\Lambda Q^T`}</M>；<br />
-            • 当 <M>S</M> 为 <strong>SPD（对称正定）</strong>时，<M>S</M> 自身的特征值与奇异值直接相等：<M>{String.raw`\sigma_i(S) = \lambda_i(S) > 0`}</M> 且 <M>{String.raw`U = V = Q`}</M>；<br />
+            • 当 <M>S</M> 为 SPD（对称正定）时，<M>S</M> 自身的特征值与奇异值直接相等：<M>{String.raw`\sigma_i(S) = \lambda_i(S) > 0`}</M> 且 <M>{String.raw`U = V = Q`}</M>；<br />
             • 对任意矩阵 <M>A</M>，是 <M>{String.raw`A^T A`}</M> 的特征值等于 <M>A</M> 奇异值的平方：<M>{String.raw`\lambda_i(A^T A) = \sigma_i(A)^2`}</M>。
           </p>
           <p>
-            <strong>③ 课件 P28 符号与降序陷阱：</strong>矩阵 <M>{String.raw`A = \begin{bmatrix}2&0\\0&-3\\0&0\end{bmatrix}`}</M> 的奇异值<strong>不是</strong> <M>(2, -3)</M>！奇异值必须非负且降序，因此是 <M>{String.raw`\sigma_1 = 3,\; \sigma_2 = 2`}</M>，负号与列序交换均被吸收进正交阵 <M>U, V</M>：
+            <strong>③ 课件 P28 符号与降序陷阱：</strong>矩阵 <M>{String.raw`A = \begin{bmatrix}2&0\\0&-3\\0&0\end{bmatrix}`}</M> 的奇异值不是 <M>(2, -3)</M>！奇异值必须非负且降序，因此是 <M>{String.raw`\sigma_1 = 3,\; \sigma_2 = 2`}</M>，负号与列序交换均被吸收进正交阵 <M>U, V</M>：
           </p>
           <MathBlock>{String.raw`\begin{bmatrix}2&0\\0&-3\\0&0\end{bmatrix} = \begin{bmatrix}0&1&0\\-1&0&0\\0&0&1\end{bmatrix} \begin{bmatrix}3&0\\0&2\\0&0\end{bmatrix} \begin{bmatrix}0&1\\1&0\end{bmatrix}^T`}</MathBlock>
         </BlogCallout>
@@ -788,16 +788,16 @@ export function Chapter4Blog() {
               </p>
               <p>
                 <strong>(1) [10 pts]</strong> Compute the eigenvalues and eigenvectors of <M>{String.raw`A^T A`}</M> and <M>{String.raw`A A^T`}</M>.<br />
-                <strong>(2) [2 pts]</strong> Compute the singular values of <M>A</M>.<br />
-                <strong>(3) [8 pts]</strong> Write the Singular Value Decomposition (SVD) of <M>A</M> in two forms: matrix form <M>{String.raw`A = U \Sigma V^T`}</M> and the sum of rank-one matrices.<br />
-                <strong>(4) [8 pts]</strong> Determine whether <M>{String.raw`A^T A`}</M> is a positive definite matrix, provide its spectral decomposition, and briefly explain the similarities and differences between spectral decomposition and SVD.<br />
-                <strong>(5) [12 pts]</strong> Give at least 3 applications of SVD in robotics or AI (briefly describe each).
+                (2) [2 pts] Compute the singular values of <M>A</M>.<br />
+                (3) [8 pts] Write the Singular Value Decomposition (SVD) of <M>A</M> in two forms: matrix form <M>{String.raw`A = U \Sigma V^T`}</M> and the sum of rank-one matrices.<br />
+                (4) [8 pts] Determine whether <M>{String.raw`A^T A`}</M> is a positive definite matrix, provide its spectral decomposition, and briefly explain the similarities and differences between spectral decomposition and SVD.<br />
+                (5) [12 pts] Give at least 3 applications of SVD in robotics or AI (briefly describe each).
               </p>
             </div>
           }
           thinking={
             <p>
-              严格按「SVD 五步标准流程」推进：先算尺寸更小的 <M>{String.raw`2\times 2`}</M> 对称阵 <M>{String.raw`A^T A`}</M>，快速解出 <M>{String.raw`\lambda_1=6,\;\lambda_2=4`}</M> 与 <M>{String.raw`\mathbf{v}_1,\mathbf{v}_2`}</M>；随后<strong>不必展开 3×3 三次方程硬解 <M>{String.raw`AA^T`}</M> 的前两个特征向量</strong>，直接用 <M>{String.raw`\mathbf{u}_i = \frac{1}{\sigma_i} A \mathbf{v}_i`}</M> 一举两得——既得到 <M>{String.raw`AA^T`}</M> 对应 6 和 4 的单位特征向量，又严格锁死 SVD 正负号。最后因 <M>{String.raw`\operatorname{rank}(AA^T) \le 2 < 3`}</M>，第三个特征值必为 <M>{String.raw`\lambda_3 = 0`}</M>，求出同时垂直于 <M>{String.raw`\mathbf{u}_1, \mathbf{u}_2`}</M> 的单位向量 <M>{String.raw`\mathbf{u}_3`}</M> 即可。
+              严格按「SVD 五步标准流程」推进：先算尺寸更小的 <M>{String.raw`2\times 2`}</M> 对称阵 <M>{String.raw`A^T A`}</M>，快速解出 <M>{String.raw`\lambda_1=6,\;\lambda_2=4`}</M> 与 <M>{String.raw`\mathbf{v}_1,\mathbf{v}_2`}</M>；随后不必展开 3×3 三次方程硬解 <M>{String.raw`AA^T`}</M> 的前两个特征向量，直接用 <M>{String.raw`\mathbf{u}_i = \frac{1}{\sigma_i} A \mathbf{v}_i`}</M> 一举两得——既得到 <M>{String.raw`AA^T`}</M> 对应 6 和 4 的单位特征向量，又严格锁死 SVD 正负号。最后因 <M>{String.raw`\operatorname{rank}(AA^T) \le 2 < 3`}</M>，第三个特征值必为 <M>{String.raw`\lambda_3 = 0`}</M>，求出同时垂直于 <M>{String.raw`\mathbf{u}_1, \mathbf{u}_2`}</M> 的单位向量 <M>{String.raw`\mathbf{u}_3`}</M> 即可。
             </p>
           }
           solution={
@@ -824,7 +824,7 @@ export function Chapter4Blog() {
                       </p>
                       <MathBlock>{String.raw`\lambda_1 = 6,\qquad \lambda_2 = 4,\qquad \lambda_3 = 0`}</MathBlock>
                       <p>
-                        利用 <M>{String.raw`\mathbf{u}_i = \frac{1}{\sigma_i} A \mathbf{v}_i`}</M>（其中 <M>{String.raw`\sigma_1 = \sqrt{6},\;\sigma_2 = 2`}</M>）求出前两个单位特征向量，<strong>确保符号与 <M>{String.raw`\mathbf{v}_i`}</M> 严格配对</strong>：
+                        利用 <M>{String.raw`\mathbf{u}_i = \frac{1}{\sigma_i} A \mathbf{v}_i`}</M>（其中 <M>{String.raw`\sigma_1 = \sqrt{6},\;\sigma_2 = 2`}</M>）求出前两个单位特征向量，确保符号与 <M>{String.raw`\mathbf{v}_i`}</M> 严格配对：
                       </p>
                       <MathBlock>{String.raw`\begin{aligned}
 \mathbf{u}_1 &= \frac{1}{\sqrt{6}} \begin{bmatrix}2&0\\0&2\\1&1\end{bmatrix} \frac{1}{\sqrt{2}}\begin{bmatrix}1\\1\end{bmatrix} = \frac{1}{\sqrt{12}}\begin{bmatrix}2\\2\\2\end{bmatrix} = \frac{1}{\sqrt{3}}\begin{bmatrix}1\\1\\1\end{bmatrix} \\
@@ -847,11 +847,11 @@ export function Chapter4Blog() {
                   title: '(3) [8 pts] 写出 A 的两种 SVD 形式（矩阵形式 + 秩 1 矩阵之和）',
                   body: (
                     <>
-                      <p><strong>形式一 · 矩阵形式（Full SVD <M>{String.raw`A = U \Sigma V^T`}</M>）：</strong></p>
+                      <p>形式一 · 矩阵形式（Full SVD <M>{String.raw`A = U \Sigma V^T`}</M>）：</p>
                       <MathBlock>{String.raw`A = U \Sigma V^T = \begin{bmatrix} \tfrac{1}{\sqrt{3}} & \tfrac{1}{\sqrt{2}} & \tfrac{1}{\sqrt{6}} \\ \tfrac{1}{\sqrt{3}} & -\tfrac{1}{\sqrt{2}} & \tfrac{1}{\sqrt{6}} \\ \tfrac{1}{\sqrt{3}} & 0 & -\tfrac{2}{\sqrt{6}} \end{bmatrix} \begin{bmatrix} \sqrt{6} & 0 \\ 0 & 2 \\ 0 & 0 \end{bmatrix} \begin{bmatrix} \tfrac{1}{\sqrt{2}} & \tfrac{1}{\sqrt{2}} \\ \tfrac{1}{\sqrt{2}} & -\tfrac{1}{\sqrt{2}} \end{bmatrix}`}</MathBlock>
                       <p><em>（注：Compact SVD 删去 <M>U</M> 的第 3 列和 <M>{String.raw`\Sigma`}</M> 的第 3 零行，结果等价；写出 Full SVD 最完整。）</em></p>
 
-                      <p><strong>形式二 · 秩 1 矩阵之和（Sum of Rank-One Matrices）：</strong></p>
+                      <p>形式二 · 秩 1 矩阵之和（Sum of Rank-One Matrices）：</p>
                       <MathBlock>{String.raw`\begin{aligned}
 A &= \sigma_1 \mathbf{u}_1 \mathbf{v}_1^T + \sigma_2 \mathbf{u}_2 \mathbf{v}_2^T \\
   &= \sqrt{6}\left(\frac{1}{\sqrt{3}}\begin{bmatrix}1\\1\\1\end{bmatrix}\right)\left(\frac{1}{\sqrt{2}}\begin{bmatrix}1 & 1\end{bmatrix}\right) + 2\left(\frac{1}{\sqrt{2}}\begin{bmatrix}1\\-1\\0\end{bmatrix}\right)\left(\frac{1}{\sqrt{2}}\begin{bmatrix}1 & -1\end{bmatrix}\right) \\
@@ -865,17 +865,17 @@ A &= \sigma_1 \mathbf{u}_1 \mathbf{v}_1^T + \sigma_2 \mathbf{u}_2 \mathbf{v}_2^T
                   body: (
                     <>
                       <p>
-                        • <strong>正定性判定：</strong><M>{String.raw`A^T A = \begin{bmatrix}5&1\\1&5\end{bmatrix}`}</M> 是实对称矩阵，且全部特征值 <M>{String.raw`\lambda_1 = 6 > 0,\; \lambda_2 = 4 > 0`}</M>（亦可验顺序主子式 <M>{String.raw`\Delta_1=5>0,\; \Delta_2=24>0`}</M>，或由 <M>A</M> 列满秩推得 <M>{String.raw`\mathbf{x}^T A^T A \mathbf{x} = \|A\mathbf{x}\|_2^2 > 0\;(\forall \mathbf{x}\neq\mathbf{0})`}</M>）→ <strong><M>{String.raw`A^T A`}</M> 是对称正定矩阵（Positive Definite）✓</strong>。
+                        • <strong>正定性判定：</strong><M>{String.raw`A^T A = \begin{bmatrix}5&1\\1&5\end{bmatrix}`}</M> 是实对称矩阵，且全部特征值 <M>{String.raw`\lambda_1 = 6 > 0,\; \lambda_2 = 4 > 0`}</M>（亦可验顺序主子式 <M>{String.raw`\Delta_1=5>0,\; \Delta_2=24>0`}</M>，或由 <M>A</M> 列满秩推得 <M>{String.raw`\mathbf{x}^T A^T A \mathbf{x} = \|A\mathbf{x}\|_2^2 > 0\;(\forall \mathbf{x}\neq\mathbf{0})`}</M>）→ <M>{String.raw`A^T A`}</M> 是对称正定矩阵（Positive Definite）✓。
                       </p>
-                      <p><strong>• <M>{String.raw`A^T A`}</M> 的谱分解（矩阵式 + 秩 1 外积和）：</strong></p>
+                      <p>• <M>{String.raw`A^T A`}</M> 的谱分解（矩阵式 + 秩 1 外积和）：</p>
                       <MathBlock>{String.raw`A^T A = V \Lambda V^T = \begin{bmatrix}\tfrac{1}{\sqrt{2}} & \tfrac{1}{\sqrt{2}} \\ \tfrac{1}{\sqrt{2}} & -\tfrac{1}{\sqrt{2}}\end{bmatrix} \begin{bmatrix}6 & 0 \\ 0 & 4\end{bmatrix} \begin{bmatrix}\tfrac{1}{\sqrt{2}} & \tfrac{1}{\sqrt{2}} \\ \tfrac{1}{\sqrt{2}} & -\tfrac{1}{\sqrt{2}}\end{bmatrix} = 6\,\mathbf{v}_1\mathbf{v}_1^T + 4\,\mathbf{v}_2\mathbf{v}_2^T = \begin{bmatrix}3&3\\3&3\end{bmatrix} + \begin{bmatrix}2&-2\\-2&2\end{bmatrix}`}</MathBlock>
-                      <p><strong>• 谱分解（Spectral Decomposition）与 SVD 的异同（考场英文参考要点）：</strong></p>
+                      <p>• 谱分解（Spectral Decomposition）与 SVD 的异同（考场英文参考要点）：</p>
                       <ul className="qi-arrow-list">
                         <li>
                           <strong>Similarities（相同点）：</strong>Both factorize a matrix into orthogonal transformations and a diagonal scaling matrix, and both can be expanded as a weighted sum of rank-one outer products (<M>{String.raw`\sum \lambda_i \mathbf{q}_i \mathbf{q}_i^T`}</M> vs <M>{String.raw`\sum \sigma_i \mathbf{u}_i \mathbf{v}_i^T`}</M>).
                         </li>
                         <li>
-                          <strong>Differences（不同点）：</strong>① <em>Applicability</em>: Spectral decomposition only applies to square symmetric (or normal) matrices, whereas SVD exists for <strong>any</strong> rectangular <M>{String.raw`m\times n`}</M> matrix. ② <em>Bases</em>: Spectral decomposition uses a <strong>single</strong> orthonormal basis <M>Q</M> (<M>{String.raw`Q\Lambda Q^T`}</M>), while SVD uses <strong>two</strong> potentially different orthonormal bases <M>U</M> (output space) and <M>V</M> (input space). ③ <em>Scaling values</em>: Eigenvalues <M>{String.raw`\lambda_i \in \mathbb{R}`}</M> can be negative or zero, whereas singular values <M>{String.raw`\sigma_i \ge 0`}</M> are always real, non-negative, and ordered descending. ④ <em>Connection</em>: When a matrix is symmetric positive semi-definite (e.g., <M>{String.raw`A^T A`}</M>), its spectral decomposition and SVD coincide (<M>{String.raw`U=V=Q,\; \sigma_i=\lambda_i`}</M>).
+                          <strong>Differences（不同点）：</strong>① <em>Applicability</em>: Spectral decomposition only applies to square symmetric (or normal) matrices, whereas SVD exists for any rectangular <M>{String.raw`m\times n`}</M> matrix. ② <em>Bases</em>: Spectral decomposition uses a single orthonormal basis <M>Q</M> (<M>{String.raw`Q\Lambda Q^T`}</M>), while SVD uses two potentially different orthonormal bases <M>U</M> (output space) and <M>V</M> (input space). ③ <em>Scaling values</em>: Eigenvalues <M>{String.raw`\lambda_i \in \mathbb{R}`}</M> can be negative or zero, whereas singular values <M>{String.raw`\sigma_i \ge 0`}</M> are always real, non-negative, and ordered descending. ④ <em>Connection</em>: When a matrix is symmetric positive semi-definite (e.g., <M>{String.raw`A^T A`}</M>), its spectral decomposition and SVD coincide (<M>{String.raw`U=V=Q,\; \sigma_i=\lambda_i`}</M>).
                         </li>
                       </ul>
                     </>
@@ -886,16 +886,16 @@ A &= \sigma_1 \mathbf{u}_1 \mathbf{v}_1^T + \sigma_2 \mathbf{u}_2 \mathbf{v}_2^T
                   body: (
                     <ul className="qi-arrow-list">
                       <li>
-                        <strong>1. Moore–Penrose Pseudoinverse &amp; Numerical Inverse Kinematics（伪逆与机械臂逆运动学防奇异）：</strong>For a redundant or singular manipulator Jacobian <M>{String.raw`J = U\Sigma V^T`}</M>, SVD computes the pseudoinverse <M>{String.raw`J^+ = V\Sigma^+ U^T`}</M> to solve <M>{String.raw`\dot{\mathbf{q}} = J^+ \dot{\mathbf{x}}`}</M> with minimum joint-velocity norm. By damping or truncating tiny singular values <M>{String.raw`\sigma_i \approx 0`}</M>, robots avoid unbounded joint velocity spikes near kinematic singularities.
+                        1. Moore–Penrose Pseudoinverse &amp; Numerical Inverse Kinematics（伪逆与机械臂逆运动学防奇异）：For a redundant or singular manipulator Jacobian <M>{String.raw`J = U\Sigma V^T`}</M>, SVD computes the pseudoinverse <M>{String.raw`J^+ = V\Sigma^+ U^T`}</M> to solve <M>{String.raw`\dot{\mathbf{q}} = J^+ \dot{\mathbf{x}}`}</M> with minimum joint-velocity norm. By damping or truncating tiny singular values <M>{String.raw`\sigma_i \approx 0`}</M>, robots avoid unbounded joint velocity spikes near kinematic singularities.
                       </li>
                       <li>
-                        <strong>2. 3D Point-Cloud Registration / ICP &amp; Kabsch Algorithm（3D 点云配准与机器人 SLAM 位姿估计）：</strong>In LiDAR/RGB-D SLAM, aligning two point clouds requires solving the orthogonal Procrustes problem <M>{String.raw`\min_{R\in SO(3)} \sum \|R\mathbf{p}_i + \mathbf{t} - \mathbf{q}_i\|_2^2`}</M>. Taking the SVD of the cross-covariance matrix <M>{String.raw`H = U\Sigma V^T`}</M> directly yields the closed-form optimal rotation matrix <M>{String.raw`R^* = V\operatorname{diag}(1,1,\det(VU^T))U^T`}</M>.
+                        2. 3D Point-Cloud Registration / ICP &amp; Kabsch Algorithm（3D 点云配准与机器人 SLAM 位姿估计）：In LiDAR/RGB-D SLAM, aligning two point clouds requires solving the orthogonal Procrustes problem <M>{String.raw`\min_{R\in SO(3)} \sum \|R\mathbf{p}_i + \mathbf{t} - \mathbf{q}_i\|_2^2`}</M>. Taking the SVD of the cross-covariance matrix <M>{String.raw`H = U\Sigma V^T`}</M> directly yields the closed-form optimal rotation matrix <M>{String.raw`R^* = V\operatorname{diag}(1,1,\det(VU^T))U^T`}</M>.
                       </li>
                       <li>
-                        <strong>3. PCA, Dimensionality Reduction &amp; Low-Rank Compression（主成分分析与图像/视觉特征压缩）：</strong>Applying SVD to a centered data matrix <M>X</M> directly extracts principal directions (columns of <M>V</M>) without forming the ill-conditioned covariance matrix <M>{String.raw`X^T X`}</M>. Keeping only the top-<M>k</M> singular triplets <M>{String.raw`A_k = \sum_{i=1}^k \sigma_i \mathbf{u}_i \mathbf{v}_i^T`}</M> gives the optimal rank-<M>k</M> compression for images, robot trajectories, and neural network weight compression (e.g., LoRA).
+                        3. PCA, Dimensionality Reduction &amp; Low-Rank Compression（主成分分析与图像/视觉特征压缩）：Applying SVD to a centered data matrix <M>X</M> directly extracts principal directions (columns of <M>V</M>) without forming the ill-conditioned covariance matrix <M>{String.raw`X^T X`}</M>. Keeping only the top-<M>k</M> singular triplets <M>{String.raw`A_k = \sum_{i=1}^k \sigma_i \mathbf{u}_i \mathbf{v}_i^T`}</M> gives the optimal rank-<M>k</M> compression for images, robot trajectories, and neural network weight compression (e.g., LoRA).
                       </li>
                       <li>
-                        <strong>4. Sensor Denoising &amp; Signal Filtering（传感器去噪与推荐系统矩阵补全）：</strong>In noisy robotics perception or recommender systems, true physical structure lives in a low-rank subspace captured by large singular values, while random noise spreads across small singular values. Truncating small <M>{String.raw`\sigma_i`}</M> cleanly filters noise while preserving dominant geometry.
+                        4. Sensor Denoising &amp; Signal Filtering（传感器去噪与推荐系统矩阵补全）：In noisy robotics perception or recommender systems, true physical structure lives in a low-rank subspace captured by large singular values, while random noise spreads across small singular values. Truncating small <M>{String.raw`\sigma_i`}</M> cleanly filters noise while preserving dominant geometry.
                       </li>
                     </ul>
                   ),
@@ -956,12 +956,12 @@ A &= \sigma_1 \mathbf{u}_1 \mathbf{v}_1^T + \sigma_2 \mathbf{u}_2 \mathbf{v}_2^T
           rightLabel="下一章衔接"
           left={
             <p>
-              至此前 4 章已完整覆盖 <strong>Assignment 1 全部 100 分</strong>（Q1–Q4 共 60 分 + 本章压轴 Q5 共 40 分），所有线性代数基础工具全部备齐。
+              至此前 4 章已完整覆盖 Assignment 1 全部 100 分（Q1–Q4 共 60 分 + 本章压轴 Q5 共 40 分），所有线性代数基础工具全部备齐。
             </p>
           }
           right={
             <p>
-              从<strong>第 5 章 · 刚体位姿与标准 DH 正运动学</strong>起，正式把正交矩阵和矩阵连乘投入三维机器人学，推导机械臂末端执行器的精确 3D 位姿。
+              从第 5 章 · 刚体位姿与标准 DH 正运动学起，正式把正交矩阵和矩阵连乘投入三维机器人学，推导机械臂末端执行器的精确 3D 位姿。
             </p>
           }
         />

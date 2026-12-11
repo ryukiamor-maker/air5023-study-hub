@@ -62,11 +62,11 @@ export function Chapter8Blog() {
         <Prose>
           <p>
             先把机器人里最容易混淆的两个词分清楚（Lecture 8 Part 1 P3–P4）：
-            <strong>规划（Planning）</strong>负责回答“应该去哪儿、怎么走”（输出期望位姿、速度、加速度轨迹{' '}
-            <M>{String.raw`q_d(t),\, \dot{q}_d(t),\, \ddot{q}_d(t)`}</M>）；而<strong>控制（Control）</strong>负责回答“电机现在该施加多大的力或力矩，才能在风吹、摩擦、负载变化下真正按规划走完”。
+            规划（Planning）负责回答“应该去哪儿、怎么走”（输出期望位姿、速度、加速度轨迹{' '}
+            <M>{String.raw`q_d(t),\, \dot{q}_d(t),\, \ddot{q}_d(t)`}</M>）；而控制（Control）负责回答“电机现在该施加多大的力或力矩，才能在风吹、摩擦、负载变化下真正按规划走完”。
           </p>
           <p>
-            实现控制有两条截然不同的路线（P9）：<strong>开环控制（Open-Loop）</strong>像蒙着眼睛按固定时间踩油门——没有任何传感器反馈，一旦遇到斜坡或负载变重就会永久跑偏；<strong>闭环反馈控制（Closed-Loop Feedback）</strong>则像睁开眼睛开车——实时测量当前输出，算出与目标的<strong>误差</strong>{' '}
+            实现控制有两条截然不同的路线（P9）：开环控制（Open-Loop）像蒙着眼睛按固定时间踩油门——没有任何传感器反馈，一旦遇到斜坡或负载变重就会永久跑偏；闭环反馈控制（Closed-Loop Feedback）则像睁开眼睛开车——实时测量当前输出，算出与目标的<strong>误差</strong>{' '}
             <M>{String.raw`e(t) = x_d(t) - x(t)`}</M>，再由控制器根据误差不断修正发力，直到把误差压成 0！
           </p>
         </Prose>
@@ -199,22 +199,22 @@ export function Chapter8Blog() {
 
         <Prose>
           <p>
-            用数学语言概括，<strong>控制论的核心只有 4 步</strong>（Lecture 8 Part 1 P10）：① 用微分方程给系统动力学建模；② 设计控制律改写原微分方程的结构；③ 让闭环<strong>误差方程</strong>按照我们想要的规律迅速归零；④ 机器人自然呈现期望行为。
+            用数学语言概括，控制论的核心只有 4 步（Lecture 8 Part 1 P10）：① 用微分方程给系统动力学建模；② 设计控制律改写原微分方程的结构；③ 让闭环<strong>误差方程</strong>按照我们想要的规律迅速归零；④ 机器人自然呈现期望行为。
           </p>
           <p>
-            <strong>第一个经典落地例子：视觉伺服（Visual Servo Control, L8P1 P12–P15）</strong>——把相机装在 6 自由度机械臂末端（Eye-in-Hand），用图像反馈直接驱动机械臂对准目标！机器人领域通常分两种范式：
+            第一个经典落地例子：视觉伺服（Visual Servo Control, L8P1 P12–P15）——把相机装在 6 自由度机械臂末端（Eye-in-Hand），用图像反馈直接驱动机械臂对准目标！机器人领域通常分两种范式：
           </p>
           <ul className="qi-arrow-list">
             <li>
-              <strong>IBVS（Image-Based Visual Servoing，基于图像的视觉伺服）：</strong>直接在 2D 像素特征空间定义误差{' '}
+              IBVS（Image-Based Visual Servoing，基于图像的视觉伺服）：直接在 2D 像素特征空间定义误差{' '}
               <M>{String.raw`\mathbf{e}(t) = \mathbf{s}(t) - \mathbf{s}^*`}</M>（比如目标四个角点在画面里的像素坐标差），无需精确重建 3D 模型，对相机标定误差鲁棒。
             </li>
             <li>
-              <strong>PBVS（Position-Based Visual Servoing，基于位置的视觉伺服）：</strong>先从图像反算目标的 3D 位置与姿态（Pose），再在 3D 笛卡尔空间算误差，相机轨迹更笔直，但高度依赖相机内参和物体 3D 模型精度。
+              PBVS（Position-Based Visual Servoing，基于位置的视觉伺服）：先从图像反算目标的 3D 位置与姿态（Pose），再在 3D 笛卡尔空间算误差，相机轨迹更笔直，但高度依赖相机内参和物体 3D 模型精度。
             </li>
           </ul>
           <p>
-            不管是 IBVS 还是 PBVS，只要已知图像特征变化率 <M>{String.raw`\dot{\mathbf{s}}`}</M> 与相机空间速度（线速度 + 角速度 6 维旋量）<M>{String.raw`\mathbf{v}_c`}</M> 之间的<strong>特征雅可比矩阵（Interaction Matrix / Image Jacobian）<M>{String.raw`\mathbf{L}`}</M></strong>，就能 3 行导出经典的<strong>比例速度控制律</strong>（假设目标静止，<M>{String.raw`\dot{\mathbf{s}}^* = \mathbf{0}`}</M>）：
+            不管是 IBVS 还是 PBVS，只要已知图像特征变化率 <M>{String.raw`\dot{\mathbf{s}}`}</M> 与相机空间速度（线速度 + 角速度 6 维旋量）<M>{String.raw`\mathbf{v}_c`}</M> 之间的特征雅可比矩阵（Interaction Matrix / Image Jacobian）<M>{String.raw`\mathbf{L}`}</M>，就能 3 行导出经典的<strong>比例速度控制律</strong>（假设目标静止，<M>{String.raw`\dot{\mathbf{s}}^* = \mathbf{0}`}</M>）：
           </p>
           <MathBlock label="VISUAL SERVOING VELOCITY CONTROL LAW (L8P1 P13–P15)">{String.raw`\mathbf{e}(t) = \mathbf{s}(t) - \mathbf{s}^* \;\implies\; \dot{\mathbf{e}} = \dot{\mathbf{s}} = \mathbf{L}\mathbf{v}_c`}</MathBlock>
           <p>
@@ -297,18 +297,18 @@ export function Chapter8Blog() {
             <strong>常微分方程（ODE）</strong>不是求一个具体数字，而是求一条随时间变化的未知曲线 <M>x(t)</M>，方程给出了位置 <M>x</M>、速度 <M>{String.raw`\dot{x}=\frac{dx}{dt}`}</M> 与加速度 <M>{String.raw`\ddot{x}=\frac{d^2x}{dt^2}`}</M> 之间必须时刻遵守的约束关系（例如牛顿第二定律 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M>）。
           </p>
           <p>
-            <strong>为什么猜指数解 <M>{String.raw`x(t) = e^{st}`}</M>？</strong>指数函数有一个独一无二的求导性质——每求一次导，只是在前面乘一个常数 <M>s</M>：
+            为什么猜指数解 <M>{String.raw`x(t) = e^{st}`}</M>？指数函数有一个独一无二的求导性质——每求一次导，只是在前面乘一个常数 <M>s</M>：
           </p>
           <MathBlock>{String.raw`\frac{d}{dt}e^{st} = s\,e^{st}, \qquad \frac{d^2}{dt^2}e^{st} = s^2 e^{st}`}</MathBlock>
           <p>
             把它代进 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M>，提公因式得 <M>{String.raw`(ms^2 + bs + k)e^{st} = 0`}</M>。因为指数项 <M>{String.raw`e^{st}`}</M> 永远不为 0，直接约去后，微分方程瞬间化为初中就会解的<strong>一元二次特征方程</strong> <M>{String.raw`ms^2 + bs + k = 0`}</M>！
           </p>
           <p>
-            <strong>当根是复数 <M>{String.raw`s = \sigma + j\omega`}</M> 时，曲线长什么样？</strong>借助<strong>欧拉公式（Euler&apos;s Formula）</strong>展开：
+            当根是复数 <M>{String.raw`s = \sigma + j\omega`}</M> 时，曲线长什么样？借助欧拉公式（Euler&apos;s Formula）展开：
           </p>
           <MathBlock>{String.raw`e^{st} = e^{(\sigma + j\omega)t} = e^{\sigma t}\cdot e^{j\omega t} = \underbrace{e^{\sigma t}}_{\text{包络振幅}}\bigl(\underbrace{\cos\omega t + j\sin\omega t}_{\text{等幅振荡}}\bigr)`}</MathBlock>
           <p>
-            一目了然：<strong>实部 <M>{String.raw`\sigma = \operatorname{Re}(s)`}</M></strong> 决定包络线的生死——<M>{String.raw`\sigma < 0`}</M> 时指数衰减归零，<M>{String.raw`\sigma > 0`}</M> 时指数发散爆炸；而<strong>虚部 <M>{String.raw`\omega = \operatorname{Im}(s)`}</M></strong> 藏在正余弦里，只决定来回振荡的快慢，本身绝不会让振幅无限放大。
+            一目了然：实部 <M>{String.raw`\sigma = \operatorname{Re}(s)`}</M> 决定包络线的生死——<M>{String.raw`\sigma < 0`}</M> 时指数衰减归零，<M>{String.raw`\sigma > 0`}</M> 时指数发散爆炸；而虚部 <M>{String.raw`\omega = \operatorname{Im}(s)`}</M> 藏在正余弦里，只决定来回振荡的快慢，本身绝不会让振幅无限放大。
           </p>
         </PrereqBox>
 
@@ -318,7 +318,7 @@ export function Chapter8Blog() {
           </p>
           <MathBlock label="SECOND-ORDER LINEAR SYSTEM & STANDARD FORM">{String.raw`m\ddot{x} + b\dot{x} + kx = 0 \;\iff\; \ddot{x} + \underbrace{\frac{b}{m}}_{2\zeta\omega_n}\dot{x} + \underbrace{\frac{k}{m}}_{\omega_n^2}x = 0`}</MathBlock>
           <p>
-            代入试探解 <M>{String.raw`x(t) = e^{st}`}</M> 得到<strong>特征方程（Characteristic Equation）</strong>，它的两个根 <M>{String.raw`s_1, s_2`}</M> 在控制论里称为<strong>极点（Poles）</strong>：
+            代入试探解 <M>{String.raw`x(t) = e^{st}`}</M> 得到特征方程（Characteristic Equation），它的两个根 <M>{String.raw`s_1, s_2`}</M> 在控制论里称为极点（Poles）：
           </p>
           <MathBlock label="CHARACTERISTIC EQUATION, NATURAL FREQUENCY & DAMPING RATIO">{String.raw`ms^2 + bs + k = 0 \;\implies\; s_{1,2} = -\frac{b}{2m} \pm \frac{\sqrt{b^2 - 4mk}}{2m}, \qquad \omega_n = \sqrt{\frac{k}{m}}, \qquad \zeta = \frac{b}{2\sqrt{mk}}`}</MathBlock>
           <p>
@@ -368,7 +368,7 @@ export function Chapter8Blog() {
                   </td>
                   <td className="px-4 py-3">一对负实重根 <M>{String.raw`s_1 = s_2 = -\omega_n`}</M></td>
                   <td className="px-4 py-3">
-                    <M>{String.raw`(c_1 + c_2 t)e^{st}`}</M>；摩擦与弹簧完美平衡，<strong>无超调里的最快收敛！</strong>
+                    <M>{String.raw`(c_1 + c_2 t)e^{st}`}</M>；摩擦与弹簧完美平衡，无超调里的最快收敛！
                   </td>
                 </tr>
                 <tr>
@@ -389,12 +389,12 @@ export function Chapter8Blog() {
         <BlogCallout kind="intuition" title="稳定性铁律：为什么要把所有极点死死按在复平面左半边（LHP）？">
           <p>
             看看时间演化项 <M>{String.raw`e^{st} = e^{(\sigma + j\omega)t} = e^{\sigma t}(\cos\omega t + j\sin\omega t)`}</M>：
-            虚部 <M>{String.raw`\omega`}</M> 只管震荡频率，真正决定生死的只有<strong>实部 <M>{String.raw`\sigma = \operatorname{Re}(s)`}</M></strong>！
+            虚部 <M>{String.raw`\omega`}</M> 只管震荡频率，真正决定生死的只有实部 <M>{String.raw`\sigma = \operatorname{Re}(s)`}</M>！
           </p>
           <p>
-            • <strong>全部极点 <M>{String.raw`\operatorname{Re}(s_i) < 0`}</M>（左半平面 LHP）</strong> <M>{String.raw`\implies e^{\sigma t} \to 0`}</M>，系统<strong>渐近稳定</strong>（实部越靠左，收敛越快）！
-            <br />• <strong>只要有一个极点 <M>{String.raw`\operatorname{Re}(s_i) > 0`}</M>（右半平面 RHP）</strong> <M>{String.raw`\implies e^{\sigma t} \to \infty`}</M>，微小扰动也会指数爆炸<strong>失稳</strong>！
-            <br />• <strong>极点刚好压在虚轴 <M>{String.raw`\operatorname{Re}(s_i) = 0`}</M></strong>（且无重根）<M>{String.raw`\implies`}</M> 等幅振荡不衰减（临界稳定）。
+            • 全部极点 <M>{String.raw`\operatorname{Re}(s_i) < 0`}</M>（左半平面 LHP） <M>{String.raw`\implies e^{\sigma t} \to 0`}</M>，系统<strong>渐近稳定</strong>（实部越靠左，收敛越快）！
+            <br />• 只要有一个极点 <M>{String.raw`\operatorname{Re}(s_i) > 0`}</M>（右半平面 RHP） <M>{String.raw`\implies e^{\sigma t} \to \infty`}</M>，微小扰动也会指数爆炸失稳！
+            <br />• 极点刚好压在虚轴 <M>{String.raw`\operatorname{Re}(s_i) = 0`}</M>（且无重根）<M>{String.raw`\implies`}</M> 等幅振荡不衰减（临界稳定）。
           </p>
         </BlogCallout>
 
@@ -414,7 +414,7 @@ export function Chapter8Blog() {
           }
           thinking={
             <p>
-              三道题共用同一套 <strong>“三步流”</strong>：① 写特征方程求极点 <M>{String.raw`s_1, s_2`}</M>；② 按判别式选通解模板；③ 把 <M>{String.raw`x(0)=-1`}</M> 和 <M>{String.raw`\dot{x}(0)=0`}</M> 依次代入解两个待定常数！做完第 (2) 问的余弦合成时，<strong>务必把 <M>{String.raw`t=0`}</M> 代回验算一次</strong>，立刻就能抓出原课件的相角笔误！
+              三道题共用同一套 <strong>“三步流”</strong>：① 写特征方程求极点 <M>{String.raw`s_1, s_2`}</M>；② 按判别式选通解模板；③ 把 <M>{String.raw`x(0)=-1`}</M> 和 <M>{String.raw`\dot{x}(0)=0`}</M> 依次代入解两个待定常数！做完第 (2) 问的余弦合成时，务必把 <M>{String.raw`t=0`}</M> 代回验算一次，立刻就能抓出原课件的相角笔误！
             </p>
           }
           solution={
@@ -465,7 +465,7 @@ export function Chapter8Blog() {
             <M>{String.raw`\dot{x}_{\text{slide}}(0) = -\frac{\sqrt{3}}{3} \approx -0.577 \ne 0`}</M>，连两个初值条件都没满足！
           </p>
           <p>
-            <strong>正确相角必须是 <M>{String.raw`+150^\circ`}</M></strong>（即 <M>{String.raw`\frac{5\pi}{6}`}</M> 弧度；顺便一提，若改用正弦表示则等价于 <M>{String.raw`\frac{2\sqrt{3}}{3}e^{-t/2}\sin(\frac{\sqrt{3}}{2}t - 120^\circ)`}</M>，原课件大概率在 <M>{String.raw`\cos/\sin`}</M> 换算或 <M>{String.raw`180^\circ - 30^\circ`}</M> 与 <M>{String.raw`180^\circ - 60^\circ`}</M> 之间写串了）。考试时强烈建议先写出干净的 <M>{String.raw`e^{-\sigma t}(A\cos\omega_d t + B\sin\omega_d t)`}</M>，若题目要求合成单余弦，再务必代入 <M>{String.raw`t=0`}</M> 核对！
+            正确相角必须是 <M>{String.raw`+150^\circ`}</M>（即 <M>{String.raw`\frac{5\pi}{6}`}</M> 弧度；顺便一提，若改用正弦表示则等价于 <M>{String.raw`\frac{2\sqrt{3}}{3}e^{-t/2}\sin(\frac{\sqrt{3}}{2}t - 120^\circ)`}</M>，原课件大概率在 <M>{String.raw`\cos/\sin`}</M> 换算或 <M>{String.raw`180^\circ - 30^\circ`}</M> 与 <M>{String.raw`180^\circ - 60^\circ`}</M> 之间写串了）。考试时强烈建议先写出干净的 <M>{String.raw`e^{-\sigma t}(A\cos\omega_d t + B\sin\omega_d t)`}</M>，若题目要求合成单余弦，再务必代入 <M>{String.raw`t=0`}</M> 核对！
           </p>
         </BlogCallout>
       </BlogSection>
@@ -479,7 +479,7 @@ export function Chapter8Blog() {
       >
         <PrereqBox title="前置补课：怎么读懂反馈控制框图？PID 三项的物理角色">
           <p>
-            阅读任何控制框图只需抓紧三个部件：左侧的<strong>综合点（<M>{String.raw`\Sigma`}</M>）</strong>把期望参考值 <M>r(t)</M> 减去传感器反馈回来的实际输出 <M>y(t)</M>，实时算出<strong>跟踪误差 <M>{String.raw`e(t) = r(t) - y(t)`}</M></strong>；中间的<strong>控制器</strong>把误差 <M>e(t)</M> 加工成电机控制指令 <M>u(t)</M>；右侧的<strong>被控对象（Plant）</strong>在 <M>u(t)</M> 驱动下产生新的输出 <M>y(t)</M>，再通过下方反馈回路送回 <M>{String.raw`\Sigma`}</M>。
+            阅读任何控制框图只需抓紧三个部件：左侧的综合点（<M>{String.raw`\Sigma`}</M>）把期望参考值 <M>r(t)</M> 减去传感器反馈回来的实际输出 <M>y(t)</M>，实时算出跟踪误差 <M>{String.raw`e(t) = r(t) - y(t)`}</M>；中间的<strong>控制器</strong>把误差 <M>e(t)</M> 加工成电机控制指令 <M>u(t)</M>；右侧的被控对象（Plant）在 <M>u(t)</M> 驱动下产生新的输出 <M>y(t)</M>，再通过下方反馈回路送回 <M>{String.raw`\Sigma`}</M>。
           </p>
           <p>
             经典 PID 控制律 <M>{String.raw`u(t) = K_p e(t) + K_i \int_0^t e(\tau)\,d\tau + K_d \dot{e}(t)`}</M> 的三项各有极其直观的物理化身：
@@ -518,7 +518,7 @@ export function Chapter8Blog() {
             调大 <M>{String.raw`k_p`}</M> 相当于增大等效刚度 <M>{String.raw`k+k_p`}</M>（加快响应、减小静差，但过大易振荡）；调大 <M>{String.raw`k_v`}</M> 相当于增大等效阻尼 <M>{String.raw`b+k_v`}</M>（抑制超调，但过大既拖慢速度又会放大传感器高频噪声）。
           </p>
           <p>
-            <strong>为什么纯 PD 遇到恒定外扰 <M>{String.raw`f_{\text{dist}}`}</M>（比如机械臂提着重物）会有永久静差？</strong>（L8P1 P30）
+            为什么纯 PD 遇到恒定外扰 <M>{String.raw`f_{\text{dist}}`}</M>（比如机械臂提着重物）会有永久静差？（L8P1 P30）
             考察单位质量误差方程 <M>{String.raw`\ddot{e} + k_v\dot{e} + k_p e = f_{\text{dist}}`}</M>（注：若 <M>{String.raw`f_{\text{dist}}`}</M> 是未除以质量 <M>m</M> 的原始外力，则右边为 <M>{String.raw`f_{\text{dist}}/m`}</M>，结果多一个因子 <M>{String.raw`1/m`}</M>）。当系统最终停稳进入稳态（<M>{String.raw`\dot{e} = \ddot{e} = 0`}</M>）时，方程退化为：
           </p>
           <MathBlock label="PD STEADY-STATE ERROR UNDER CONSTANT DISTURBANCE">{String.raw`k_p e_{ss} = f_{\text{dist}} \;\implies\; e_{ss} = \frac{f_{\text{dist}}}{k_p} \ne 0`}</MathBlock>
@@ -526,12 +526,12 @@ export function Chapter8Blog() {
             物理原因很直接：纯 PD 就像一根弹簧吊着重物——弹簧必须被拉长一段永久下垂量 <M>{String.raw`e_{ss}`}</M>，才能产生刚好托住重力的拉力。除非把 <M>{String.raw`k_p`}</M> 拧到无穷大（物理上不可能），否则静差无法归零。
           </p>
           <p>
-            <strong>解法：加入积分项组成完整 PID 控制器</strong> <M>{String.raw`u = k_p e + k_i \int e\,dt + k_d \dot{e}`}</M>（L8P1 P31–P32）。误差方程变为 <M>{String.raw`\ddot{e} + k_v\dot{e} + k_p e + k_i\int e\,dt = f_{\text{dist}}`}</M>。因为 <M>{String.raw`f_{\text{dist}}`}</M> 是常数，对等式两边<strong>同时求一次时间导数</strong>，常数扰动直接消去：
+            解法：加入积分项组成完整 PID 控制器 <M>{String.raw`u = k_p e + k_i \int e\,dt + k_d \dot{e}`}</M>（L8P1 P31–P32）。误差方程变为 <M>{String.raw`\ddot{e} + k_v\dot{e} + k_p e + k_i\int e\,dt = f_{\text{dist}}`}</M>。因为 <M>{String.raw`f_{\text{dist}}`}</M> 是常数，对等式两边<strong>同时求一次时间导数</strong>，常数扰动直接消去：
           </p>
           <MathBlock label="PID ERROR ODE & ROUTH–HURWITZ STABILITY CONDITION">{String.raw`\dddot{e} + k_v\ddot{e} + k_p\dot{e} + k_i e = \dot{f}_{\text{dist}} = 0 \;\xrightarrow{\text{稳态 } \dddot{e}=\ddot{e}=\dot{e}=0}\; k_i e_{ss} = 0 \implies e_{ss} = 0`}</MathBlock>
           <p>
-            只要闭环三阶特征方程 <M>{String.raw`s^3 + k_v s^2 + k_p s + k_i = 0`}</M> 的 3 个极点全留在左半平面——由 <strong>Routh–Hurwitz 判据</strong>，这等价于 4 条简洁的不等式：
-            <M>{String.raw`k_v > 0,\; k_p > 0,\; k_i > 0`}</M> <strong>且 <M>{String.raw`k_v k_p > k_i`}</M></strong>。一旦把积分增益 <M>{String.raw`k_i`}</M> 调过 <M>{String.raw`k_v k_p`}</M>，极点就会跨过虚轴进入右半平面导致系统发散。可在下方交互实验亲手验证：
+            只要闭环三阶特征方程 <M>{String.raw`s^3 + k_v s^2 + k_p s + k_i = 0`}</M> 的 3 个极点全留在左半平面——由 Routh–Hurwitz 判据，这等价于 4 条简洁的不等式：
+            <M>{String.raw`k_v > 0,\; k_p > 0,\; k_i > 0`}</M> 且 <M>{String.raw`k_v k_p > k_i`}</M>。一旦把积分增益 <M>{String.raw`k_i`}</M> 调过 <M>{String.raw`k_v k_p`}</M>，极点就会跨过虚轴进入右半平面导致系统发散。可在下方交互实验亲手验证：
           </p>
         </Prose>
 
@@ -543,7 +543,7 @@ export function Chapter8Blog() {
           prompt={
             <div className="flex flex-col gap-1.5">
               <p>
-                <strong>(1) [PD 极点配置]</strong> 已知滑块系统 <M>{String.raw`2\ddot{x} + \dot{x} + 3x = f`}</M>，采用 PD 反馈 <M>{String.raw`f = -k_p x - k_v \dot{x}`}</M>。试求增益 <M>{String.raw`k_p, k_v`}</M>，使闭环系统达到<strong>临界阻尼</strong>且自然频率 <M>{String.raw`\omega_n = 3\text{ rad/s}`}</M>。
+                <strong>(1) [PD 极点配置]</strong> 已知滑块系统 <M>{String.raw`2\ddot{x} + \dot{x} + 3x = f`}</M>，采用 PD 反馈 <M>{String.raw`f = -k_p x - k_v \dot{x}`}</M>。试求增益 <M>{String.raw`k_p, k_v`}</M>，使闭环系统达到临界阻尼且自然频率 <M>{String.raw`\omega_n = 3\text{ rad/s}`}</M>。
               </p>
               <p>
                 <strong>(2) [PID 消静差与稳定域]</strong> 对单位质量误差系统 <M>{String.raw`\ddot{e} + k_v\dot{e} + k_p e + k_i\int e\,dt = f_{\text{dist}}`}</M>，若已选定 <M>{String.raw`k_v = 2,\; k_p = 4`}</M>，求保证系统渐近稳定的 <M>{String.raw`k_i`}</M> 取值范围；若改选 <M>{String.raw`k_v = 6,\; k_p = 11,\; k_i = 6`}</M>，求闭环全部 3 个极点。
@@ -552,7 +552,7 @@ export function Chapter8Blog() {
           }
           thinking={
             <p>
-              极点配置永远只有一招：<strong>把“实际闭环特征多项式（首项化为 1）”与“期望多项式 <M>{String.raw`s^2 + 2\zeta\omega_n s + \omega_n^2`}</M>”逐项比对系数！</strong>第 (2) 问直接用三阶 Routh 判据 <M>{String.raw`0 < k_i < k_v k_p`}</M>，再试根 <M>{String.raw`s=-1`}</M> 轻松因式分解三次方程！
+              极点配置永远只有一招：把“实际闭环特征多项式（首项化为 1）”与“期望多项式 <M>{String.raw`s^2 + 2\zeta\omega_n s + \omega_n^2`}</M>”逐项比对系数！第 (2) 问直接用三阶 Routh 判据 <M>{String.raw`0 < k_i < k_v k_p`}</M>，再试根 <M>{String.raw`s=-1`}</M> 轻松因式分解三次方程！
             </p>
           }
           solution={
@@ -564,7 +564,7 @@ export function Chapter8Blog() {
               <MathBlock>{String.raw`\frac{1 + k_v}{2} = 6 \implies k_v = 11, \qquad \frac{3 + k_p}{2} = 9 \implies k_p = 15`}</MathBlock>
               <p>此时闭环极点为二重实极点 <M>{String.raw`s_1 = s_2 = -3`}</M>。</p>
 
-              <p className="mt-2"><strong>(2) 三阶 PID Routh 稳定上界与极点分解：</strong></p>
+              <p className="mt-2">(2) 三阶 PID Routh 稳定上界与极点分解：</p>
               <p>特征多项式 <M>{String.raw`s^3 + k_v s^2 + k_p s + k_i = 0`}</M> 全部极点在 LHP 的充要条件为 <M>{String.raw`k_v > 0,\; k_p > 0,\; k_i > 0`}</M> 且 <M>{String.raw`k_i < k_v k_p`}</M>。代入 <M>{String.raw`k_v = 2, k_p = 4`}</M> 得：</p>
               <MathBlock>{String.raw`0 < k_i < 2 \times 4 = 8`}</MathBlock>
               <p>（当 <M>{String.raw`k_i = 8`}</M> 时，方程化为 <M>{String.raw`(s+2)(s^2+4)=0`}</M>，出现虚轴极点 <M>{String.raw`\pm 2j`}</M> 临界振荡；超过 8 即发散！）</p>
@@ -574,7 +574,7 @@ export function Chapter8Blog() {
           }
           checkAndTemplate={
             <p>
-              <strong>开卷秒记口诀：</strong>凡是遇到 <M>{String.raw`s^3 + a_2 s^2 + a_1 s + a_0 = 0`}</M>，<strong>三系数全正且“内积大于外积”（<M>{String.raw`a_2 a_1 > a_0`}</M>）</strong>就是渐近稳定的充要条件！
+              <strong>开卷秒记口诀：</strong>凡是遇到 <M>{String.raw`s^3 + a_2 s^2 + a_1 s + a_0 = 0`}</M>，三系数全正且“内积大于外积”（<M>{String.raw`a_2 a_1 > a_0`}</M>）就是渐近稳定的充要条件！
             </p>
           }
         />
@@ -592,19 +592,19 @@ export function Chapter8Blog() {
             回头看上一节的 PD 调参，你会发现一个麻烦事：控制器增益 <M>{String.raw`k_p, k_v`}</M> 必须死死耦合着滑块的质量 <M>m</M>、弹簧 <M>k</M> 和摩擦 <M>b</M>——只要机器人换个工具抓手导致质量变了，或者面对的是非线性耦合机械臂，直接调参立马崩溃！
           </p>
           <p>
-            <strong>控制律划分（Control Law Partitioning, L8P1 P26–P29）</strong>提出了一个极具美感的工程架构——把总控制力拆成<strong>“先抵消对象物理特性，再做干净伺服纠偏”</strong>的两半：
+            控制律划分（Control Law Partitioning, L8P1 P26–P29）提出了一个极具美感的工程架构——把总控制力拆成“先抵消对象物理特性，再做干净伺服纠偏”的两半：
           </p>
           <MathBlock label="CONTROL LAW PARTITIONING (MODEL-BASED + SERVO PORTION)">{String.raw`f = \alpha f' + \beta \quad\text{其中选}\quad \alpha = m,\;\; \beta = b\dot{x} + kx`}</MathBlock>
           <p>
-            把 <M>{String.raw`f = m f' + b\dot{x} + kx`}</M> 代回原动力学方程 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = f`}</M>，神奇的一幕发生了——弹簧项、摩擦项瞬间对消，再两边同除 <M>m</M>，无论原系统多复杂，在伺服控制器眼里它都蜕变成了一个<strong>纯单位质量双积分器（Unit-Mass System）</strong>：
+            把 <M>{String.raw`f = m f' + b\dot{x} + kx`}</M> 代回原动力学方程 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = f`}</M>，神奇的一幕发生了——弹簧项、摩擦项瞬间对消，再两边同除 <M>m</M>，无论原系统多复杂，在伺服控制器眼里它都蜕变成了一个纯单位质量双积分器（Unit-Mass System）：
           </p>
           <MathBlock label="EXACT LINEARIZATION TO UNIT MASS">{String.raw`m\ddot{x} + b\dot{x} + kx = m f' + b\dot{x} + kx \;\implies\; \ddot{x} = f'`}</MathBlock>
           <p>
-            现在就算我们要追踪一条<strong>任意随时间变化的平滑轨迹 <M>{String.raw`x_d(t)`}</M></strong>（已知 <M>{String.raw`x_d, \dot{x}_d, \ddot{x}_d`}</M>），只需定义跟踪误差 <M>{String.raw`e = x_d - x`}</M>（从而 <M>{String.raw`\ddot{e} = \ddot{x}_d - \ddot{x}`}</M>），在左半边的伺服部分设计<strong>加速度前馈 + PD 反馈</strong>：
+            现在就算我们要追踪一条任意随时间变化的平滑轨迹 <M>{String.raw`x_d(t)`}</M>（已知 <M>{String.raw`x_d, \dot{x}_d, \ddot{x}_d`}</M>），只需定义跟踪误差 <M>{String.raw`e = x_d - x`}</M>（从而 <M>{String.raw`\ddot{e} = \ddot{x}_d - \ddot{x}`}</M>），在左半边的伺服部分设计加速度前馈 + PD 反馈：
           </p>
           <MathBlock label="TRAJECTORY FOLLOWING SERVO LAW (L8P1 P28)">{String.raw`f' = \ddot{x}_d + k_v \dot{e} + k_p e \;\xRightarrow{\ddot{x} = f'}\; \ddot{x}_d - \ddot{x} + k_v \dot{e} + k_p e = 0 \;\iff\; \ddot{e} + k_v \dot{e} + k_p e = 0`}</MathBlock>
           <p>
-            注意这个方程里<strong>彻底没有 <M>{String.raw`m, b, k`}</M> 了</strong>！只要把 <M>{String.raw`k_p = \omega_n^2,\; k_v = 2\omega_n`}</M>（例如 <M>{String.raw`k_p = 16, k_v = 8`}</M>），误差就会以完美的临界阻尼形态迅速归零并紧咬住动态轨迹 <M>{String.raw`x_d(t)`}</M>！
+            注意这个方程里彻底没有 <M>{String.raw`m, b, k`}</M> 了！只要把 <M>{String.raw`k_p = \omega_n^2,\; k_v = 2\omega_n`}</M>（例如 <M>{String.raw`k_p = 16, k_v = 8`}</M>），误差就会以完美的临界阻尼形态迅速归零并紧咬住动态轨迹 <M>{String.raw`x_d(t)`}</M>！
           </p>
         </Prose>
 
@@ -741,7 +741,7 @@ export function Chapter8Blog() {
       >
         <Prose>
           <p>
-            把上一节的“两半拆分魔法”直接升级到多关节非线性机器人，就是机器人控制皇冠上的明珠——<strong>计算力矩法（Computed Torque Control / 逆动力学反馈线性化）</strong>！Lecture 8 Part 2（P11–P17）用一台 2 自由度平面双连杆机械臂（末端集中质点 <M>{String.raw`m_1, m_2`}</M>，杆长 <M>{String.raw`l_1, l_2`}</M>，角度 <M>{String.raw`\mathbf{q} = [\theta_1, \theta_2]^T`}</M>）完整走通了全程。
+            把上一节的“两半拆分魔法”直接升级到多关节非线性机器人，就是机器人控制皇冠上的明珠——计算力矩法（Computed Torque Control / 逆动力学反馈线性化）！Lecture 8 Part 2（P11–P17）用一台 2 自由度平面双连杆机械臂（末端集中质点 <M>{String.raw`m_1, m_2`}</M>，杆长 <M>{String.raw`l_1, l_2`}</M>，角度 <M>{String.raw`\mathbf{q} = [\theta_1, \theta_2]^T`}</M>）完整走通了全程。
           </p>
           <p>
             由第 7 章拉格朗日方程 <M>{String.raw`\tau_i = \frac{d}{dt}\frac{\partial \mathcal{L}}{\partial \dot{\theta}_i} - \frac{\partial \mathcal{L}}{\partial \theta_i}`}</M>，所有 <M>n</M> 自由度机械臂的动力学都能收束成一条优雅的矩阵方程（含可选关节摩擦 <M>{String.raw`\mathbf{F}(\mathbf{q},\dot{\mathbf{q}})`}</M>）：
@@ -753,7 +753,7 @@ export function Chapter8Blog() {
           <MathBlock label="TWO-LINK MANIPULATOR MATRICES (L8P2 P14)">{String.raw`\mathbf{M}(\mathbf{q}) = \begin{bmatrix} l_2^2 m_2 + 2l_1 l_2 m_2 c_2 + l_1^2(m_1 + m_2) & l_2^2 m_2 + l_1 l_2 m_2 c_2 \\ l_2^2 m_2 + l_1 l_2 m_2 c_2 & l_2^2 m_2 \end{bmatrix} \in \mathbb{R}^{2\times 2}`}</MathBlock>
           <MathBlock>{String.raw`\mathbf{V}(\mathbf{q},\dot{\mathbf{q}}) = \begin{bmatrix} -m_2 l_1 l_2 s_2 \dot{\theta}_2^2 - 2 m_2 l_1 l_2 s_2 \dot{\theta}_1 \dot{\theta}_2 \\ m_2 l_1 l_2 s_2 \dot{\theta}_1^2 \end{bmatrix} \in \mathbb{R}^{2\times 1}, \qquad \mathbf{G}(\mathbf{q}) = \begin{bmatrix} m_2 l_2 g c_{12} + (m_1 + m_2) l_1 g c_1 \\ m_2 l_2 g c_{12} \end{bmatrix} \in \mathbb{R}^{2\times 1}`}</MathBlock>
           <p>
-            特别留意课件 P14 底部的一句金牌定理：<strong>任何机械臂的质量/惯性矩阵 <M>{String.raw`\mathbf{M}(\mathbf{q})`}</M> 永远是对称正定（Symmetric Positive Definite, SPD）的，因此处处可逆！</strong>（你可以亲手验证上面的 <M>{String.raw`2\times 2`}</M> 矩阵：<M>{String.raw`M_{12} = M_{21}`}</M> 严格对称，且行列式化简后为{' '}
+            特别留意课件 P14 底部的一句金牌定理：任何机械臂的质量/惯性矩阵 <M>{String.raw`\mathbf{M}(\mathbf{q})`}</M> 永远是对称正定（Symmetric Positive Definite, SPD）的，因此处处可逆！（你可以亲手验证上面的 <M>{String.raw`2\times 2`}</M> 矩阵：<M>{String.raw`M_{12} = M_{21}`}</M> 严格对称，且行列式化简后为{' '}
             <M>{String.raw`\det\mathbf{M}(\mathbf{q}) = l_1^2 l_2^2 m_2\bigl(m_1 + m_2\sin^2\theta_2\bigr) > 0`}</M> 恒正！）
           </p>
         </Prose>
@@ -763,7 +763,7 @@ export function Chapter8Blog() {
             <strong>① P13 重力项维度写错：</strong>Lecture 8 Part 2 原稿 P13 列出各项维度时写成了：
             <code>G(q): an n × n vector of gravity terms</code>——这是明显的打字维度冲突！在{' '}
             <M>{String.raw`\boldsymbol{\tau} = \mathbf{M}(\mathbf{q})\ddot{\mathbf{q}} + \mathbf{V}(\mathbf{q},\dot{\mathbf{q}}) + \mathbf{G}(\mathbf{q})`}</M>{' '}
-            中，力矩 <M>{String.raw`\boldsymbol{\tau}`}</M>、惯性项 <M>{String.raw`\mathbf{M}(\mathbf{q})\ddot{\mathbf{q}}`}</M>、离心/科氏项 <M>{String.raw`\mathbf{V}(\mathbf{q},\dot{\mathbf{q}})`}</M> 全都是 <M>{String.raw`n \times 1`}</M> 列向量，因此重力向量 <strong><M>{String.raw`\mathbf{G}(\mathbf{q})`}</M> 的精确维度必须是 <M>{String.raw`n \times 1`}</M></strong>（紧接着下一页 P14 写出的 <M>{String.raw`2\times 1`}</M> 列向量也印证了这一点！）。
+            中，力矩 <M>{String.raw`\boldsymbol{\tau}`}</M>、惯性项 <M>{String.raw`\mathbf{M}(\mathbf{q})\ddot{\mathbf{q}}`}</M>、离心/科氏项 <M>{String.raw`\mathbf{V}(\mathbf{q},\dot{\mathbf{q}})`}</M> 全都是 <M>{String.raw`n \times 1`}</M> 列向量，因此重力向量 <M>{String.raw`\mathbf{G}(\mathbf{q})`}</M> 的精确维度必须是 <M>{String.raw`n \times 1`}</M>（紧接着下一页 P14 写出的 <M>{String.raw`2\times 1`}</M> 列向量也印证了这一点！）。
           </p>
           <p>
             <strong>② P17 关节解耦方程下标小笔误：</strong>原稿 P17 把两个解耦关节的误差方程印成了{' '}
@@ -774,7 +774,7 @@ export function Chapter8Blog() {
 
         <Prose>
           <p>
-            现在施展<strong>计算力矩法（Computed Torque Control, L8P2 P15–P17）</strong>：取{' '}
+            现在施展计算力矩法（Computed Torque Control, L8P2 P15–P17）：取{' '}
             <M>{String.raw`\boldsymbol{\tau} = \boldsymbol{\alpha}\boldsymbol{\tau}' + \boldsymbol{\beta}`}</M>，令
           </p>
           <MathBlock label="COMPUTED TORQUE CONTROL LAW (FEEDBACK LINEARIZATION + DECOUPLING)">{String.raw`\begin{aligned}
@@ -800,7 +800,7 @@ export function Chapter8Blog() {
                 对 L8P2 P14 的双连杆机械臂，设 <M>{String.raw`m_1 = m_2 = 1\text{ kg},\; l_1 = l_2 = 1\text{ m},\; g = 10\text{ m/s}^2`}</M>（忽略摩擦）。
               </p>
               <p>
-                <strong>(1)</strong> 设计对角增益矩阵 <M>{String.raw`\mathbf{K}_p, \mathbf{K}_v`}</M>，使两个关节的跟踪误差均呈<strong>临界阻尼</strong>且自然频率 <M>{String.raw`\omega_n = 4\text{ rad/s}`}</M>。
+                <strong>(1)</strong> 设计对角增益矩阵 <M>{String.raw`\mathbf{K}_p, \mathbf{K}_v`}</M>，使两个关节的跟踪误差均呈临界阻尼且自然频率 <M>{String.raw`\omega_n = 4\text{ rad/s}`}</M>。
               </p>
               <p>
                 <strong>(2)</strong> 某瞬时测得 <M>{String.raw`\mathbf{q} = [0,\; \frac{\pi}{2}]^T,\; \dot{\mathbf{q}} = [1,\; 0]^T`}</M>，当前期望加速度 <M>{String.raw`\ddot{\mathbf{q}}_d = [0, 0]^T`}</M>，跟踪误差 <M>{String.raw`\mathbf{E} = [0.1,\; -0.2]^T,\; \dot{\mathbf{E}} = [0, 0]^T`}</M>。计算该瞬时电机应输出的计算力矩 <M>{String.raw`\boldsymbol{\tau}`}</M>，并反向验算机械臂真实加速度 <M>{String.raw`\ddot{\mathbf{q}}`}</M>。
@@ -818,7 +818,7 @@ export function Chapter8Blog() {
               <p>每个关节独立满足 <M>{String.raw`\ddot{e}_i + k_{vi}\dot{e}_i + k_{pi}e_i = 0`}</M>。要求 <M>{String.raw`\zeta = 1,\; \omega_n = 4`}</M>，故 <M>{String.raw`k_{pi} = \omega_n^2 = 16`}</M>，<M>{String.raw`k_{vi} = 2\zeta\omega_n = 8`}</M>：</p>
               <MathBlock>{String.raw`\mathbf{K}_p = \begin{bmatrix}16 & 0\\ 0 & 16\end{bmatrix}, \qquad \mathbf{K}_v = \begin{bmatrix}8 & 0\\ 0 & 8\end{bmatrix}`}</MathBlock>
 
-              <p className="mt-2"><strong>(2) 代入瞬时状态求 <M>{String.raw`\mathbf{M}, \mathbf{V}, \mathbf{G}`}</M> 与力矩 <M>{String.raw`\boldsymbol{\tau}`}</M>：</strong></p>
+              <p className="mt-2">(2) 代入瞬时状态求 <M>{String.raw`\mathbf{M}, \mathbf{V}, \mathbf{G}`}</M> 与力矩 <M>{String.raw`\boldsymbol{\tau}`}</M>：</p>
               <p>因为 <M>{String.raw`c_1 = 1,\; c_2 = 0,\; s_2 = 1,\; c_{12} = 0`}</M> 且 <M>{String.raw`\dot{\theta}_1 = 1,\; \dot{\theta}_2 = 0`}</M>：</p>
               <MathBlock>{String.raw`\mathbf{M}(\mathbf{q}) = \begin{bmatrix} 1 + 0 + 2 & 1 + 0 \\ 1 + 0 & 1 \end{bmatrix} = \begin{bmatrix}3 & 1\\ 1 & 1\end{bmatrix}, \qquad \mathbf{V}(\mathbf{q},\dot{\mathbf{q}}) = \begin{bmatrix}0\\ 1\end{bmatrix}, \qquad \mathbf{G}(\mathbf{q}) = \begin{bmatrix}20\\ 0\end{bmatrix}`}</MathBlock>
               <p>伺服虚拟加速度为：</p>
@@ -844,14 +844,14 @@ export function Chapter8Blog() {
       >
         <PrereqBox title="前置补课：多元链式求导与“不解微分方程也能证稳定”的能量逻辑">
           <p>
-            设系统状态为向量 <M>{String.raw`\mathbf{x}(t) = [x_1(t), \dots, x_n(t)]^T`}</M>，我们构造一个只依赖状态的标量函数（广义能量）<M>{String.raw`V(\mathbf{x})`}</M>。当状态随时间运动时，如何求能量随时间的变化率 <M>{String.raw`\dot{V}(\mathbf{x}) = \frac{dV}{dt}`}</M>？使用微积分的<strong>多元函数链式法则（Multivariable Chain Rule）</strong>：
+            设系统状态为向量 <M>{String.raw`\mathbf{x}(t) = [x_1(t), \dots, x_n(t)]^T`}</M>，我们构造一个只依赖状态的标量函数（广义能量）<M>{String.raw`V(\mathbf{x})`}</M>。当状态随时间运动时，如何求能量随时间的变化率 <M>{String.raw`\dot{V}(\mathbf{x}) = \frac{dV}{dt}`}</M>？使用微积分的多元函数链式法则（Multivariable Chain Rule）：
           </p>
           <MathBlock>{String.raw`\dot{V}(\mathbf{x}) = \frac{\partial V}{\partial x_1}\dot{x}_1 + \frac{\partial V}{\partial x_2}\dot{x}_2 + \cdots + \frac{\partial V}{\partial x_n}\dot{x}_n = \nabla V(\mathbf{x})^T \dot{\mathbf{x}}`}</MathBlock>
           <p>
             例如对二维状态 <M>{String.raw`(x, \dot{x})`}</M> 取总机械能 <M>{String.raw`V(x,\dot{x}) = \frac{1}{2}m\dot{x}^2 + \frac{1}{2}kx^2`}</M>，按链式法则求导即得 <M>{String.raw`\dot{V} = m\dot{x}\ddot{x} + kx\dot{x}`}</M>——此时只需把原动力学方程里的 <M>{String.raw`m\ddot{x}`}</M> 直接代进去化简！
           </p>
           <p>
-            <strong>为什么不需要解微分方程就能证稳定？</strong>绝大多数非线性 ODE 根本求不出解析解 <M>{String.raw`\mathbf{x}(t)`}</M>。但只要能证明：① <M>{String.raw`V(\mathbf{x}) > 0`}</M>（且仅在原点取 0）像一只开口向上的<strong>正定能量碗</strong>；② 把动力学 <M>{String.raw`\dot{\mathbf{x}} = \mathbf{f}(\mathbf{x})`}</M> 代入 <M>{String.raw`\nabla V(\mathbf{x})^T\dot{\mathbf{x}}`}</M> 后恒有 <M>{String.raw`\dot{V}(\mathbf{x}) \le 0`}</M>，那么轨迹就绝不可能越爬越高飞出碗外——<strong>仅凭代数符号判定就严格证明了稳定性</strong>。
+            为什么不需要解微分方程就能证稳定？绝大多数非线性 ODE 根本求不出解析解 <M>{String.raw`\mathbf{x}(t)`}</M>。但只要能证明：① <M>{String.raw`V(\mathbf{x}) > 0`}</M>（且仅在原点取 0）像一只开口向上的<strong>正定能量碗</strong>；② 把动力学 <M>{String.raw`\dot{\mathbf{x}} = \mathbf{f}(\mathbf{x})`}</M> 代入 <M>{String.raw`\nabla V(\mathbf{x})^T\dot{\mathbf{x}}`}</M> 后恒有 <M>{String.raw`\dot{V}(\mathbf{x}) \le 0`}</M>，那么轨迹就绝不可能越爬越高飞出碗外——仅凭代数符号判定就严格证明了稳定性。
           </p>
         </PrereqBox>
 
@@ -873,17 +873,17 @@ export function Chapter8Blog() {
         >
           <ul className="qi-arrow-list">
             <li>
-              <strong>条件 1 · 正定能量碗（Positive Definite）：</strong><M>{String.raw`V(\mathbf{0}) = 0`}</M>，且对一切 <M>{String.raw`\mathbf{x}\ne\mathbf{0}`}</M> 有 <M>{String.raw`V(\mathbf{x}) > 0`}</M>。若要证明<strong>全局</strong>稳定，还需碗壁无限高（径向无界 <M>{String.raw`\|\mathbf{x}\|\to\infty \implies V(\mathbf{x})\to\infty`}</M>）。
+              条件 1 · 正定能量碗（Positive Definite）：<M>{String.raw`V(\mathbf{0}) = 0`}</M>，且对一切 <M>{String.raw`\mathbf{x}\ne\mathbf{0}`}</M> 有 <M>{String.raw`V(\mathbf{x}) > 0`}</M>。若要证明<strong>全局</strong>稳定，还需碗壁无限高（径向无界 <M>{String.raw`\|\mathbf{x}\|\to\infty \implies V(\mathbf{x})\to\infty`}</M>）。
             </li>
             <li>
-              <strong>条件 2a · 能量不增（<M>{String.raw`\dot{V}(\mathbf{x}) \le 0`}</M> 半负定）：</strong>状态不会飞出初始等高线 <M>{String.raw`\implies`}</M> <strong>李雅普诺夫意义下稳定（Lyapunov Stable）</strong>。
+              条件 2a · 能量不增（<M>{String.raw`\dot{V}(\mathbf{x}) \le 0`}</M> 半负定）：状态不会飞出初始等高线 <M>{String.raw`\implies`}</M> 李雅普诺夫意义下稳定（Lyapunov Stable）。
             </li>
             <li>
-              <strong>条件 2b · 能量严格流失（<M>{String.raw`\dot{V}(\mathbf{x}) < 0,\;\forall\mathbf{x}\ne\mathbf{0}`}</M> 负定）：</strong>能量持续耗散，必然滑回碗底 <M>{String.raw`\implies`}</M> <strong>渐近稳定（Asymptotically Stable）</strong>。
+              条件 2b · 能量严格流失（<M>{String.raw`\dot{V}(\mathbf{x}) < 0,\;\forall\mathbf{x}\ne\mathbf{0}`}</M> 负定）：能量持续耗散，必然滑回碗底 <M>{String.raw`\implies`}</M> 渐近稳定（Asymptotically Stable）。
             </li>
           </ul>
           <p>
-            <strong>考场最关键补步 · LaSalle 不变集原理：</strong>有摩擦的物理系统通常只能算出半负定的 <M>{String.raw`\dot{V} = -b\dot{x}^2 \le 0`}</M>（速度瞬间为零但位移 <M>{String.raw`x \ne 0`}</M> 时 <M>{String.raw`\dot{V}=0`}</M>）。此时令 <M>{String.raw`\dot{V} \equiv 0`}</M> 得 <M>{String.raw`\dot{x} \equiv 0 \implies \ddot{x} \equiv 0`}</M>，代回原动力学 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M> 立刻逼出 <M>{String.raw`kx = 0 \implies x = 0`}</M>——证明除原点外没有任何轨迹能永远停留在 <M>{String.raw`\dot{V}=0`}</M> 上，从而由 LaSalle 原理严格升级为<strong>全局渐近稳定</strong>。
+            考场最关键补步 · LaSalle 不变集原理：有摩擦的物理系统通常只能算出半负定的 <M>{String.raw`\dot{V} = -b\dot{x}^2 \le 0`}</M>（速度瞬间为零但位移 <M>{String.raw`x \ne 0`}</M> 时 <M>{String.raw`\dot{V}=0`}</M>）。此时令 <M>{String.raw`\dot{V} \equiv 0`}</M> 得 <M>{String.raw`\dot{x} \equiv 0 \implies \ddot{x} \equiv 0`}</M>，代回原动力学 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M> 立刻逼出 <M>{String.raw`kx = 0 \implies x = 0`}</M>——证明除原点外没有任何轨迹能永远停留在 <M>{String.raw`\dot{V}=0`}</M> 上，从而由 LaSalle 原理严格升级为<strong>全局渐近稳定</strong>。
           </p>
         </ConceptCard>
 
@@ -896,22 +896,22 @@ export function Chapter8Blog() {
           prompt={
             <div className="flex flex-col gap-1.5">
               <p>
-                <strong>(A) [L8P2 P19–P22 原课件例题]</strong> 已知阻尼弹簧系统 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M>（<M>{String.raw`m, b, k > 0`}</M>），不求解微分方程，用李雅普诺夫直接法证明平衡点 <M>{String.raw`(x, \dot{x}) = (0, 0)`}</M> 全局渐近稳定。
+                (A) [L8P2 P19–P22 原课件例题] 已知阻尼弹簧系统 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M>（<M>{String.raw`m, b, k > 0`}</M>），不求解微分方程，用李雅普诺夫直接法证明平衡点 <M>{String.raw`(x, \dot{x}) = (0, 0)`}</M> 全局渐近稳定。
               </p>
               <p>
-                <strong>(B) [机械臂进阶经典证明]</strong> 对多关节非线性机械臂 <M>{String.raw`\mathbf{M}(\mathbf{q})\ddot{\mathbf{q}} + \mathbf{C}(\mathbf{q},\dot{\mathbf{q}})\dot{\mathbf{q}} + \mathbf{G}(\mathbf{q}) = \boldsymbol{\tau}`}</M>（利用第 7 章动力学斜对称性质 <M>{String.raw`\dot{\mathbf{q}}^T\bigl(\dot{\mathbf{M}} - 2\mathbf{C}\bigr)\dot{\mathbf{q}} = 0`}</M>），设计<strong>定点 PD + 重力补偿控制律</strong>{' '}
+                <strong>(B) [机械臂进阶经典证明]</strong> 对多关节非线性机械臂 <M>{String.raw`\mathbf{M}(\mathbf{q})\ddot{\mathbf{q}} + \mathbf{C}(\mathbf{q},\dot{\mathbf{q}})\dot{\mathbf{q}} + \mathbf{G}(\mathbf{q}) = \boldsymbol{\tau}`}</M>（利用第 7 章动力学斜对称性质 <M>{String.raw`\dot{\mathbf{q}}^T\bigl(\dot{\mathbf{M}} - 2\mathbf{C}\bigr)\dot{\mathbf{q}} = 0`}</M>），设计定点 PD + 重力补偿控制律{' '}
                 <M>{String.raw`\boldsymbol{\tau} = \mathbf{K}_p \mathbf{e} - \mathbf{K}_v \dot{\mathbf{q}} + \mathbf{G}(\mathbf{q})`}</M>（<M>{String.raw`\mathbf{e} = \mathbf{q}_d - \mathbf{q}`}</M>，<M>{String.raw`\mathbf{q}_d`}</M> 为常数目标，<M>{String.raw`\mathbf{K}_p, \mathbf{K}_v \succ 0`}</M> 对称正定）。证明系统全局渐近收敛至 <M>{String.raw`(\mathbf{e}, \dot{\mathbf{q}}) = (\mathbf{0}, \mathbf{0})`}</M>！
               </p>
             </div>
           }
           thinking={
             <p>
-              两道题用<strong>完全同一套“总机械能”构造法</strong>：<M>{String.raw`V = \text{动能 } T + \text{虚拟弹性势能 } U`}</M>！求导时把动力学方程里的最高阶加速度项代换掉，你会惊奇地发现弹簧势能项与惯性导数项精准对消，最后只剩下纯耗散的负二次型 <M>{String.raw`-\dot{x}^2`}</M> 或 <M>{String.raw`-\dot{\mathbf{q}}^T\mathbf{K}_v\dot{\mathbf{q}} \le 0`}</M>，再用 LaSalle 收尾一击必杀！
+              两道题用完全同一套“总机械能”构造法：<M>{String.raw`V = \text{动能 } T + \text{虚拟弹性势能 } U`}</M>！求导时把动力学方程里的最高阶加速度项代换掉，你会惊奇地发现弹簧势能项与惯性导数项精准对消，最后只剩下纯耗散的负二次型 <M>{String.raw`-\dot{x}^2`}</M> 或 <M>{String.raw`-\dot{\mathbf{q}}^T\mathbf{K}_v\dot{\mathbf{q}} \le 0`}</M>，再用 LaSalle 收尾一击必杀！
             </p>
           }
           solution={
             <>
-              <p><strong>(A) 阻尼弹簧滑块（L8P2 P19–P22）：</strong></p>
+              <p>(A) 阻尼弹簧滑块（L8P2 P19–P22）：</p>
               <p><strong>第 1 步（构造正定能量碗）：</strong>选取系统总机械能作为 Lyapunov 候选函数：</p>
               <MathBlock>{String.raw`V(x, \dot{x}) = \frac{1}{2}m\dot{x}^2 + \frac{1}{2}kx^2`}</MathBlock>
               <p>
@@ -920,19 +920,19 @@ export function Chapter8Blog() {
               <p><strong>第 2 步（沿轨迹求时间导数）：</strong>代入 <M>{String.raw`m\ddot{x} = -b\dot{x} - kx`}</M>：</p>
               <MathBlock>{String.raw`\dot{V} = m\dot{x}\ddot{x} + kx\dot{x} = \dot{x}(-b\dot{x} - kx) + kx\dot{x} = -b\dot{x}^2 \le 0`}</MathBlock>
               <p>（由于 <M>{String.raw`b > 0`}</M>，<M>{String.raw`\dot{V}`}</M> 半负定，已确保系统在李雅普诺夫意义下稳定！）</p>
-              <p><strong>第 3 步（LaSalle 不变集收尾）：</strong>考察集合 <M>{String.raw`S = \{(x,\dot{x}) : \dot{V} = 0\} = \{(x,\dot{x}) : \dot{x} = 0\}`}</M>。若轨迹恒留在 <M>S</M> 内，则 <M>{String.raw`\dot{x}(t) \equiv 0 \implies \ddot{x}(t) \equiv 0`}</M>。代回原方程 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M> 得 <M>{String.raw`kx = 0 \implies x = 0`}</M>。因此 <M>S</M> 中最大不变集仅含唯一原点 <M>{String.raw`(0,0)`}</M>，由 LaSalle 不变集原理得平衡点<strong>全局渐近稳定</strong>（<M>{String.raw`\square`}</M>）。</p>
+              <p>第 3 步（LaSalle 不变集收尾）：考察集合 <M>{String.raw`S = \{(x,\dot{x}) : \dot{V} = 0\} = \{(x,\dot{x}) : \dot{x} = 0\}`}</M>。若轨迹恒留在 <M>S</M> 内，则 <M>{String.raw`\dot{x}(t) \equiv 0 \implies \ddot{x}(t) \equiv 0`}</M>。代回原方程 <M>{String.raw`m\ddot{x} + b\dot{x} + kx = 0`}</M> 得 <M>{String.raw`kx = 0 \implies x = 0`}</M>。因此 <M>S</M> 中最大不变集仅含唯一原点 <M>{String.raw`(0,0)`}</M>，由 LaSalle 不变集原理得平衡点<strong>全局渐近稳定</strong>（<M>{String.raw`\square`}</M>）。</p>
 
-              <p className="mt-3"><strong>(B) 机械臂 PD + 重力补偿（无需精确知道 <M>{String.raw`\mathbf{M}, \mathbf{C}`}</M> 也能稳！）：</strong></p>
+              <p className="mt-3">(B) 机械臂 PD + 重力补偿（无需精确知道 <M>{String.raw`\mathbf{M}, \mathbf{C}`}</M> 也能稳！）：</p>
               <p><strong>第 1 步（构造正定能量函数）：</strong>取真实动能 + 虚拟 PD 弹簧势能（注意 <M>{String.raw`\mathbf{q}_d`}</M> 为常数，故 <M>{String.raw`\dot{\mathbf{e}} = -\dot{\mathbf{q}}`}</M>）：</p>
               <MathBlock>{String.raw`V(\mathbf{e}, \dot{\mathbf{q}}) = \frac{1}{2}\dot{\mathbf{q}}^T \mathbf{M}(\mathbf{q})\dot{\mathbf{q}} + \frac{1}{2}\mathbf{e}^T \mathbf{K}_p \mathbf{e}`}</MathBlock>
               <p>由于 <M>{String.raw`\mathbf{M}(\mathbf{q}) \succ 0`}</M> 且 <M>{String.raw`\mathbf{K}_p \succ 0`}</M>，<M>V</M> 严格正定且径向无界。</p>
-              <p><strong>第 2 步（求导并代入闭环动力学与斜对称性）：</strong>将 <M>{String.raw`\boldsymbol{\tau} = \mathbf{K}_p \mathbf{e} - \mathbf{K}_v \dot{\mathbf{q}} + \mathbf{G}(\mathbf{q})`}</M> 代入动力学得 <M>{String.raw`\mathbf{M}\ddot{\mathbf{q}} = \mathbf{K}_p \mathbf{e} - \mathbf{K}_v \dot{\mathbf{q}} - \mathbf{C}\dot{\mathbf{q}}`}</M>：</p>
+              <p>第 2 步（求导并代入闭环动力学与斜对称性）：将 <M>{String.raw`\boldsymbol{\tau} = \mathbf{K}_p \mathbf{e} - \mathbf{K}_v \dot{\mathbf{q}} + \mathbf{G}(\mathbf{q})`}</M> 代入动力学得 <M>{String.raw`\mathbf{M}\ddot{\mathbf{q}} = \mathbf{K}_p \mathbf{e} - \mathbf{K}_v \dot{\mathbf{q}} - \mathbf{C}\dot{\mathbf{q}}`}</M>：</p>
               <MathBlock>{String.raw`\begin{aligned}
 \dot{V} &= \dot{\mathbf{q}}^T \mathbf{M}\ddot{\mathbf{q}} + \frac{1}{2}\dot{\mathbf{q}}^T \dot{\mathbf{M}}\dot{\mathbf{q}} + \mathbf{e}^T \mathbf{K}_p \dot{\mathbf{e}} \\
 &= \dot{\mathbf{q}}^T(\mathbf{K}_p \mathbf{e} - \mathbf{K}_v \dot{\mathbf{q}} - \mathbf{C}\dot{\mathbf{q}}) + \frac{1}{2}\dot{\mathbf{q}}^T \dot{\mathbf{M}}\dot{\mathbf{q}} - \mathbf{e}^T \mathbf{K}_p \dot{\mathbf{q}} \\
 &= -\dot{\mathbf{q}}^T \mathbf{K}_v \dot{\mathbf{q}} + \underbrace{\frac{1}{2}\dot{\mathbf{q}}^T(\dot{\mathbf{M}} - 2\mathbf{C})\dot{\mathbf{q}}}_{= 0\text{（斜对称性！）}} = -\dot{\mathbf{q}}^T \mathbf{K}_v \dot{\mathbf{q}} \le 0
 \end{aligned}`}</MathBlock>
-              <p><strong>第 3 步（LaSalle 不变集收尾）：</strong>当 <M>{String.raw`\dot{V} \equiv 0`}</M> 时，由 <M>{String.raw`\mathbf{K}_v \succ 0`}</M> 得 <M>{String.raw`\dot{\mathbf{q}} \equiv \mathbf{0} \implies \ddot{\mathbf{q}} \equiv \mathbf{0}`}</M>。代回闭环动力学立得 <M>{String.raw`\mathbf{K}_p \mathbf{e} = \mathbf{0} \implies \mathbf{e} = \mathbf{0}`}</M>。故由 LaSalle 原理，机械臂<strong>全局渐近稳定</strong>至目标位姿 <M>{String.raw`\mathbf{q} = \mathbf{q}_d`}</M>（<M>{String.raw`\square`}</M>）！</p>
+              <p>第 3 步（LaSalle 不变集收尾）：当 <M>{String.raw`\dot{V} \equiv 0`}</M> 时，由 <M>{String.raw`\mathbf{K}_v \succ 0`}</M> 得 <M>{String.raw`\dot{\mathbf{q}} \equiv \mathbf{0} \implies \ddot{\mathbf{q}} \equiv \mathbf{0}`}</M>。代回闭环动力学立得 <M>{String.raw`\mathbf{K}_p \mathbf{e} = \mathbf{0} \implies \mathbf{e} = \mathbf{0}`}</M>。故由 LaSalle 原理，机械臂<strong>全局渐近稳定</strong>至目标位姿 <M>{String.raw`\mathbf{q} = \mathbf{q}_d`}</M>（<M>{String.raw`\square`}</M>）！</p>
             </>
           }
           checkAndTemplate={
@@ -996,7 +996,7 @@ export function Chapter8Blog() {
                     <strong>不要漏写任何一步：</strong>
                     ① 定义候选函数 <M>{String.raw`V(\mathbf{x})`}</M> 并验证 <M>{String.raw`V(\mathbf{0})=0`}</M>、正定（及径向无界）；
                     ② 链式求导算 <M>{String.raw`\dot{V}`}</M> 并代入动力学方程化简；
-                    ③ 若 <M>{String.raw`\dot{V} < 0`}</M> 直接结案渐近稳定；若仅 <M>{String.raw`\dot{V} \le 0`}</M>，<strong>必须补写 LaSalle 不变集步骤</strong>（令 <M>{String.raw`\dot{V}\equiv 0 \implies \dot{x}\equiv 0, \ddot{x}\equiv 0`}</M> 代回动力学逼出 <M>{String.raw`x=0`}</M>）！
+                    ③ 若 <M>{String.raw`\dot{V} < 0`}</M> 直接结案渐近稳定；若仅 <M>{String.raw`\dot{V} \le 0`}</M>，必须补写 LaSalle 不变集步骤（令 <M>{String.raw`\dot{V}\equiv 0 \implies \dot{x}\equiv 0, \ddot{x}\equiv 0`}</M> 代回动力学逼出 <M>{String.raw`x=0`}</M>）！
                   </p>
                 </>
               ),
@@ -1007,7 +1007,7 @@ export function Chapter8Blog() {
         <BlogCallout kind="template" title="开卷考场万能英文证明模板 · Lyapunov Direct Method + LaSalle">
           <div className="rounded-xl bg-card p-4 font-mono text-[12px] leading-relaxed text-foreground shade-1">
             <p>
-              <strong>Step 1 (Candidate Lyapunov Function):</strong> Choose the total energy{' '}
+              Step 1 (Candidate Lyapunov Function): Choose the total energy{' '}
               <M>{String.raw`V(\mathbf{x}) = \dots`}</M>. Since <M>{String.raw`m, k > 0`}</M> (or{' '}
               <M>{String.raw`\mathbf{M}(\mathbf{q}), \mathbf{K}_p \succ 0`}</M>), we have{' '}
               <M>{String.raw`V(\mathbf{0}) = 0`}</M>, <M>{String.raw`V(\mathbf{x}) > 0`}</M> for all{' '}
@@ -1015,15 +1015,15 @@ export function Chapter8Blog() {
               <M>{String.raw`\|\mathbf{x}\| \to \infty`}</M> (positive definite and radially unbounded).
             </p>
             <p className="mt-2">
-              <strong>Step 2 (Time Derivative Along Trajectories):</strong> Differentiating <M>V</M> with respect to{' '}
+              Step 2 (Time Derivative Along Trajectories): Differentiating <M>V</M> with respect to{' '}
               <M>t</M> and substituting the closed-loop dynamics yields{' '}
               <M>{String.raw`\dot{V} = -b\dot{x}^2 \le 0`}</M> (or{' '}
               <M>{String.raw`-\dot{\mathbf{q}}^T\mathbf{K}_v\dot{\mathbf{q}} \le 0`}</M>), which is negative semi-definite. Hence the equilibrium is Lyapunov stable.
             </p>
             <p className="mt-2">
-              <strong>Step 3 (Asymptotic Stability via LaSalle&apos;s Invariance Principle):</strong> Let{' '}
+              Step 3 (Asymptotic Stability via LaSalle&apos;s Invariance Principle): Let{' '}
               <M>{String.raw`S = \{\mathbf{x} : \dot{V}(\mathbf{x}) = 0\}`}</M>. On any trajectory staying identically in{' '}
-              <M>S</M>, we have <M>{String.raw`\dot{x}(t) \equiv 0 \implies \ddot{x}(t) \equiv 0`}</M>. Substituting back into the system dynamics gives <M>{String.raw`x(t) \equiv 0`}</M>. Thus the largest invariant set in <M>S</M> is the singleton <M>{String.raw`\{\mathbf{0}\}`}</M>, so the origin is <strong>globally asymptotically stable</strong>. <M>{String.raw`\square`}</M>
+              <M>S</M>, we have <M>{String.raw`\dot{x}(t) \equiv 0 \implies \ddot{x}(t) \equiv 0`}</M>. Substituting back into the system dynamics gives <M>{String.raw`x(t) \equiv 0`}</M>. Thus the largest invariant set in <M>S</M> is the singleton <M>{String.raw`\{\mathbf{0}\}`}</M>, so the origin is globally asymptotically stable. <M>{String.raw`\square`}</M>
             </p>
           </div>
         </BlogCallout>
@@ -1033,10 +1033,10 @@ export function Chapter8Blog() {
             <strong>① 初值反代秒杀相角错：</strong>凡是解出二阶 ODE 解析解（尤其是欠阻尼合成 <M>{String.raw`R e^{-\sigma t}\cos(\omega_d t + \phi)`}</M>），立刻把 <M>{String.raw`t=0`}</M> 代回检查 <M>{String.raw`x(0)`}</M> 和 <M>{String.raw`\dot{x}(0)`}</M>——这一步 10 秒钟就能帮你避开 L8P1 P22 那种 <M>{String.raw`+120^\circ`}</M> vs <M>{String.raw`+150^\circ`}</M> 的致命扣分！
           </p>
           <p>
-            <strong>② 矩阵维度对齐秒杀笔误：</strong>写出 <M>{String.raw`\boldsymbol{\tau} = \mathbf{M}(\mathbf{q})\ddot{\mathbf{q}} + \mathbf{V}(\mathbf{q},\dot{\mathbf{q}}) + \mathbf{G}(\mathbf{q})`}</M> 后，扫一眼维度：<M>{String.raw`\mathbf{M}`}</M> 是 <M>{String.raw`n\times n`}</M>，而 <M>{String.raw`\boldsymbol{\tau}, \ddot{\mathbf{q}}, \mathbf{V}, \mathbf{G}`}</M> <strong>全都是 <M>{String.raw`n\times 1`}</M> 列向量</strong>（切勿被 L8P2 P13 的 <code>n×n</code> 笔误带偏！）。
+            <strong>② 矩阵维度对齐秒杀笔误：</strong>写出 <M>{String.raw`\boldsymbol{\tau} = \mathbf{M}(\mathbf{q})\ddot{\mathbf{q}} + \mathbf{V}(\mathbf{q},\dot{\mathbf{q}}) + \mathbf{G}(\mathbf{q})`}</M> 后，扫一眼维度：<M>{String.raw`\mathbf{M}`}</M> 是 <M>{String.raw`n\times n`}</M>，而 <M>{String.raw`\boldsymbol{\tau}, \ddot{\mathbf{q}}, \mathbf{V}, \mathbf{G}`}</M> 全都是 <M>{String.raw`n\times 1`}</M> 列向量（切勿被 L8P2 P13 的 <code>n×n</code> 笔误带偏！）。
           </p>
           <p>
-            <strong>③ 极点实部与 Routh 快检：</strong>最终设计的控制器参数，二阶看 <M>{String.raw`b+k_v > 0,\; k+k_p > 0`}</M>，三阶 PID 看 <M>{String.raw`k_v k_p > k_i > 0`}</M>，确保所有极点严格位于左半平面（LHP）！接下来进入第 9 章，我们看看当传感器测不到全部状态（比如测不到速度 <M>{String.raw`\dot{q}`}</M>）时，怎么用<strong>状态观测器</strong>把隐藏状态估计出来。
+            <strong>③ 极点实部与 Routh 快检：</strong>最终设计的控制器参数，二阶看 <M>{String.raw`b+k_v > 0,\; k+k_p > 0`}</M>，三阶 PID 看 <M>{String.raw`k_v k_p > k_i > 0`}</M>，确保所有极点严格位于左半平面（LHP）！接下来进入第 9 章，我们看看当传感器测不到全部状态（比如测不到速度 <M>{String.raw`\dot{q}`}</M>）时，怎么用状态观测器把隐藏状态估计出来。
           </p>
         </BlogCallout>
 

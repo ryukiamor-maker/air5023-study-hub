@@ -70,7 +70,7 @@ export function Chapter5Blog() {
           }
           right={
             <p>
-              已知目标夹爪位姿，反推各关节应转动的角度或伸缩位移。由于机械臂几何非线性，<strong>常存在多解（如肘部朝上/朝下）甚至无解</strong>。
+              已知目标夹爪位姿，反推各关节应转动的角度或伸缩位移。由于机械臂几何非线性，常存在多解（如肘部朝上/朝下）甚至无解。
             </p>
           }
         />
@@ -80,22 +80,22 @@ export function Chapter5Blog() {
           english="Serial Manipulator, R/P Joints & Grübler's Formula (L5P1 P3–P11)"
         >
           <p>
-            <strong>运动学（Kinematics）</strong>只研究几何运动本身（位置、姿态、速度、加速度），<strong>不考虑力与质量</strong>（含力与惯量的部分称为动力学 Dynamics）。一台典型<strong>串联机械臂</strong>由 <M>n</M> 个关节（Joints）和 <M>n+1</M> 根刚性连杆（Links）首尾相连构成：<strong>连杆 0（Link 0）</strong>为固定基座，第 <M>i</M> 号关节连接连杆 <M>i-1</M> 与连杆 <M>i</M>。工业机器人绝大多数采用两类 1-DOF 关节：
+            <strong>运动学（Kinematics）</strong>只研究几何运动本身（位置、姿态、速度、加速度），不考虑力与质量（含力与惯量的部分称为动力学 Dynamics）。一台典型串联机械臂由 <M>n</M> 个关节（Joints）和 <M>n+1</M> 根刚性连杆（Links）首尾相连构成：连杆 0（Link 0）为固定基座，第 <M>i</M> 号关节连接连杆 <M>i-1</M> 与连杆 <M>i</M>。工业机器人绝大多数采用两类 1-DOF 关节：
           </p>
           <ul className="qi-arrow-list">
             <li>
               <strong>旋转关节（Revolute, R）：</strong>绕轴转动角度 <M>{String.raw`q_i = \theta_i`}</M>（如门合页或肘关节）。
             </li>
             <li>
-              <strong>移动关节（Prismatic, P）：</strong>沿轴直线伸缩距离 <M>{String.raw`q_i = d_i`}</M>（如直线导轨或液压缸）。
+              移动关节（Prismatic, P）：沿轴直线伸缩距离 <M>{String.raw`q_i = d_i`}</M>（如直线导轨或液压缸）。
             </li>
           </ul>
           <p>
-            三维空间中一个自由刚体需要且仅需要 <strong>6 个独立参数</strong> 才能唯一确定其<strong>位姿（Pose = Position + Orientation）</strong>：3 个平移坐标 <M>(x, y, z)</M> 加 3 个旋转姿态参数。一般机构的自由度由 <strong>Grübler 自由度公式</strong> 给出：
+            三维空间中一个自由刚体需要且仅需要 <strong>6 个独立参数</strong> 才能唯一确定其位姿（Pose = Position + Orientation）：3 个平移坐标 <M>(x, y, z)</M> 加 3 个旋转姿态参数。一般机构的自由度由 Grübler 自由度公式 给出：
           </p>
           <MathBlock label="GRUBLER'S MOBILITY FORMULA">{String.raw`\text{DOF} = m(N - 1 - J) + \sum_{i=1}^{J} f_i`}</MathBlock>
           <p>
-            其中空间机构取 <M>m=6</M>（平面机构取 <M>m=3</M>），<M>N</M> 为总连杆数（含固定基座），<M>J</M> 为关节数，<M>{String.raw`f_i`}</M> 为第 <M>i</M> 个关节的自由度。对开链串联机械臂（<M>{String.raw`N = J + 1`}</M> 且全为 1-DOF 关节），第一项 <M>{String.raw`N - 1 - J = 0`}</M>，直接简化为 <strong><M>{String.raw`\text{DOF} = n`}</M>（有几个单自由度关节就有几个自由度）</strong>。
+            其中空间机构取 <M>m=6</M>（平面机构取 <M>m=3</M>），<M>N</M> 为总连杆数（含固定基座），<M>J</M> 为关节数，<M>{String.raw`f_i`}</M> 为第 <M>i</M> 个关节的自由度。对开链串联机械臂（<M>{String.raw`N = J + 1`}</M> 且全为 1-DOF 关节），第一项 <M>{String.raw`N - 1 - J = 0`}</M>，直接简化为 <M>{String.raw`\text{DOF} = n`}</M>（有几个单自由度关节就有几个自由度）。
           </p>
         </ConceptCard>
 
@@ -144,12 +144,12 @@ export function Chapter5Blog() {
       >
         <PrereqBox title="前置补课：三维右手笛卡尔坐标系，以及旋转矩阵的「列几何秘密」（90° 实例）">
           <p>
-            <strong>1. 三维右手笛卡尔坐标系（Right-Handed Frame）：</strong>
-            三根两两垂直的单位坐标轴 <M>{String.raw`\hat{\mathbf{x}}, \hat{\mathbf{y}}, \hat{\mathbf{z}}`}</M> 必须遵守<strong>右手定则</strong>：伸出右手，四指从 <M>+x</M> 弯向 <M>+y</M>，大拇指指向的方向就是 <M>+z</M>，代数上写作叉积关系 <M>{String.raw`\hat{\mathbf{x}} \times \hat{\mathbf{y}} = \hat{\mathbf{z}}`}</M>（同理循环满足 <M>{String.raw`\hat{\mathbf{y}} \times \hat{\mathbf{z}} = \hat{\mathbf{x}}`}</M>、<M>{String.raw`\hat{\mathbf{z}} \times \hat{\mathbf{x}} = \hat{\mathbf{y}}`}</M>）。绕某轴旋转的<strong>正方向</strong>也用右手定则判定：右手大拇指顺着该轴正方向，其余四指弯曲的方向即正转角。
+            1. 三维右手笛卡尔坐标系（Right-Handed Frame）：
+            三根两两垂直的单位坐标轴 <M>{String.raw`\hat{\mathbf{x}}, \hat{\mathbf{y}}, \hat{\mathbf{z}}`}</M> 必须遵守<strong>右手定则</strong>：伸出右手，四指从 <M>+x</M> 弯向 <M>+y</M>，大拇指指向的方向就是 <M>+z</M>，代数上写作叉积关系 <M>{String.raw`\hat{\mathbf{x}} \times \hat{\mathbf{y}} = \hat{\mathbf{z}}`}</M>（同理循环满足 <M>{String.raw`\hat{\mathbf{y}} \times \hat{\mathbf{z}} = \hat{\mathbf{x}}`}</M>、<M>{String.raw`\hat{\mathbf{z}} \times \hat{\mathbf{x}} = \hat{\mathbf{y}}`}</M>）。绕某轴旋转的正方向也用右手定则判定：右手大拇指顺着该轴正方向，其余四指弯曲的方向即正转角。
           </p>
           <p>
-            <strong>2. 旋转矩阵 <M>{String.raw`{}^A\mathbf{R}_B`}</M> 的黄金几何秘密：</strong>
-            不要死背矩阵元素！<M>{String.raw`{}^A\mathbf{R}_B`}</M> 的第 1、2、3 列，就是<strong>把坐标系 <M>{String.raw`\{B\}`}</M> 的三根单位轴 <M>{String.raw`\hat{\mathbf{x}}_B, \hat{\mathbf{y}}_B, \hat{\mathbf{z}}_B`}</M> 直接用坐标系 <M>{String.raw`\{A\}`}</M> 的坐标写出来，竖着并排拼在一起！</strong>
+            2. 旋转矩阵 <M>{String.raw`{}^A\mathbf{R}_B`}</M> 的黄金几何秘密：
+            不要死背矩阵元素！<M>{String.raw`{}^A\mathbf{R}_B`}</M> 的第 1、2、3 列，就是把坐标系 <M>{String.raw`\{B\}`}</M> 的三根单位轴 <M>{String.raw`\hat{\mathbf{x}}_B, \hat{\mathbf{y}}_B, \hat{\mathbf{z}}_B`}</M> 直接用坐标系 <M>{String.raw`\{A\}`}</M> 的坐标写出来，竖着并排拼在一起！
           </p>
           <p>
             <strong>3. 具体 90° 数字例子验证：</strong>
@@ -199,10 +199,10 @@ export function Chapter5Blog() {
 
         <BlogCallout kind="pitfall" title="常见易错点：Ry 的正负号与「左乘 / 右乘」顺序">
           <p>
-            <strong>坑 1 · <M>{String.raw`R_y(\theta)`}</M> 的 <M>{String.raw`\sin\theta`}</M> 符号与 <M>R_x, R_z</M> 相反：</strong>按右手循环 <M>{String.raw`x \to y \to z \to x`}</M>，绕 <M>y</M> 正向旋转时是 <M>z</M> 转向 <M>x</M>，因此新 <M>z</M> 轴的 <M>x</M> 分量是 <M>{String.raw`+\sin\theta`}</M>（第 1 行第 3 列），而新 <M>x</M> 轴的 <M>z</M> 分量是 <M>{String.raw`-\sin\theta`}</M>（第 3 行第 1 列）。默写完务必核对这一对符号。
+            坑 1 · <M>{String.raw`R_y(\theta)`}</M> 的 <M>{String.raw`\sin\theta`}</M> 符号与 <M>R_x, R_z</M> 相反：按右手循环 <M>{String.raw`x \to y \to z \to x`}</M>，绕 <M>y</M> 正向旋转时是 <M>z</M> 转向 <M>x</M>，因此新 <M>z</M> 轴的 <M>x</M> 分量是 <M>{String.raw`+\sin\theta`}</M>（第 1 行第 3 列），而新 <M>x</M> 轴的 <M>z</M> 分量是 <M>{String.raw`-\sin\theta`}</M>（第 3 行第 1 列）。默写完务必核对这一对符号。
           </p>
           <p>
-            <strong>坑 2 · 连续两次旋转，乘在左边还是右边？</strong>牢记 8 字法则：
+            坑 2 · 连续两次旋转，乘在左边还是右边？牢记 8 字法则：
           </p>
           <MathBlock label="PREMULTIPLY (FIXED) VS POSTMULTIPLY (CURRENT)">{String.raw`\text{绕}\mathbf{固定参考系\;\{0\}}\text{旋转} \implies \mathbf{左乘}\; (R_{\text{new}} R_{\text{old}}), \qquad \text{绕}\mathbf{当前动系\;\{1\}}\text{旋转} \implies \mathbf{右乘}\; (R_{\text{old}} R_{\text{new}})`}</MathBlock>
           <p>
@@ -216,13 +216,13 @@ export function Chapter5Blog() {
         >
           <ul className="qi-arrow-list">
             <li>
-              <strong>① 姿态描述（Description）：</strong>描述坐标系 <M>{String.raw`\{1\}`}</M> 相对于参考系 <M>{String.raw`\{0\}`}</M> 的朝向。
+              ① 姿态描述（Description）：描述坐标系 <M>{String.raw`\{1\}`}</M> 相对于参考系 <M>{String.raw`\{0\}`}</M> 的朝向。
             </li>
             <li>
-              <strong>② 坐标映射（Coordinate Mapping）：</strong>空间中同一个静止点，将其在 <M>{String.raw`\{1\}`}</M> 下的坐标换算到 <M>{String.raw`\{0\}`}</M> 下：<M>{String.raw`{}^0 \mathbf{p} = {}^0 R_1 \, {}^1 \mathbf{p}`}</M>。
+              ② 坐标映射（Coordinate Mapping）：空间中同一个静止点，将其在 <M>{String.raw`\{1\}`}</M> 下的坐标换算到 <M>{String.raw`\{0\}`}</M> 下：<M>{String.raw`{}^0 \mathbf{p} = {}^0 R_1 \, {}^1 \mathbf{p}`}</M>。
             </li>
             <li>
-              <strong>③ 主动旋转算子（Active Operator）：</strong>在同一坐标系 <M>{String.raw`\{0\}`}</M> 内，把向量 <M>{String.raw`{}^0 \mathbf{p}`}</M> 物理旋转为新向量 <M>{String.raw`{}^0 \mathbf{q} = R \, {}^0 \mathbf{p}`}</M>。
+              ③ 主动旋转算子（Active Operator）：在同一坐标系 <M>{String.raw`\{0\}`}</M> 内，把向量 <M>{String.raw`{}^0 \mathbf{p}`}</M> 物理旋转为新向量 <M>{String.raw`{}^0 \mathbf{q} = R \, {}^0 \mathbf{p}`}</M>。
             </li>
           </ul>
         </ConceptCard>
@@ -237,7 +237,7 @@ export function Chapter5Blog() {
       >
         <PrereqBox title="前置补课：核心三角恒等式，以及从 2D 单位复数旋转到 3D 单位四元数">
           <p>
-            <strong>1. 本章与下章反复用到的 3 组基础三角恒等式：</strong>
+            1. 本章与下章反复用到的 3 组基础三角恒等式：
           </p>
           <MathBlock>{String.raw`\begin{aligned}
 \text{奇偶性：}&\quad \cos(-\theta) = \cos\theta, \qquad \sin(-\theta) = -\sin\theta \quad\text{（解释为何 } R(-\theta) = R(\theta)^T\text{）} \\
@@ -245,15 +245,15 @@ export function Chapter5Blog() {
 \text{和差角公式：}&\quad \cos(\alpha\pm\beta) = c_\alpha c_\beta \mp s_\alpha s_\beta, \qquad \sin(\alpha\pm\beta) = s_\alpha c_\beta \pm c_\alpha s_\beta
 \end{aligned}`}</MathBlock>
           <p>
-            <strong>2. 零基础理解四元数：从 2D 复数旋转自然升维到 3D！</strong>
-            在二维平面上，任意单位复数 <M>{String.raw`e^{j\theta} = \cos\theta + j\sin\theta`}</M>（其中 <M>{String.raw`j^2 = -1`}</M>，模长平方 <M>{String.raw`\cos^2\theta + \sin^2\theta = 1`}</M>）乘以一个平面点 <M>x + jy</M>，效果就是<strong>把该点逆时针旋转 <M>{String.raw`\theta`}</M></strong>。
+            2. 零基础理解四元数：从 2D 复数旋转自然升维到 3D！
+            在二维平面上，任意单位复数 <M>{String.raw`e^{j\theta} = \cos\theta + j\sin\theta`}</M>（其中 <M>{String.raw`j^2 = -1`}</M>，模长平方 <M>{String.raw`\cos^2\theta + \sin^2\theta = 1`}</M>）乘以一个平面点 <M>x + jy</M>，效果就是把该点逆时针旋转 <M>{String.raw`\theta`}</M>。
           </p>
           <p>
-            三维空间里不能只绕一根轴转，而是可以绕<strong>任意单位轴 <M>{String.raw`\hat{\mathbf{k}} = [k_x, k_y, k_z]^T`}</M></strong> 旋转。于是数学家把单个虚数单位 <M>j</M> 扩充为三根互相垂直的虚轴 <M>{String.raw`\mathbf{i}, \mathbf{j}, \mathbf{k}`}</M>（满足 <M>{String.raw`\mathbf{i}^2=\mathbf{j}^2=\mathbf{k}^2=\mathbf{i}\mathbf{j}\mathbf{k}=-1`}</M>），构成了<strong>单位四元数</strong>：
+            三维空间里不能只绕一根轴转，而是可以绕任意单位轴 <M>{String.raw`\hat{\mathbf{k}} = [k_x, k_y, k_z]^T`}</M> 旋转。于是数学家把单个虚数单位 <M>j</M> 扩充为三根互相垂直的虚轴 <M>{String.raw`\mathbf{i}, \mathbf{j}, \mathbf{k}`}</M>（满足 <M>{String.raw`\mathbf{i}^2=\mathbf{j}^2=\mathbf{k}^2=\mathbf{i}\mathbf{j}\mathbf{k}=-1`}</M>），构成了<strong>单位四元数</strong>：
           </p>
           <MathBlock>{String.raw`\mathbf{q} = \cos\frac{\theta}{2} + \sin\frac{\theta}{2}\,(k_x\mathbf{i} + k_y\mathbf{j} + k_z\mathbf{k}) = \left(\cos\frac{\theta}{2},\; \hat{\mathbf{k}}\sin\frac{\theta}{2}\right), \qquad \|\mathbf{q}\|^2 = \cos^2\frac{\theta}{2} + \|\hat{\mathbf{k}}\|^2\sin^2\frac{\theta}{2} = 1`}</MathBlock>
           <p>
-            <strong>为什么里面写的是半角 <M>{String.raw`\theta/2`}</M> 而不是 <M>{String.raw`\theta`}</M>？</strong>因为用四元数旋转三维向量 <M>{String.raw`\mathbf{p}`}</M> 时要采用双边「三明治乘法」<M>{String.raw`\mathbf{q}\mathbf{p}\mathbf{q}^{-1}`}</M>——左乘 <M>{String.raw`\mathbf{q}`}</M> 与右乘 <M>{String.raw`\mathbf{q}^{-1}`}</M> 各贡献 <M>{String.raw`\theta/2`}</M> 的旋转（同时把多余的四维分量相互抵消），合起来恰好让向量精确转过 <M>{String.raw`\theta`}</M>！
+            为什么里面写的是半角 <M>{String.raw`\theta/2`}</M> 而不是 <M>{String.raw`\theta`}</M>？因为用四元数旋转三维向量 <M>{String.raw`\mathbf{p}`}</M> 时要采用双边「三明治乘法」<M>{String.raw`\mathbf{q}\mathbf{p}\mathbf{q}^{-1}`}</M>——左乘 <M>{String.raw`\mathbf{q}`}</M> 与右乘 <M>{String.raw`\mathbf{q}^{-1}`}</M> 各贡献 <M>{String.raw`\theta/2`}</M> 的旋转（同时把多余的四维分量相互抵消），合起来恰好让向量精确转过 <M>{String.raw`\theta`}</M>！
           </p>
         </PrereqBox>
 
@@ -274,7 +274,7 @@ export function Chapter5Blog() {
           english="Z-Y-X Euler Angles & Singularity (L5P1 P30–P31)"
         >
           <p>
-            <strong>Z-Y-X 欧拉角 <M>{String.raw`(\alpha, \beta, \gamma)`}</M>：</strong>每次绕<strong>当前动系</strong>依次旋转三次——先绕 <M>z</M> 偏航（Yaw）<M>{String.raw`\alpha`}</M>，再绕新 <M>y'</M> 俯仰（Pitch）<M>{String.raw`\beta`}</M>，最后绕最新 <M>x''</M> 横滚（Roll）<M>{String.raw`\gamma`}</M>。按「动系右乘」法则连乘展开：
+            <strong>Z-Y-X 欧拉角 <M>{String.raw`(\alpha, \beta, \gamma)`}</M>：</strong>每次绕当前动系依次旋转三次——先绕 <M>z</M> 偏航（Yaw）<M>{String.raw`\alpha`}</M>，再绕新 <M>y'</M> 俯仰（Pitch）<M>{String.raw`\beta`}</M>，最后绕最新 <M>x''</M> 横滚（Roll）<M>{String.raw`\gamma`}</M>。按「动系右乘」法则连乘展开：
           </p>
           <MathBlock label="Z-Y-X EULER ANGLES MATRIX (L5P1 P31)">{String.raw`\begin{aligned}
 R_{ZYX}(\alpha,\beta,\gamma) &= R_z(\alpha)\, R_y(\beta)\, R_x(\gamma) \\
@@ -285,14 +285,14 @@ s_\alpha c_\beta & s_\alpha s_\beta s_\gamma + c_\alpha c_\gamma & s_\alpha s_\b
 \end{bmatrix}
 \end{aligned}`}</MathBlock>
           <p>
-            <strong>固定角等价定理：</strong>按相反顺序绕<strong>固定参考系</strong>依次做 <M>{String.raw`X(\gamma)`}</M> → <M>{String.raw`Y(\beta)`}</M> → <M>{String.raw`Z(\alpha)`}</M> 旋转（左乘同样得 <M>{String.raw`R_z(\alpha) R_y(\beta) R_x(\gamma)`}</M>），结果与动系 Z-Y-X 欧拉角完全相同。
+            <strong>固定角等价定理：</strong>按相反顺序绕固定参考系依次做 <M>{String.raw`X(\gamma)`}</M> → <M>{String.raw`Y(\beta)`}</M> → <M>{String.raw`Z(\alpha)`}</M> 旋转（左乘同样得 <M>{String.raw`R_z(\alpha) R_y(\beta) R_x(\gamma)`}</M>），结果与动系 Z-Y-X 欧拉角完全相同。
           </p>
           <p>
             <strong>万向锁（Gimbal Lock）：</strong>将俯仰角 <M>{String.raw`\beta = 90^\circ`}</M>（即 <M>{String.raw`c_\beta = 0, s_\beta = 1`}</M>）代入上式，利用和差角公式化简得：
           </p>
           <MathBlock label="GIMBAL LOCK AT PITCH = +90 DEG">{String.raw`R_{ZYX}(\alpha, 90^\circ, \gamma) = \begin{bmatrix} 0 & -\sin(\alpha - \gamma) & \cos(\alpha - \gamma) \\ 0 & \cos(\alpha - \gamma) & \sin(\alpha - \gamma) \\ -1 & 0 & 0 \end{bmatrix}`}</MathBlock>
           <p>
-            矩阵中仅剩角度差 <M>{String.raw`\alpha - \gamma`}</M>！此时原始 <M>z</M> 轴与两次旋转后的 <M>x''</M> 轴共线重合，<strong>姿态丢失 1 个自由度</strong>，反求 <M>{String.raw`\alpha, \gamma`}</M> 出现无穷多解，控制回路易发生角速度突变。
+            矩阵中仅剩角度差 <M>{String.raw`\alpha - \gamma`}</M>！此时原始 <M>z</M> 轴与两次旋转后的 <M>x''</M> 轴共线重合，姿态丢失 1 个自由度，反求 <M>{String.raw`\alpha, \gamma`}</M> 出现无穷多解，控制回路易发生角速度突变。
           </p>
         </ConceptCard>
 
@@ -457,12 +457,12 @@ s_\alpha c_\beta & s_\alpha s_\beta s_\gamma + c_\alpha c_\gamma & s_\alpha s_\b
       >
         <PrereqBox title="前置补课：三维空间中的「异面直线与公垂线」，以及为何 DH 只需 4 个参数而非 6 个？">
           <p>
-            <strong>1. 什么是异面直线（Skew Lines）与公垂线（Common Normal）？</strong>
-            在二维平面上，两条直线要么相交，要么平行；但在三维空间里，两条不平行的关节轴线（<M>{String.raw`z_{i-1}`}</M> 与 <M>z_i</M>）大多数时候既不平行也不相交——就像高架桥面与桥下垂直穿过的地面道路一样错开，这叫做<strong>异面直线</strong>。三维几何保证：任意两条异面直线之间，存在<strong>唯一一条同时垂直于两者的最短连线段</strong>（就像连接高架桥与地面道路的那根竖直桥墩），称为它们的<strong>公垂线（Common Normal）</strong>。
+            1. 什么是异面直线（Skew Lines）与公垂线（Common Normal）？
+            在二维平面上，两条直线要么相交，要么平行；但在三维空间里，两条不平行的关节轴线（<M>{String.raw`z_{i-1}`}</M> 与 <M>z_i</M>）大多数时候既不平行也不相交——就像高架桥面与桥下垂直穿过的地面道路一样错开，这叫做<strong>异面直线</strong>。三维几何保证：任意两条异面直线之间，存在唯一一条同时垂直于两者的最短连线段（就像连接高架桥与地面道路的那根竖直桥墩），称为它们的公垂线（Common Normal）。
           </p>
           <p>
-            <strong>2. 为什么标准 DH 只需要 4 个参数，而不是一般刚体变换的 6 个？</strong>
-            一般情况下，从坐标系 <M>{String.raw`\{i-1\}`}</M> 跳到 <M>{String.raw`\{i\}`}</M> 需要 3 个平移 <M>(t_x, t_y, t_z)</M> 与 3 个旋转 <M>{String.raw`(\phi_x, \phi_y, \phi_z)`}</M> 共 6 个参数。Denavit 与 Hartenberg 强制要求新坐标系的 <strong><M>{String.raw`\hat{\mathbf{x}}_i`}</M> 轴必须架在公垂线上</strong>（即同时满足 <M>{String.raw`\hat{\mathbf{x}}_i \perp \hat{\mathbf{z}}_{i-1}`}</M> 且与 <M>{String.raw`\hat{\mathbf{z}}_{i-1}`}</M> 相交）。这两条几何约定人为把 <strong>2 个自由度直接锁死为 0</strong>——<strong>沿 <M>y</M> 轴零平移（<M>t_y = 0</M>）、绕 <M>y</M> 轴零旋转（<M>{String.raw`\phi_y = 0`}</M>）</strong>！于是只剩下旧 <M>{String.raw`z_{i-1}`}</M> 轴上的 2 个动作（<M>{String.raw`\theta_i, d_i`}</M>）和新 <M>x_i</M> 轴上的 2 个动作（<M>{String.raw`a_i, \alpha_i`}</M>），合计仅 4 个参数！
+            2. 为什么标准 DH 只需要 4 个参数，而不是一般刚体变换的 6 个？
+            一般情况下，从坐标系 <M>{String.raw`\{i-1\}`}</M> 跳到 <M>{String.raw`\{i\}`}</M> 需要 3 个平移 <M>(t_x, t_y, t_z)</M> 与 3 个旋转 <M>{String.raw`(\phi_x, \phi_y, \phi_z)`}</M> 共 6 个参数。Denavit 与 Hartenberg 强制要求新坐标系的 <M>{String.raw`\hat{\mathbf{x}}_i`}</M> 轴必须架在公垂线上（即同时满足 <M>{String.raw`\hat{\mathbf{x}}_i \perp \hat{\mathbf{z}}_{i-1}`}</M> 且与 <M>{String.raw`\hat{\mathbf{z}}_{i-1}`}</M> 相交）。这两条几何约定人为把 2 个自由度直接锁死为 0——沿 <M>y</M> 轴零平移（<M>t_y = 0</M>）、绕 <M>y</M> 轴零旋转（<M>{String.raw`\phi_y = 0`}</M>）！于是只剩下旧 <M>{String.raw`z_{i-1}`}</M> 轴上的 2 个动作（<M>{String.raw`\theta_i, d_i`}</M>）和新 <M>x_i</M> 轴上的 2 个动作（<M>{String.raw`a_i, \alpha_i`}</M>），合计仅 4 个参数！
           </p>
         </PrereqBox>
 
@@ -520,25 +520,25 @@ s_{\theta_i} & c_{\theta_i} c_{\alpha_i} & -c_{\theta_i} s_{\alpha_i} & a_i s_{\
               <tr>
                 <td className="px-3.5 py-2.5 font-mono font-semibold text-foreground">θᵢ</td>
                 <td className="px-3.5 py-2.5 font-semibold text-foreground">关节角 (Joint Angle)</td>
-                <td className="px-3.5 py-2.5"><strong>绕 <M>{String.raw`z_{i-1}`}</M></strong>，从 <M>{String.raw`x_{i-1}`}</M> 转到 <M>x_i</M>（右手定则）</td>
+                <td className="px-3.5 py-2.5">绕 <M>{String.raw`z_{i-1}`}</M>，从 <M>{String.raw`x_{i-1}`}</M> 转到 <M>x_i</M>（右手定则）</td>
                 <td className="px-3.5 py-2.5">旋转关节 (R) 为变量 <M>{String.raw`\theta_i^*`}</M></td>
               </tr>
               <tr>
                 <td className="px-3.5 py-2.5 font-mono font-semibold text-foreground">dᵢ</td>
                 <td className="px-3.5 py-2.5 font-semibold text-foreground">连杆偏距 (Link Offset)</td>
-                <td className="px-3.5 py-2.5"><strong>沿 <M>{String.raw`z_{i-1}`}</M></strong>，从原点 <M>{String.raw`O_{i-1}`}</M> 到 <M>x_i</M> 交点的有向距离</td>
+                <td className="px-3.5 py-2.5">沿 <M>{String.raw`z_{i-1}`}</M>，从原点 <M>{String.raw`O_{i-1}`}</M> 到 <M>x_i</M> 交点的有向距离</td>
                 <td className="px-3.5 py-2.5">移动关节 (P) 为变量 <M>{String.raw`d_i^*`}</M></td>
               </tr>
               <tr>
                 <td className="px-3.5 py-2.5 font-mono font-semibold text-foreground">aᵢ</td>
                 <td className="px-3.5 py-2.5 font-semibold text-foreground">连杆长度 (Link Length)</td>
-                <td className="px-3.5 py-2.5"><strong>沿 <M>x_i</M></strong>，从 <M>{String.raw`z_{i-1}`}</M> 到 <M>z_i</M> 的公垂线距离</td>
+                <td className="px-3.5 py-2.5">沿 <M>x_i</M>，从 <M>{String.raw`z_{i-1}`}</M> 到 <M>z_i</M> 的公垂线距离</td>
                 <td className="px-3.5 py-2.5">固定结构常数</td>
               </tr>
               <tr>
                 <td className="px-3.5 py-2.5 font-mono font-semibold text-foreground">αᵢ</td>
                 <td className="px-3.5 py-2.5 font-semibold text-foreground">连杆扭角 (Link Twist)</td>
-                <td className="px-3.5 py-2.5"><strong>绕 <M>x_i</M></strong>，从 <M>{String.raw`z_{i-1}`}</M> 转到 <M>z_i</M>（右手定则）</td>
+                <td className="px-3.5 py-2.5">绕 <M>x_i</M>，从 <M>{String.raw`z_{i-1}`}</M> 转到 <M>z_i</M>（右手定则）</td>
                 <td className="px-3.5 py-2.5">固定结构常数</td>
               </tr>
             </tbody>
@@ -555,7 +555,7 @@ s_{\theta_i} & c_{\theta_i} c_{\alpha_i} & -c_{\theta_i} s_{\alpha_i} & a_i s_{\
                 title: '标出所有关节轴线 z₀, z₁, …, zₙ₋₁',
                 body: (
                   <p>
-                    <strong>最易错下标：</strong>标准 DH 规定 <strong><M>{String.raw`\hat{\mathbf{z}}_{i-1}`}</M> 沿第 <M>i</M> 号关节的运动轴线</strong>（<M>z_0</M> 沿关节 1，<M>z_1</M> 沿关节 2，…，<M>{String.raw`z_{n-1}`}</M> 沿关节 <M>n</M>）。正方向可自由选择，优先选能使最多参数为 0 的朝向。
+                    <strong>最易错下标：</strong>标准 DH 规定 <M>{String.raw`\hat{\mathbf{z}}_{i-1}`}</M> 沿第 <M>i</M> 号关节的运动轴线（<M>z_0</M> 沿关节 1，<M>z_1</M> 沿关节 2，…，<M>{String.raw`z_{n-1}`}</M> 沿关节 <M>n</M>）。正方向可自由选择，优先选能使最多参数为 0 的朝向。
                   </p>
                 ),
               },
@@ -572,7 +572,7 @@ s_{\theta_i} & c_{\theta_i} c_{\alpha_i} & -c_{\theta_i} s_{\alpha_i} & a_i s_{\
                 body: (
                   <ul className="qi-arrow-list">
                     <li><strong>情形 1 · 异面（不共面）：</strong>取 <M>x_i</M> 沿唯一公垂线（从 <M>{String.raw`z_{i-1}`}</M> 指向 <M>z_i</M>），<M>O_i</M> 置于公垂线与 <M>z_i</M> 的交点。</li>
-                    <li><strong>情形 2 · 平行（<M>{String.raw`\alpha_i = 0`}</M>）：</strong>公垂线有无数条，优先选穿过 <M>{String.raw`O_{i-1}`}</M> 的那一条，可直接令 <strong><M>{String.raw`d_i = 0`}</M></strong>。</li>
+                    <li><strong>情形 2 · 平行（<M>{String.raw`\alpha_i = 0`}</M>）：</strong>公垂线有无数条，优先选穿过 <M>{String.raw`O_{i-1}`}</M> 的那一条，可直接令 <M>{String.raw`d_i = 0`}</M>。</li>
                     <li><strong>情形 3 · 相交（<M>{String.raw`a_i = 0`}</M>）：</strong>直接把 <M>O_i</M> 放在两轴交点，取 <M>x_i</M> 垂直于 <M>{String.raw`(z_{i-1}, z_i)`}</M> 所在平面（<M>{String.raw`\pm z_{i-1}\times z_i`}</M>）。</li>
                   </ul>
                 ),
@@ -607,10 +607,10 @@ s_{\theta_i} & c_{\theta_i} c_{\alpha_i} & -c_{\theta_i} s_{\alpha_i} & a_i s_{\
 
         <BlogCallout kind="pitfall" title="原课件两处小笔误勘误 + 标准 DH vs 改进 DH（防混用！）">
           <p>
-            <strong>① 课件勘误（L5P2 P33–P34）：</strong>阅读原 PDF 时留意两处印刷笔误——P33 把 <M>{String.raw`z_{i-1}`}</M> 到 <M>z_i</M> 的夹角误印成了 <M>a_i</M>（正确符号应为扭角 <strong><M>{String.raw`\alpha_i`}</M></strong>）；P34 在平行情形括号中误印为 <M>{String.raw`(a_i = 0)`}</M>（两轴平行时是<strong>扭角 <M>{String.raw`\alpha_i = 0`}</M></strong>，而公垂距仍为 <M>a_i</M>，可选 <M>d_i = 0</M>）。
+            ① 课件勘误（L5P2 P33–P34）：阅读原 PDF 时留意两处印刷笔误——P33 把 <M>{String.raw`z_{i-1}`}</M> 到 <M>z_i</M> 的夹角误印成了 <M>a_i</M>（正确符号应为扭角 <M>{String.raw`\alpha_i`}</M>）；P34 在平行情形括号中误印为 <M>{String.raw`(a_i = 0)`}</M>（两轴平行时是扭角 <M>{String.raw`\alpha_i = 0`}</M>，而公垂距仍为 <M>a_i</M>，可选 <M>d_i = 0</M>）。
           </p>
           <p>
-            <strong>② 本课统一采用 Standard DH (SDH, Spong 体系)：</strong>顺序为 <strong>先 <M>z</M>（<M>{String.raw`\theta_i, d_i`}</M>）后 <M>x</M>（<M>{String.raw`a_i, \alpha_i`}</M>）</strong>，且 <M>{String.raw`z_{i-1}`}</M> 对应关节 <M>i</M>。切勿与 Craig 教材的 Modified DH（先 <M>x</M> 后 <M>z</M>）混用——两者模板矩阵第三行与第四列元素位置完全不同。
+            ② 本课统一采用 Standard DH (SDH, Spong 体系)：顺序为 先 <M>z</M>（<M>{String.raw`\theta_i, d_i`}</M>）后 <M>x</M>（<M>{String.raw`a_i, \alpha_i`}</M>），且 <M>{String.raw`z_{i-1}`}</M> 对应关节 <M>i</M>。切勿与 Craig 教材的 Modified DH（先 <M>x</M> 后 <M>z</M>）混用——两者模板矩阵第三行与第四列元素位置完全不同。
           </p>
         </BlogCallout>
       </BlogSection>
@@ -698,12 +698,12 @@ s_{\theta_i} & c_{\theta_i} c_{\alpha_i} & -c_{\theta_i} s_{\alpha_i} & a_i s_{\
           defaultOpenSolution
           prompt={
             <p>
-              考虑一台三自由度 <strong>RPP 圆柱坐标机械臂</strong>：关节 1 为竖直旋转底座（绕 <M>z_0</M> 转 <M>{String.raw`\theta_1^*`}</M>，底座高度常数 <M>d_1</M>），关节 2 为沿竖直轴 <M>z_1</M> 上下伸缩的移动关节（变量 <M>{String.raw`d_2^*`}</M>），关节 3 为沿水平径向轴 <M>z_2</M> 伸缩的移动关节（变量 <M>{String.raw`d_3^*`}</M>，与 <M>z_1</M> 垂直相交）。建立标准 DH 坐标系、列出参数表，并求 <M>{String.raw`{}^0 T_3`}</M>。
+              考虑一台三自由度 RPP 圆柱坐标机械臂：关节 1 为竖直旋转底座（绕 <M>z_0</M> 转 <M>{String.raw`\theta_1^*`}</M>，底座高度常数 <M>d_1</M>），关节 2 为沿竖直轴 <M>z_1</M> 上下伸缩的移动关节（变量 <M>{String.raw`d_2^*`}</M>），关节 3 为沿水平径向轴 <M>z_2</M> 伸缩的移动关节（变量 <M>{String.raw`d_3^*`}</M>，与 <M>z_1</M> 垂直相交）。建立标准 DH 坐标系、列出参数表，并求 <M>{String.raw`{}^0 T_3`}</M>。
             </p>
           }
           thinking={
             <p>
-              这是 Lecture 5 Part 2 花 16 页精讲的核心示范题，同时包含「共线平行（<M>z_0</M> 与 <M>z_1</M>）」、「垂直相交（<M>z_1</M> 与 <M>z_2</M>）」以及旋转/移动关节混搭。重点核对 <strong><M>{String.raw`\alpha_2 = -90^\circ`}</M> 的正负号</strong>：伸出右手，大拇指指向 <M>x_2</M>（朝外），四指从竖直向上的 <M>z_1</M> 旋向水平前伸的 <M>z_2</M> 呈顺时针方向，故扭角为 <strong><M>{String.raw`-90^\circ`}</M></strong>。
+              这是 Lecture 5 Part 2 花 16 页精讲的核心示范题，同时包含「共线平行（<M>z_0</M> 与 <M>z_1</M>）」、「垂直相交（<M>z_1</M> 与 <M>z_2</M>）」以及旋转/移动关节混搭。重点核对 <M>{String.raw`\alpha_2 = -90^\circ`}</M> 的正负号：伸出右手，大拇指指向 <M>x_2</M>（朝外），四指从竖直向上的 <M>z_1</M> 旋向水平前伸的 <M>z_2</M> 呈顺时针方向，故扭角为 <M>{String.raw`-90^\circ`}</M>。
             </p>
           }
           solution={
@@ -714,7 +714,7 @@ s_{\theta_i} & c_{\theta_i} c_{\alpha_i} & -c_{\theta_i} s_{\alpha_i} & a_i s_{\
                   body: (
                     <ul className="qi-arrow-list">
                       <li><M>z_0</M> 沿关节 1 竖直向上，<M>z_1</M> 与 <M>z_0</M> 同轴竖直向上，<M>z_2</M> 沿水平伸缩关节 3 指向外侧（与 <M>z_1</M> 正交相交），<M>z_3</M> 与 <M>z_2</M> 同向。</li>
-                      <li><M>O_0</M> 置于底座底部；<M>O_1</M> 沿 <M>z_0</M> 上移常数高度 <M>d_1</M>（<M>x_1</M> 在 <M>{String.raw`\theta_1=0`}</M> 时与 <M>x_0</M> 同向）；<M>O_2</M> 置于 <M>z_1</M> 与 <M>z_2</M> 交点（沿 <M>z_1</M> 升高变量 <M>{String.raw`d_2^*`}</M>），取 <M>x_2</M> 垂直于 <M>(z_1, z_2)</M> 平面且与 <M>x_1</M> 同向（使 <M>{String.raw`\theta_2 = 0`}</M>），于是绕 <M>x_2</M> 从 <M>z_1</M> 转到 <M>z_2</M> 得 <strong><M>{String.raw`\alpha_2 = -90^\circ`}</M></strong>；<M>O_3</M> 沿 <M>z_2</M> 伸出变量 <M>{String.raw`d_3^*`}</M>，<M>{String.raw`x_3 \parallel x_2`}</M>。</li>
+                      <li><M>O_0</M> 置于底座底部；<M>O_1</M> 沿 <M>z_0</M> 上移常数高度 <M>d_1</M>（<M>x_1</M> 在 <M>{String.raw`\theta_1=0`}</M> 时与 <M>x_0</M> 同向）；<M>O_2</M> 置于 <M>z_1</M> 与 <M>z_2</M> 交点（沿 <M>z_1</M> 升高变量 <M>{String.raw`d_2^*`}</M>），取 <M>x_2</M> 垂直于 <M>(z_1, z_2)</M> 平面且与 <M>x_1</M> 同向（使 <M>{String.raw`\theta_2 = 0`}</M>），于是绕 <M>x_2</M> 从 <M>z_1</M> 转到 <M>z_2</M> 得 <M>{String.raw`\alpha_2 = -90^\circ`}</M>；<M>O_3</M> 沿 <M>z_2</M> 伸出变量 <M>{String.raw`d_3^*`}</M>，<M>{String.raw`x_3 \parallel x_2`}</M>。</li>
                     </ul>
                   ),
                 },
@@ -792,7 +792,7 @@ s_{\theta_i} & c_{\theta_i} c_{\alpha_i} & -c_{\theta_i} s_{\alpha_i} & a_i s_{\
           }
           thinking={
             <p>
-              结合上方 SCARA 三维示意图，前两根关节轴 <M>z_0, z_1</M> 竖直<strong>向上</strong>，而第 3 关节（插装轴）沿 <M>z_2</M> 竖直<strong>向下</strong>。从向上翻转到向下，绕 <M>x_2</M> 恰好转了 <strong><M>{String.raw`\alpha_2 = 180^\circ`}</M></strong>（即 <M>{String.raw`\cos 180^\circ = -1,\; \sin 180^\circ = 0`}</M>）。
+              结合上方 SCARA 三维示意图，前两根关节轴 <M>z_0, z_1</M> 竖直<strong>向上</strong>，而第 3 关节（插装轴）沿 <M>z_2</M> 竖直向下。从向上翻转到向下，绕 <M>x_2</M> 恰好转了 <M>{String.raw`\alpha_2 = 180^\circ`}</M>（即 <M>{String.raw`\cos 180^\circ = -1,\; \sin 180^\circ = 0`}</M>）。
             </p>
           }
           solution={
@@ -845,10 +845,10 @@ s_{\theta_i} & c_{\theta_i} c_{\alpha_i} & -c_{\theta_i} s_{\alpha_i} & a_i s_{\
 
         <BlogCallout kind="template" title="考场 DH 正运动学 30 秒防错清单（交卷前必核 4 条）">
           <p>
-            ① <strong>查下标：</strong>第 <M>i</M> 行参数对应从 <M>{String.raw`\{i-1\}`}</M> 到 <M>{String.raw`\{i\}`}</M> 的变换，<M>{String.raw`\theta_i, d_i`}</M> 绕/沿 <strong><M>{String.raw`z_{i-1}`}</M></strong>，而 <M>{String.raw`a_i, \alpha_i`}</M> 沿/绕 <strong><M>x_i</M></strong>。<br />
-            ② <strong>查右手系：</strong>算完每张单步矩阵 <M>{String.raw`{}^{i-1}T_i`}</M> 与总矩阵 <M>{String.raw`{}^0 T_n`}</M>，检查左上 <M>{String.raw`3\times 3`}</M> 块每列单位长、列间点积为 0 且 <M>{String.raw`\hat{\mathbf{x}}\times\hat{\mathbf{y}}=\hat{\mathbf{z}}`}</M>。<br />
-            ③ <strong>查零位几何：</strong>代入 <M>{String.raw`\theta_i = 0`}</M>（或 <M>{String.raw`90^\circ`}</M>），直接对照机械臂简图核验末端位置 <M>(p_x, p_y, p_z)</M> 与三根末端轴方向，绝大多数正负号笔误都会在此立刻暴露。<br />
-            ④ <strong>预告第 6 章：</strong>拿到 <M>{String.raw`{}^0 T_n(\mathbf{q})`}</M> 后，下一章将反解关节角（逆运动学 IK），并对其求导构造速度雅可比矩阵 <M>{String.raw`J(\mathbf{q})`}</M>。
+            ① <strong>查下标：</strong>第 <M>i</M> 行参数对应从 <M>{String.raw`\{i-1\}`}</M> 到 <M>{String.raw`\{i\}`}</M> 的变换，<M>{String.raw`\theta_i, d_i`}</M> 绕/沿 <M>{String.raw`z_{i-1}`}</M>，而 <M>{String.raw`a_i, \alpha_i`}</M> 沿/绕 <M>x_i</M>。<br />
+            ② 查右手系：算完每张单步矩阵 <M>{String.raw`{}^{i-1}T_i`}</M> 与总矩阵 <M>{String.raw`{}^0 T_n`}</M>，检查左上 <M>{String.raw`3\times 3`}</M> 块每列单位长、列间点积为 0 且 <M>{String.raw`\hat{\mathbf{x}}\times\hat{\mathbf{y}}=\hat{\mathbf{z}}`}</M>。<br />
+            ③ 查零位几何：代入 <M>{String.raw`\theta_i = 0`}</M>（或 <M>{String.raw`90^\circ`}</M>），直接对照机械臂简图核验末端位置 <M>(p_x, p_y, p_z)</M> 与三根末端轴方向，绝大多数正负号笔误都会在此立刻暴露。<br />
+            ④ 预告第 6 章：拿到 <M>{String.raw`{}^0 T_n(\mathbf{q})`}</M> 后，下一章将反解关节角（逆运动学 IK），并对其求导构造速度雅可比矩阵 <M>{String.raw`J(\mathbf{q})`}</M>。
           </p>
         </BlogCallout>
 
@@ -909,7 +909,7 @@ s_{\theta_i} & c_{\theta_i} c_{\alpha_i} & -c_{\theta_i} s_{\alpha_i} & a_i s_{\
           }
           right={
             <p>
-              进入<strong>第 6 章 · 逆运动学与速度雅可比</strong>，学习如何从目标位姿反求关节角，并结合第 4 章的 SVD 伪逆处理机械臂奇异位形。
+              进入第 6 章 · 逆运动学与速度雅可比，学习如何从目标位姿反求关节角，并结合第 4 章的 SVD 伪逆处理机械臂奇异位形。
             </p>
           }
         />

@@ -64,7 +64,7 @@ export function Chapter2Blog() {
             <strong>向量（Vector）</strong>可以同时从两种角度理解：在算术上，它就是一竖排有序数字，例如 <M>{String.raw`\mathbf{a} = \begin{bmatrix}1\\ 3\end{bmatrix}`}</M>（右上角写 <M>T</M> 表示把横排转成竖排，如 <M>[1, 3]^T</M>）；在几何上，它是从原点 <M>(0, 0)</M> 指向坐标 <M>(1, 3)</M> 的箭头。
           </p>
           <p>
-            <strong>向量加法</strong> = 对应位置相加，几何上是把两根箭头拼成平行四边形的对角线；<strong>数乘（缩放）</strong> = 每个数字同乘一个常数：
+            <strong>向量加法</strong> = 对应位置相加，几何上是把两根箭头拼成平行四边形的对角线；数乘（缩放） = 每个数字同乘一个常数：
           </p>
           <MathBlock>{String.raw`\begin{bmatrix}1\\ 3\end{bmatrix} + \begin{bmatrix}2\\ 1\end{bmatrix} = \begin{bmatrix}1+2\\ 3+1\end{bmatrix} = \begin{bmatrix}3\\ 4\end{bmatrix}, \qquad 2\begin{bmatrix}1\\ 3\end{bmatrix} = \begin{bmatrix}2\\ 6\end{bmatrix}`}</MathBlock>
         </PrereqBox>
@@ -86,12 +86,12 @@ export function Chapter2Blog() {
             <strong>矩阵（Matrix）</strong>就是一张由行和列组成的数字表。有 <M>m</M> 行、<M>n</M> 列的矩阵叫做 <M>{String.raw`m \times n`}</M> 矩阵（永远先说行、再说列）。
           </p>
           <p>
-            <strong>矩阵乘法规则（行 × 列，对应相乘再相加）：</strong>
-            要计算 <M>{String.raw`\mathbf{A}\mathbf{B}`}</M>，必须满足「左边 <M>{String.raw`\mathbf{A}`}</M> 的列数 = 右边 <M>{String.raw`\mathbf{B}`}</M> 的行数」。结果矩阵第 <M>i</M> 行、第 <M>j</M> 列的那一个数，就等于<strong>「<M>{String.raw`\mathbf{A}`}</M> 的第 <M>i</M> 行」与「<M>{String.raw`\mathbf{B}`}</M> 的第 <M>j</M> 列」逐位对应相乘后求和</strong>：
+            矩阵乘法规则（行 × 列，对应相乘再相加）：
+            要计算 <M>{String.raw`\mathbf{A}\mathbf{B}`}</M>，必须满足「左边 <M>{String.raw`\mathbf{A}`}</M> 的列数 = 右边 <M>{String.raw`\mathbf{B}`}</M> 的行数」。结果矩阵第 <M>i</M> 行、第 <M>j</M> 列的那一个数，就等于「<M>{String.raw`\mathbf{A}`}</M> 的第 <M>i</M> 行」与「<M>{String.raw`\mathbf{B}`}</M> 的第 <M>j</M> 列」逐位对应相乘后求和：
           </p>
           <MathBlock>{String.raw`\begin{bmatrix}1 & 2\\ 3 & 4\end{bmatrix}\begin{bmatrix}5\\ 6\end{bmatrix} = \begin{bmatrix}1\times 5 + 2\times 6\\ 3\times 5 + 4\times 6\end{bmatrix} = \begin{bmatrix}17\\ 39\end{bmatrix}`}</MathBlock>
           <p>
-            <strong>重要性质：</strong>矩阵乘法一般<strong>不满足交换律</strong>，即通常 <M>{String.raw`\mathbf{A}\mathbf{B} \ne \mathbf{B}\mathbf{A}`}</M>（顺序颠倒后，行和列的配对完全不同）。
+            <strong>重要性质：</strong>矩阵乘法一般不满足交换律，即通常 <M>{String.raw`\mathbf{A}\mathbf{B} \ne \mathbf{B}\mathbf{A}`}</M>（顺序颠倒后，行和列的配对完全不同）。
           </p>
         </PrereqBox>
 
@@ -109,18 +109,18 @@ export function Chapter2Blog() {
 
         <PrereqBox title="前置 3：2×2 行列式 det 的几何意义，以及什么是逆矩阵 A⁻¹？">
           <p>
-            <strong>1. 行列式（Determinant）：</strong>对一个 <M>{String.raw`2\times 2`}</M> 矩阵 <M>{String.raw`\begin{bmatrix}a & c\\ b & d\end{bmatrix}`}</M>，它的行列式定义为交叉相乘再相减：<strong><M>ad - bc</M></strong>。几何上，它的绝对值恰好等于两根列向量 <M>(a, b)</M> 和 <M>(c, d)</M> 所围成的<strong>平行四边形面积</strong>！
+            1. 行列式（Determinant）：对一个 <M>{String.raw`2\times 2`}</M> 矩阵 <M>{String.raw`\begin{bmatrix}a & c\\ b & d\end{bmatrix}`}</M>，它的行列式定义为交叉相乘再相减：<M>ad - bc</M>。几何上，它的绝对值恰好等于两根列向量 <M>(a, b)</M> 和 <M>(c, d)</M> 所围成的<strong>平行四边形面积</strong>！
           </p>
           <p>
-            想一想：什么时候两根向量围出的平行四边形<strong>面积等于 0（即 <M>{String.raw`\det = 0`}</M>）</strong>？恰好是两根向量<strong>压扁在同一条直线上（共线）</strong>的时候！这就是为什么后面一看到 <M>{String.raw`\det \ne 0`}</M>，就立刻知道两根二维向量不共线（线性无关）。
+            想一想：什么时候两根向量围出的平行四边形面积等于 0（即 <M>{String.raw`\det = 0`}</M>）？恰好是两根向量压扁在同一条直线上（共线）的时候！这就是为什么后面一看到 <M>{String.raw`\det \ne 0`}</M>，就立刻知道两根二维向量不共线（线性无关）。
           </p>
           <p>
-            <strong>2. 单位矩阵 <M>{String.raw`\mathbf{I}`}</M> 与逆矩阵 <M>{String.raw`\mathbf{A}^{-1}`}</M>：</strong>
-            普通数字里，「1」乘以任何数不变，而 5 的倒数 <M>{String.raw`5^{-1} = \frac{1}{5}`}</M> 用来撤销乘 5（<M>{String.raw`5 \times 5^{-1} = 1`}</M>）。矩阵里也有对应的「1」，叫<strong>单位矩阵</strong> <M>{String.raw`\mathbf{I} = \begin{bmatrix}1 & 0\\ 0 & 1\end{bmatrix}`}</M>（主对角线全是 1，其余全是 0）。能把方阵 <M>{String.raw`\mathbf{A}`}</M> 撤销回单位矩阵的矩阵（满足 <M>{String.raw`\mathbf{A}^{-1}\mathbf{A} = \mathbf{A}\mathbf{A}^{-1} = \mathbf{I}`}</M>），就叫<strong>逆矩阵</strong>。
+            2. 单位矩阵 <M>{String.raw`\mathbf{I}`}</M> 与逆矩阵 <M>{String.raw`\mathbf{A}^{-1}`}</M>：
+            普通数字里，「1」乘以任何数不变，而 5 的倒数 <M>{String.raw`5^{-1} = \frac{1}{5}`}</M> 用来撤销乘 5（<M>{String.raw`5 \times 5^{-1} = 1`}</M>）。矩阵里也有对应的「1」，叫<strong>单位矩阵</strong> <M>{String.raw`\mathbf{I} = \begin{bmatrix}1 & 0\\ 0 & 1\end{bmatrix}`}</M>（主对角线全是 1，其余全是 0）。能把方阵 <M>{String.raw`\mathbf{A}`}</M> 撤销回单位矩阵的矩阵（满足 <M>{String.raw`\mathbf{A}^{-1}\mathbf{A} = \mathbf{A}\mathbf{A}^{-1} = \mathbf{I}`}</M>），就叫逆矩阵。
           </p>
           <MathBlock>{String.raw`\text{当 } \det(\mathbf{M}) = ad - bc \ne 0 \text{ 时，}\quad \begin{bmatrix}a & b\\ c & d\end{bmatrix}^{-1} = \frac{1}{ad - bc}\begin{bmatrix}d & -b\\ -c & a\end{bmatrix}`}</MathBlock>
           <p>
-            记忆口诀：<strong>主对角线互换（<M>a, d</M> 换位），副对角线变号（<M>b, c</M> 加负号），整体除以行列式</strong>。若 <M>{String.raw`\det = 0`}</M>，分母为 0，矩阵没有逆矩阵（因为空间被压扁后信息丢失，无法还原）。
+            记忆口诀：主对角线互换（<M>a, d</M> 换位），副对角线变号（<M>b, c</M> 加负号），整体除以行列式。若 <M>{String.raw`\det = 0`}</M>，分母为 0，矩阵没有逆矩阵（因为空间被压扁后信息丢失，无法还原）。
           </p>
         </PrereqBox>
 
@@ -192,7 +192,7 @@ export function Chapter2Blog() {
           }
         >
           <p>
-            <strong>域 <M>{String.raw`\mathbb{F}`}</M></strong> 就是一套加、减、乘、除（除 0 外）都始终留在集合内部、且乘法满足交换律的数字集合。最典型的三个域是：<strong>实数 <M>{String.raw`\mathbb{R}`}</M>、复数 <M>{String.raw`\mathbb{C}`}</M>、有理数 <M>{String.raw`\mathbb{Q}`}</M></strong>。
+            域 <M>{String.raw`\mathbb{F}`}</M> 就是一套加、减、乘、除（除 0 外）都始终留在集合内部、且乘法满足交换律的数字集合。最典型的三个域是：实数 <M>{String.raw`\mathbb{R}`}</M>、复数 <M>{String.raw`\mathbb{C}`}</M>、有理数 <M>{String.raw`\mathbb{Q}`}</M>。
           </p>
         </ConceptCard>
 
@@ -201,10 +201,10 @@ export function Chapter2Blog() {
           english="Vector Space (𝒳, 𝔽) & Subspace"
         >
           <p>
-            如果一个非空集合 <M>{String.raw`\mathcal{X}`}</M> 里的元素可以做<strong>加法</strong>和<strong>乘以域 <M>{String.raw`\mathbb{F}`}</M> 中的标量</strong>，且怎么加、怎么缩放结果都留在集合内（满足 10 条运算公理），就称为<strong>向量空间 <M>{String.raw`(\mathcal{X}, \mathbb{F})`}</M></strong>。不仅几何箭头是向量，<strong>矩阵、多项式（如 <M>a + bt + ct^2</M>）、连续函数</strong>都能相加和数乘，所以它们全都能构成向量空间。
+            如果一个非空集合 <M>{String.raw`\mathcal{X}`}</M> 里的元素可以做<strong>加法</strong>和乘以域 <M>{String.raw`\mathbb{F}`}</M> 中的标量，且怎么加、怎么缩放结果都留在集合内（满足 10 条运算公理），就称为向量空间 <M>{String.raw`(\mathcal{X}, \mathbb{F})`}</M>。不仅几何箭头是向量，矩阵、多项式（如 <M>a + bt + ct^2</M>）、连续函数都能相加和数乘，所以它们全都能构成向量空间。
           </p>
           <p>
-            若 <M>{String.raw`\mathcal{Y}`}</M> 是 <M>{String.raw`\mathcal{X}`}</M> 的一部分（子集），且 <M>{String.raw`\mathcal{Y}`}</M> 自己也自成向量空间，就叫<strong>子空间（Subspace）</strong>。按课件 <strong>Proposition 2.8</strong>，判定子空间只需检验 <strong>3 条</strong>：
+            若 <M>{String.raw`\mathcal{Y}`}</M> 是 <M>{String.raw`\mathcal{X}`}</M> 的一部分（子集），且 <M>{String.raw`\mathcal{Y}`}</M> 自己也自成向量空间，就叫子空间（Subspace）。按课件 Proposition 2.8，判定子空间只需检验 3 条：
           </p>
           <ol className="flex flex-col gap-1.5 pl-5 list-decimal">
             <li><strong>含零向量：</strong><M>{String.raw`\mathbf{0} \in \mathcal{Y}`}</M>（不含原点直接否定）。</li>
@@ -321,16 +321,16 @@ export function Chapter2Blog() {
         >
           <ol className="flex flex-col gap-2.5 pl-5 list-decimal">
             <li>
-              <strong>线性组合（Linear Combination）：</strong>把<strong>有限个</strong>向量分别缩放后再相加，即 <M>{String.raw`\alpha_1\mathbf{v}_1 + \cdots + \alpha_k\mathbf{v}_k`}</M>。（因为要求有限项，课件 P26 强调有无穷泰勒展开的 <M>e^t</M> 不属于 <M>{String.raw`\operatorname{span}\{1, t, t^2, \dots\}`}</M>。）
+              线性组合（Linear Combination）：把<strong>有限个</strong>向量分别缩放后再相加，即 <M>{String.raw`\alpha_1\mathbf{v}_1 + \cdots + \alpha_k\mathbf{v}_k`}</M>。（因为要求有限项，课件 P26 强调有无穷泰勒展开的 <M>e^t</M> 不属于 <M>{String.raw`\operatorname{span}\{1, t, t^2, \dots\}`}</M>。）
             </li>
             <li>
               <strong>张成空间（Span）：</strong>靠这几根向量的线性组合所能到达的全部点，记作 <M>{String.raw`\operatorname{span}\{B\}`}</M>。若能覆盖整个空间 <M>{String.raw`\mathcal{X}`}</M>，说明这组向量“够用”。
             </li>
             <li>
-              <strong>线性无关（Linear Independence）：</strong>没有任何一根向量能由其余向量凑出来。等价的代数判据是：方程 <M>{String.raw`\alpha_1\mathbf{v}_1 + \cdots + \alpha_k\mathbf{v}_k = \mathbf{0}`}</M> <strong>仅有唯一全零解</strong> <M>{String.raw`\alpha_1 = \cdots = \alpha_k = 0`}</M>。如果存在不全为零的系数能凑出零向量，就叫<strong>线性相关（Linearly Dependent）</strong>。
+              线性无关（Linear Independence）：没有任何一根向量能由其余向量凑出来。等价的代数判据是：方程 <M>{String.raw`\alpha_1\mathbf{v}_1 + \cdots + \alpha_k\mathbf{v}_k = \mathbf{0}`}</M> <strong>仅有唯一全零解</strong> <M>{String.raw`\alpha_1 = \cdots = \alpha_k = 0`}</M>。如果存在不全为零的系数能凑出零向量，就叫线性相关（Linearly Dependent）。
             </li>
             <li>
-              <strong>基（Basis）与维数（Dimension）：</strong>同时满足 ① <strong>线性无关（无冗余）</strong> 和 ② <strong>张成整个空间（够用）</strong> 的向量组称为基。基所含向量的个数就是空间的<strong>维数</strong>（如 <M>{String.raw`\dim(\mathbb{R}^2) = 2,\; \dim(\mathbb{R}^3) = 3`}</M>）。
+              基（Basis）与维数（Dimension）：同时满足 ① 线性无关（无冗余） 和 ② 张成整个空间（够用） 的向量组称为基。基所含向量的个数就是空间的<strong>维数</strong>（如 <M>{String.raw`\dim(\mathbb{R}^2) = 2,\; \dim(\mathbb{R}^3) = 3`}</M>）。
             </li>
           </ol>
         </ConceptCard>
@@ -338,13 +338,13 @@ export function Chapter2Blog() {
         <BlogCallout kind="pitfall" title="三个常考细节与原课件笔误校对">
           <ul className="qi-arrow-list">
             <li>
-              <strong>维度上限（直通 A1 Q1）：</strong>在 <M>n</M> 维空间中，最多只能找到 <M>n</M> 根线性无关的向量。例如在二维平面 <M>{String.raw`\mathbb{R}^2`}</M> 里给你 3 根向量，它们<strong>必然线性相关</strong>，必须踢掉多余的 1 根，只留 2 根 <M>{String.raw`\det \ne 0`}</M> 的构成基。
+              <strong>维度上限（直通 A1 Q1）：</strong>在 <M>n</M> 维空间中，最多只能找到 <M>n</M> 根线性无关的向量。例如在二维平面 <M>{String.raw`\mathbb{R}^2`}</M> 里给你 3 根向量，它们必然线性相关，必须踢掉多余的 1 根，只留 2 根 <M>{String.raw`\det \ne 0`}</M> 的构成基。
             </li>
             <li>
-              <strong>标量域的影响（Remark 2.19）：</strong><M>{String.raw`\{1, j\}`}</M> 在实数域 <M>{String.raw`\mathbb{R}`}</M> 上线性无关（实系数凑不出 <M>{String.raw`a\cdot 1 + b\cdot j = 0`}</M> 除非 <M>a=b=0</M>），但换成复数域 <M>{String.raw`\mathbb{C}`}</M> 后，允许用复系数写出 <M>{String.raw`j\cdot 1 + (-1)\cdot j = 0`}</M>，于是变成<strong>线性相关</strong>！
+              标量域的影响（Remark 2.19）：<M>{String.raw`\{1, j\}`}</M> 在实数域 <M>{String.raw`\mathbb{R}`}</M> 上线性无关（实系数凑不出 <M>{String.raw`a\cdot 1 + b\cdot j = 0`}</M> 除非 <M>a=b=0</M>），但换成复数域 <M>{String.raw`\mathbb{C}`}</M> 后，允许用复系数写出 <M>{String.raw`j\cdot 1 + (-1)\cdot j = 0`}</M>，于是变成<strong>线性相关</strong>！
             </li>
             <li>
-              <strong>课件笔误：</strong>Lecture 2 Part 1 P20 原稿在阐述「存在非零系数使线性组合为零」时误印成了 linearly <em>independent</em>，正确含义应为 linearly <strong>dependent</strong>（线性相关）。
+              <strong>课件笔误：</strong>Lecture 2 Part 1 P20 原稿在阐述「存在非零系数使线性组合为零」时误印成了 linearly <em>independent</em>，正确含义应为 linearly dependent（线性相关）。
             </li>
           </ul>
         </BlogCallout>
@@ -359,10 +359,10 @@ export function Chapter2Blog() {
       >
         <PrereqBox title="前置补课：单位圆上的 (cos θ, sin θ) 与旋转 90° 公式">
           <p>
-            在平面直角坐标系中，画一个半径为 1 的圆（单位圆）。从原点出发、与 <M>X</M> 轴正方向逆时针夹角为 <M>{String.raw`\theta`}</M> 的单位箭头，其终点坐标就是 <strong><M>{String.raw`(\cos\theta,\; \sin\theta)`}</M></strong>。
+            在平面直角坐标系中，画一个半径为 1 的圆（单位圆）。从原点出发、与 <M>X</M> 轴正方向逆时针夹角为 <M>{String.raw`\theta`}</M> 的单位箭头，其终点坐标就是 <M>{String.raw`(\cos\theta,\; \sin\theta)`}</M>。
           </p>
           <p>
-            特别地，若把一根箭头<strong>再逆时针多转 <M>{String.raw`90^\circ`}</M></strong>（指向角度 <M>{String.raw`\theta + 90^\circ`}</M>）：结合下方单位圆检查两个特例——从 <M>{String.raw`0^\circ`}</M> 的 <M>(1, 0)</M> 转到 <M>{String.raw`90^\circ`}</M> 变成 <M>(0, 1)</M>；从 <M>{String.raw`30^\circ`}</M> 的 <M>{String.raw`(\frac{\sqrt{3}}{2}, \frac{1}{2})`}</M> 转到 <M>{String.raw`120^\circ`}</M> 变成 <M>{String.raw`(-\frac{1}{2}, \frac{\sqrt{3}}{2})`}</M>！规律非常清晰：
+            特别地，若把一根箭头再逆时针多转 <M>{String.raw`90^\circ`}</M>（指向角度 <M>{String.raw`\theta + 90^\circ`}</M>）：结合下方单位圆检查两个特例——从 <M>{String.raw`0^\circ`}</M> 的 <M>(1, 0)</M> 转到 <M>{String.raw`90^\circ`}</M> 变成 <M>(0, 1)</M>；从 <M>{String.raw`30^\circ`}</M> 的 <M>{String.raw`(\frac{\sqrt{3}}{2}, \frac{1}{2})`}</M> 转到 <M>{String.raw`120^\circ`}</M> 变成 <M>{String.raw`(-\frac{1}{2}, \frac{\sqrt{3}}{2})`}</M>！规律非常清晰：
           </p>
           <MathBlock>{String.raw`\cos(\theta + 90^\circ) = -\sin\theta, \qquad \sin(\theta + 90^\circ) = \cos\theta`}</MathBlock>
         </PrereqBox>
@@ -429,7 +429,7 @@ export function Chapter2Blog() {
           </p>
           <MathBlock>{String.raw`[L(\mathbf{x})]_v = \mathbf{A}\,[\mathbf{x}]_u, \qquad \text{第 } i \text{ 列 } \mathbf{A}_i = [L(\mathbf{u}_i)]_v`}</MathBlock>
           <p>
-            <strong>为什么换一套基 <M>{String.raw`\mathbf{V}`}</M> 后，矩阵会变成 <M>{String.raw`\bar{\mathbf{A}} = \mathbf{V}^{-1}\mathbf{A}\mathbf{V}`}</M>？</strong>
+            为什么换一套基 <M>{String.raw`\mathbf{V}`}</M> 后，矩阵会变成 <M>{String.raw`\bar{\mathbf{A}} = \mathbf{V}^{-1}\mathbf{A}\mathbf{V}`}</M>？
             从右往左看这三步：① 先乘 <M>{String.raw`\mathbf{V}`}</M>（把新基坐标翻译回标准基）→ ② 再乘 <M>{String.raw`\mathbf{A}`}</M>（在标准基下执行变换）→ ③ 最后乘 <M>{String.raw`\mathbf{V}^{-1}`}</M>（把结果翻译回新基坐标）。两张矩阵描述的是同一个几何变换，称为<strong>相似矩阵</strong>，它们的迹（主对角线之和）和行列式恒相等！
           </p>
         </ConceptCard>
@@ -523,13 +523,13 @@ L(\mathbf{v}_2) &= L(3\mathbf{e}_1 - 4\mathbf{e}_2) = 3L(\mathbf{e}_1) - 4L(\mat
 
         <PrereqBox title="前置补课：为什么求特征值一定要解 det(λI − A) = 0？以及复数 j 怎么算？">
           <p>
-            <strong>1. 为什么突然冒出行列式等于 0？</strong>
+            1. 为什么突然冒出行列式等于 0？
             特征方程 <M>{String.raw`\mathbf{A}\mathbf{v} = \lambda\mathbf{v}`}</M> 移项并提出 <M>{String.raw`\mathbf{v}`}</M>，得 <M>{String.raw`(\lambda\mathbf{I} - \mathbf{A})\mathbf{v} = \mathbf{0}`}</M>。
-            注意我们<strong>要求 <M>{String.raw`\mathbf{v}`}</M> 是非零向量</strong>！想一想：如果矩阵 <M>{String.raw`\mathbf{M} = \lambda\mathbf{I} - \mathbf{A}`}</M> 可逆（即 <M>{String.raw`\det \mathbf{M} \ne 0`}</M>），两边同时左乘 <M>{String.raw`\mathbf{M}^{-1}`}</M> 就会强迫 <M>{String.raw`\mathbf{v} = \mathbf{M}^{-1}\mathbf{0} = \mathbf{0}`}</M>，找不到非零解！
-            因此要存在非零特征向量，<M>{String.raw`\lambda\mathbf{I} - \mathbf{A}`}</M> <strong>必须不可逆</strong>，也就是必须满足 <strong><M>{String.raw`\det(\lambda\mathbf{I} - \mathbf{A}) = 0`}</M></strong>！
+            注意我们要求 <M>{String.raw`\mathbf{v}`}</M> 是非零向量！想一想：如果矩阵 <M>{String.raw`\mathbf{M} = \lambda\mathbf{I} - \mathbf{A}`}</M> 可逆（即 <M>{String.raw`\det \mathbf{M} \ne 0`}</M>），两边同时左乘 <M>{String.raw`\mathbf{M}^{-1}`}</M> 就会强迫 <M>{String.raw`\mathbf{v} = \mathbf{M}^{-1}\mathbf{0} = \mathbf{0}`}</M>，找不到非零解！
+            因此要存在非零特征向量，<M>{String.raw`\lambda\mathbf{I} - \mathbf{A}`}</M> <strong>必须不可逆</strong>，也就是必须满足 <M>{String.raw`\det(\lambda\mathbf{I} - \mathbf{A}) = 0`}</M>！
           </p>
           <p>
-            <strong>2. 复数单位 <M>j</M> 的两条运算规则：</strong>
+            2. 复数单位 <M>j</M> 的两条运算规则：
             规定 <M>{String.raw`j^2 = -1`}</M>（所以 <M>{String.raw`\lambda^2 + 1 = 0`}</M> 的两个根是 <M>{String.raw`\lambda = j`}</M> 和 <M>{String.raw`\lambda = -j`}</M>）；检验时常用 <M>{String.raw`-j \cdot j = -(j^2) = -(-1) = +1`}</M>。把虚部变号叫「共轭」（<M>a + bj</M> 的共轭是 <M>a - bj</M>）。
           </p>
         </PrereqBox>
@@ -791,7 +791,7 @@ L(\mathbf{u}_3) &= \begin{bmatrix}1 & 1 & 0\\ 0 & 1 & -1\end{bmatrix}\begin{bmat
           }
           right={
             <p>
-              第 3 章先补齐矩阵转置与勾股投影直觉，再系统掌握内积、Gram–Schmidt 与最小二乘，完整拿下 <strong>A1 Q2、Q3、Q4(2) 共 40 分</strong>。
+              第 3 章先补齐矩阵转置与勾股投影直觉，再系统掌握内积、Gram–Schmidt 与最小二乘，完整拿下 A1 Q2、Q3、Q4(2) 共 40 分。
             </p>
           }
         />

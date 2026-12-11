@@ -64,10 +64,10 @@ export function Chapter3Blog() {
         <PrereqBox title="前置补课：从勾股定理到高维向量的“长度”">
           <p>
             在平面上，从原点走到 <M>(3, 4)</M> 形成一个两直角边为 3 和 4 的直角三角形。由初中勾股定理，斜边长度是 <M>{String.raw`\sqrt{3^2 + 4^2} = \sqrt{25} = 5`}</M>。
-            推广到三维向量 <M>[x_1, x_2, x_3]^T</M>，直线长度自然就是 <M>{String.raw`\sqrt{x_1^2 + x_2^2 + x_3^2}`}</M>——这就是最常用的 <strong><M>L_2</M> 欧氏范数</strong>。
+            推广到三维向量 <M>[x_1, x_2, x_3]^T</M>，直线长度自然就是 <M>{String.raw`\sqrt{x_1^2 + x_2^2 + x_3^2}`}</M>——这就是最常用的 <M>L_2</M> 欧氏范数。
           </p>
           <p>
-            而在不同工程场景中，人们还会用另外两把尺子：只能横竖走的街区距离 <strong><M>L_1</M>（绝对值相加：<M>|3|+|4|=7</M>）</strong>，以及看最大单轴位移的 <strong><M>{String.raw`L_\infty`}</M>（取最大绝对值：<M>{String.raw`\max(3, 4)=4`}</M>）</strong>。
+            而在不同工程场景中，人们还会用另外两把尺子：只能横竖走的街区距离 <M>L_1</M>（绝对值相加：<M>|3|+|4|=7</M>），以及看最大单轴位移的 <M>{String.raw`L_\infty`}</M>（取最大绝对值：<M>{String.raw`\max(3, 4)=4`}</M>）。
           </p>
         </PrereqBox>
 
@@ -80,7 +80,7 @@ export function Chapter3Blog() {
           </p>
           <ul className="qi-arrow-list">
             <li>
-              <strong>单位化（Normalization）：</strong>把非零向量除以自己的长度，得到方向不变、长度恰好为 1 的单位向量：<M>{String.raw`\hat{\mathbf{u}} = \frac{\mathbf{v}}{\|\mathbf{v}\|}`}</M>（例如 <M>[3, 4]^T</M> 除以 5 得 <M>{String.raw`[\frac{3}{5}, \frac{4}{5}]^T`}</M>）。
+              单位化（Normalization）：把非零向量除以自己的长度，得到方向不变、长度恰好为 1 的单位向量：<M>{String.raw`\hat{\mathbf{u}} = \frac{\mathbf{v}}{\|\mathbf{v}\|}`}</M>（例如 <M>[3, 4]^T</M> 除以 5 得 <M>{String.raw`[\frac{3}{5}, \frac{4}{5}]^T`}</M>）。
             </li>
             <li>
               <strong>两点距离：</strong>两向量终点之间的距离等于它们差向量的长度：<M>{String.raw`d(\mathbf{u},\mathbf{v}) = \|\mathbf{u}-\mathbf{v}\|`}</M>。
@@ -100,7 +100,7 @@ export function Chapter3Blog() {
       >
         <PrereqBox title="前置补课：什么是矩阵转置 Aᵀ？为什么点积 u·v 可以写成 uᵀv？">
           <p>
-            <strong>矩阵转置（Transpose, <M>{String.raw`\mathbf{A}^T`}</M>）</strong>只有一个动作：<strong>把原矩阵的第 1 行变成第 1 列、第 2 行变成第 2 列（行列互换）</strong>：
+            矩阵转置（Transpose, <M>{String.raw`\mathbf{A}^T`}</M>）只有一个动作：把原矩阵的第 1 行变成第 1 列、第 2 行变成第 2 列（行列互换）：
           </p>
           <MathBlock>{String.raw`\mathbf{A} = \begin{bmatrix}1 & 2 & 3\\ 4 & 5 & 6\end{bmatrix}_{2\times 3} \implies \mathbf{A}^T = \begin{bmatrix}1 & 4\\ 2 & 5\\ 3 & 6\end{bmatrix}_{3\times 2}`}</MathBlock>
           <p>
@@ -108,7 +108,7 @@ export function Chapter3Blog() {
           </p>
           <MathBlock>{String.raw`\mathbf{u}^T\mathbf{v} = \begin{bmatrix}u_1 & u_2 & u_3\end{bmatrix}\begin{bmatrix}v_1\\ v_2\\ v_3\end{bmatrix} = u_1v_1 + u_2v_2 + u_3v_3 = \mathbf{u}\cdot\mathbf{v}`}</MathBlock>
           <p>
-            记住这个恒等式！后面你看到 <M>{String.raw`\mathbf{Q}^T\mathbf{Q}`}</M> 或 <M>{String.raw`\mathbf{A}^T\mathbf{r}`}</M> 时，立刻就明白：<strong>左乘一个转置矩阵，本质上就是把每一列都和右边向量批量做点积！</strong>
+            记住这个恒等式！后面你看到 <M>{String.raw`\mathbf{Q}^T\mathbf{Q}`}</M> 或 <M>{String.raw`\mathbf{A}^T\mathbf{r}`}</M> 时，立刻就明白：左乘一个转置矩阵，本质上就是把每一列都和右边向量批量做点积！
           </p>
         </PrereqBox>
 
@@ -134,7 +134,7 @@ export function Chapter3Blog() {
             <li><strong>勾股定理：</strong><M>{String.raw`\mathbf{u} \perp \mathbf{v} \iff \|\mathbf{u}+\mathbf{v}\|^2 = \|\mathbf{u}\|^2 + \|\mathbf{v}\|^2`}</M>。</li>
           </ul>
           <p>
-            把点积抽象推广：任何满足 ① 对称性 <M>{String.raw`\langle\mathbf{u},\mathbf{v}\rangle = \langle\mathbf{v},\mathbf{u}\rangle`}</M>、② 加法线性、③ 数乘线性、④ <strong>正定性</strong>（<M>{String.raw`\langle\mathbf{v},\mathbf{v}\rangle \ge 0`}</M> 且仅 <M>{String.raw`\mathbf{v}=\mathbf{0}`}</M> 取 0）的二元函数都叫<strong>内积</strong>。对加权形式 <M>{String.raw`\sum c_i u_i v_i`}</M>，<strong>所有权重 <M>{String.raw`c_i > 0`}</M></strong> 是它成为合法内积的充要条件。
+            把点积抽象推广：任何满足 ① 对称性 <M>{String.raw`\langle\mathbf{u},\mathbf{v}\rangle = \langle\mathbf{v},\mathbf{u}\rangle`}</M>、② 加法线性、③ 数乘线性、④ <strong>正定性</strong>（<M>{String.raw`\langle\mathbf{v},\mathbf{v}\rangle \ge 0`}</M> 且仅 <M>{String.raw`\mathbf{v}=\mathbf{0}`}</M> 取 0）的二元函数都叫内积。对加权形式 <M>{String.raw`\sum c_i u_i v_i`}</M>，所有权重 <M>{String.raw`c_i > 0`}</M> 是它成为合法内积的充要条件。
           </p>
         </ConceptCard>
 
@@ -200,12 +200,12 @@ export function Chapter3Blog() {
 
         <Prose>
           <p>
-            <strong>投影公式是怎么推出来的（一步看懂，不用死背）：</strong>
+            投影公式是怎么推出来的（一步看懂，不用死背）：
             设向量 <M>{String.raw`\mathbf{u}`}</M> 在 <M>{String.raw`\mathbf{v}`}</M> 上的投影是 <M>{String.raw`\mathbf{v}`}</M> 的某个倍数 <M>{String.raw`a\mathbf{v}`}</M>。由图 3-2，误差向量 <M>{String.raw`\mathbf{e} = \mathbf{u} - a\mathbf{v}`}</M> 必须垂直于 <M>{String.raw`\mathbf{v}`}</M>，即点积等于 0：
           </p>
           <MathBlock>{String.raw`\langle \mathbf{u} - a\mathbf{v},\; \mathbf{v}\rangle = 0 \implies \langle \mathbf{u}, \mathbf{v}\rangle - a\langle \mathbf{v}, \mathbf{v}\rangle = 0 \implies a = \frac{\langle \mathbf{u}, \mathbf{v}\rangle}{\langle \mathbf{v}, \mathbf{v}\rangle}`}</MathBlock>
           <p>
-            <strong>为什么单位正交基可以免解方程组？</strong>
+            为什么单位正交基可以免解方程组？
             假设 <M>{String.raw`\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3\}`}</M> 两两垂直且长度为 1（<M>{String.raw`\mathbf{u}_i\cdot\mathbf{u}_i=1`}</M>，<M>{String.raw`\mathbf{u}_i\cdot\mathbf{u}_j=0`}</M>）。把待求展开式 <M>{String.raw`\mathbf{w} = c_1\mathbf{u}_1 + c_2\mathbf{u}_2 + c_3\mathbf{u}_3`}</M> 两边同时与 <M>{String.raw`\mathbf{u}_1`}</M> 做点积：
           </p>
           <MathBlock>{String.raw`\mathbf{w}\cdot\mathbf{u}_1 = c_1\underbrace{(\mathbf{u}_1\cdot\mathbf{u}_1)}_{=1} + c_2\underbrace{(\mathbf{u}_2\cdot\mathbf{u}_1)}_{=0} + c_3\underbrace{(\mathbf{u}_3\cdot\mathbf{u}_1)}_{=0} = c_1`}</MathBlock>
@@ -321,7 +321,7 @@ export function Chapter3Blog() {
 
         <ConceptCard term="Gram–Schmidt 两步手算流程" english="Gram–Schmidt Process">
           <p>
-            手算强烈建议<strong>先全部正交（保留干净分数，不带根号），最后一步再统一除以模长归一化</strong>：
+            手算强烈建议先全部正交（保留干净分数，不带根号），最后一步再统一除以模长归一化：
           </p>
           <MathBlock>{String.raw`\begin{aligned}
 \mathbf{w}_1 &= \mathbf{v}_1 \\
@@ -393,14 +393,14 @@ export function Chapter3Blog() {
       >
         <PrereqBox title="前置补课：什么是“超定方程组”？什么是“列空间 CS(A)”？">
           <p>
-            假设你想用一条直线 <M>y = c_0 + c_1 t</M>（只有 <strong>2 个未知数</strong> <M>c_0, c_1</M>）去穿过 <strong>3 个不在一条直线上的点</strong> <M>(1, 0), (2, 1), (3, 3)</M>，列出来的方程组有 3 个方程：
+            假设你想用一条直线 <M>y = c_0 + c_1 t</M>（只有 <strong>2 个未知数</strong> <M>c_0, c_1</M>）去穿过 3 个不在一条直线上的点 <M>(1, 0), (2, 1), (3, 3)</M>，列出来的方程组有 3 个方程：
           </p>
           <MathBlock>{String.raw`\begin{cases} c_0 + 1\cdot c_1 = 0 \\ c_0 + 2\cdot c_1 = 1 \\ c_0 + 3\cdot c_1 = 3 \end{cases} \iff \underbrace{\begin{bmatrix}1 & 1\\ 1 & 2\\ 1 & 3\end{bmatrix}}_{\mathbf{A}}\begin{bmatrix}c_0\\ c_1\end{bmatrix} = \underbrace{\begin{bmatrix}0\\ 1\\ 3\end{bmatrix}}_{\mathbf{b}}`}</MathBlock>
           <p>
-            前两式相减得 <M>c_1 = 1</M>，后两式相减却得 <M>c_1 = 2</M>——方程互相矛盾、<strong>无精确解</strong>！这种「方程数 &gt; 未知数个数」的系统叫<strong>超定方程组</strong>。
+            前两式相减得 <M>c_1 = 1</M>，后两式相减却得 <M>c_1 = 2</M>——方程互相矛盾、<strong>无精确解</strong>！这种「方程数 &gt; 未知数个数」的系统叫超定方程组。
           </p>
           <p>
-            把矩阵乘法按列拆开：<M>{String.raw`\mathbf{A}\mathbf{x} = c_0\begin{bmatrix}1\\1\\1\end{bmatrix} + c_1\begin{bmatrix}1\\2\\3\end{bmatrix}`}</M>。无论怎么选 <M>(c_0, c_1)</M>，<M>{String.raw`\mathbf{A}\mathbf{x}`}</M> 永远只能落在这两根列向量张成的二维平面——即<strong>列空间 <M>{String.raw`\operatorname{CS}(\mathbf{A})`}</M></strong>里；而带噪观测 <M>{String.raw`\mathbf{b}`}</M> 飘在这个平面之外！
+            把矩阵乘法按列拆开：<M>{String.raw`\mathbf{A}\mathbf{x} = c_0\begin{bmatrix}1\\1\\1\end{bmatrix} + c_1\begin{bmatrix}1\\2\\3\end{bmatrix}`}</M>。无论怎么选 <M>(c_0, c_1)</M>，<M>{String.raw`\mathbf{A}\mathbf{x}`}</M> 永远只能落在这两根列向量张成的二维平面——即列空间 <M>{String.raw`\operatorname{CS}(\mathbf{A})`}</M>里；而带噪观测 <M>{String.raw`\mathbf{b}`}</M> 飘在这个平面之外！
           </p>
         </PrereqBox>
 
@@ -641,7 +641,7 @@ c_3 &= \mathbf{x}\cdot\mathbf{u}_3 = \frac{1 - 8 + 3}{3\sqrt{2}} = -\frac{4}{3\s
           }
           checkAndTemplate={
             <p>
-              <strong>帕塞瓦尔（Parseval）长度守恒验算：</strong><M>{String.raw`c_1^2 + c_2^2 + c_3^2 = \frac{100}{9} + 2 + \frac{8}{9} = \frac{126}{9} = 14 = \|\mathbf{x}\|^2`}</M>，三个系数均准确。
+              帕塞瓦尔（Parseval）长度守恒验算：<M>{String.raw`c_1^2 + c_2^2 + c_3^2 = \frac{100}{9} + 2 + \frac{8}{9} = \frac{126}{9} = 14 = \|\mathbf{x}\|^2`}</M>，三个系数均准确。
             </p>
           }
         />
@@ -759,12 +759,12 @@ c_3 &= \mathbf{x}\cdot\mathbf{u}_3 = \frac{1 - 8 + 3}{3\sqrt{2}} = -\frac{4}{3\s
           rightLabel="下一章衔接"
           left={
             <p>
-              前 3 章已完整打通 <strong>Assignment 1 的 Q1 (10分)、Q2 (15分)、Q3 (15分) 与 Q4 (20分)</strong>，合计 60 分。
+              前 3 章已完整打通 Assignment 1 的 Q1 (10分)、Q2 (15分)、Q3 (15分) 与 Q4 (20分)，合计 60 分。
             </p>
           }
           right={
             <p>
-              剩余 Q5 (40分) 涉及对称矩阵谱分解、奇异值分解（SVD）与伪逆，进入<strong>第 4 章 · 矩阵分解与 SVD</strong>继续学习。
+              剩余 Q5 (40分) 涉及对称矩阵谱分解、奇异值分解（SVD）与伪逆，进入第 4 章 · 矩阵分解与 SVD继续学习。
             </p>
           }
         />

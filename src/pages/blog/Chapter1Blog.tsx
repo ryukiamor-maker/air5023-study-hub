@@ -61,7 +61,7 @@ export function Chapter1Blog() {
             <strong>1. 集合就是“装对象的篮子”：</strong>把满足同一条件的元素放进花括号里就构成集合，例如 <M>{String.raw`\{1, 2, 3\}`}</M>。符号 <M>{String.raw`\in`}</M> 读作「属于」，比如 <M>{String.raw`3 \in \{1, 2, 3\}`}</M> 表示 3 在这个篮子里；<M>{String.raw`\notin`}</M> 表示「不属于」。
           </p>
           <p>
-            <strong>2. 五大常见数集（从小到大一层套一层）：</strong>
+            2. 五大常见数集（从小到大一层套一层）：
           </p>
           <ul className="qi-arrow-list">
             <li>
@@ -71,10 +71,10 @@ export function Chapter1Blog() {
               <strong>整数 <M>{String.raw`\mathbb{Z}`}</M>：</strong>把负整数加进来，即 <M>{String.raw`\dots, -2, -1, 0, 1, 2, \dots`}</M>。
             </li>
             <li>
-              <strong>有理数 <M>{String.raw`\mathbb{Q}`}</M>：</strong>所有能写成<strong>两个整数之比（分数 <M>a/b</M>，<M>{String.raw`b \ne 0`}</M>）</strong>的数，包括整数、有限小数和无限循环小数（如 <M>-7/11</M>、<M>{String.raw`1.333\dots = 4/3`}</M>）。
+              <strong>有理数 <M>{String.raw`\mathbb{Q}`}</M>：</strong>所有能写成两个整数之比（分数 <M>a/b</M>，<M>{String.raw`b \ne 0`}</M>）的数，包括整数、有限小数和无限循环小数（如 <M>-7/11</M>、<M>{String.raw`1.333\dots = 4/3`}</M>）。
             </li>
             <li>
-              <strong>实数 <M>{String.raw`\mathbb{R}`}</M>：</strong>把<strong>无理数</strong>（永远写不成整数之比的无限不循环小数，如 <M>{String.raw`\sqrt{2} \approx 1.4142\dots`}</M>、<M>{String.raw`\pi \approx 3.14159\dots`}</M>、<M>e</M>）补进来，铺满整条数轴。
+              <strong>实数 <M>{String.raw`\mathbb{R}`}</M>：</strong>把无理数（永远写不成整数之比的无限不循环小数，如 <M>{String.raw`\sqrt{2} \approx 1.4142\dots`}</M>、<M>{String.raw`\pi \approx 3.14159\dots`}</M>、<M>e</M>）补进来，铺满整条数轴。
             </li>
             <li>
               <strong>复数 <M>{String.raw`\mathbb{C}`}</M>：</strong>再引入虚数单位 <M>i</M>（工程课常写为 <M>j</M>，规定 <M>{String.raw`j^2 = -1`}</M>），形成形如 <M>a + bj</M> 的数（第 2 章求旋转矩阵特征值时会用到）。
@@ -96,7 +96,7 @@ export function Chapter1Blog() {
 
         <Prose>
           <p>
-            认识了数集之后，再来看英文课件（Lecture 1 Part 2 P5–P14）中最常出现的逻辑符号与量词。记住每个符号对应的<strong>中文含义</strong>和<strong>证明时的起手写法</strong>：
+            认识了数集之后，再来看英文课件（Lecture 1 Part 2 P5–P14）中最常出现的逻辑符号与量词。记住每个符号对应的<strong>中文含义</strong>和证明时的起手写法：
           </p>
         </Prose>
 
@@ -135,7 +135,7 @@ export function Chapter1Blog() {
                 <td className="px-4 py-2.5 font-mono text-foreground"><M>{String.raw`p \iff q`}</M></td>
                 <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">if and only if (iff)</td>
                 <td className="px-4 py-2.5 text-(--qi-ink-2)">
-                  「当且仅当」（两边完全等价）。证明它必须<strong>分两步双向证明</strong>：先证 <M>{String.raw`p \Rightarrow q`}</M>，再证 <M>{String.raw`q \Rightarrow p`}</M>。
+                  「当且仅当」（两边完全等价）。证明它必须分两步双向证明：先证 <M>{String.raw`p \Rightarrow q`}</M>，再证 <M>{String.raw`q \Rightarrow p`}</M>。
                 </td>
               </tr>
               <tr>
@@ -158,7 +158,7 @@ export function Chapter1Blog() {
 
         <Prose>
           <p>
-            接着认识课件（P14–P22）里反复出现的 <strong>8 个英文数学结构名词</strong>。可以把数学推理看成搭积木：最底层是不证自明的约定，中间是铺路的小结论，顶层是核心定理：
+            接着认识课件（P14–P22）里反复出现的 8 个英文数学结构名词。可以把数学推理看成搭积木：最底层是不证自明的约定，中间是铺路的小结论，顶层是核心定理：
           </p>
         </Prose>
 
@@ -211,16 +211,16 @@ export function Chapter1Blog() {
       >
         <PrereqBox title="怎么理解 p ⇒ q 的真假？用一句生活承诺就能彻底记住">
           <p>
-            把 <M>{String.raw`p \implies q`}</M> 理解成一份<strong>契约承诺</strong>。比如我向你承诺：「<strong>如果今天下雨（<M>p</M>），我就给你带伞（<M>q</M>）</strong>」。我们检查全部 4 种可能情况，看我有没有食言：
+            把 <M>{String.raw`p \implies q`}</M> 理解成一份<strong>契约承诺</strong>。比如我向你承诺：「如果今天下雨（<M>p</M>），我就给你带伞（<M>q</M>）」。我们检查全部 4 种可能情况，看我有没有食言：
           </p>
           <ul className="qi-arrow-list">
-            <li><strong>下雨（T）且带伞（T）：</strong>履行了承诺 → 命题为<strong>真（T）</strong>。</li>
-            <li><strong>下雨（T）但没带伞（F）：</strong>明显食言违约 → 命题为<strong>假（F）</strong>（这是唯一为假的情况！）。</li>
-            <li><strong>没下雨（F）但带了伞（T）：</strong>我本来也没承诺“不下雨就不准带伞”，不算违约 → 命题为<strong>真（T）</strong>。</li>
-            <li><strong>没下雨（F）且没带伞（F）：</strong>没触发条件，当然不算违约 → 命题为<strong>真（T）</strong>。</li>
+            <li><strong>下雨（T）且带伞（T）：</strong>履行了承诺 → 命题为真（T）。</li>
+            <li><strong>下雨（T）但没带伞（F）：</strong>明显食言违约 → 命题为假（F）（这是唯一为假的情况！）。</li>
+            <li><strong>没下雨（F）但带了伞（T）：</strong>我本来也没承诺“不下雨就不准带伞”，不算违约 → 命题为真（T）。</li>
+            <li><strong>没下雨（F）且没带伞（F）：</strong>没触发条件，当然不算违约 → 命题为真（T）。</li>
           </ul>
           <p>
-            这就是零基础最容易困惑的逻辑规则：<strong>只有「前提真、结论假」时 <M>{String.raw`p \implies q`}</M> 才为假；其余三种情况全为真。</strong>
+            这就是零基础最容易困惑的逻辑规则：只有「前提真、结论假」时 <M>{String.raw`p \implies q`}</M> 才为假；其余三种情况全为真。
           </p>
         </PrereqBox>
 
@@ -238,7 +238,7 @@ export function Chapter1Blog() {
           }
         >
           <p>
-            把 <M>{String.raw`p \implies q`}</M> 的前后两部分各自取反再调换顺序，得到的 <M>{String.raw`\sim q \implies \sim p`}</M> 叫做<strong>逆否命题（Contrapositive）</strong>。下面用机器人防撞传感器的真值表直观验证：它的 4 行真值与原命题 100% 重合，而逆命题会出错。
+            把 <M>{String.raw`p \implies q`}</M> 的前后两部分各自取反再调换顺序，得到的 <M>{String.raw`\sim q \implies \sim p`}</M> 叫做逆否命题（Contrapositive）。下面用机器人防撞传感器的真值表直观验证：它的 4 行真值与原命题 100% 重合，而逆命题会出错。
           </p>
         </ConceptCard>
 
@@ -258,7 +258,7 @@ export function Chapter1Blog() {
             偶数就是能被 2 整除的整数（<M>{String.raw`\dots, -2, 0, 2, 4, \dots`}</M>），统一写作 <M>2k</M>（<M>{String.raw`k \in \mathbb{Z}`}</M>）；奇数比偶数多 1（<M>{String.raw`\dots, -1, 1, 3, 5, \dots`}</M>），统一写作 <M>2k + 1</M>。
           </p>
           <p>
-            <strong>2. 为什么全体整数可以分成 <M>{String.raw`3p,\; 3p+1,\; 3p-1`}</M> 三类？</strong>
+            2. 为什么全体整数可以分成 <M>{String.raw`3p,\; 3p+1,\; 3p-1`}</M> 三类？
             把整数排成一排，按「除以 3 的余数」分组：
           </p>
           <ul className="qi-arrow-list">
@@ -267,7 +267,7 @@ export function Chapter1Blog() {
             <li>除以 3 余 2：<M>{String.raw`\dots, -1, 2, 5, 8, \dots`}</M> → 因为 <M>{String.raw`2 = 3 - 1,\; 5 = 6 - 1,\; 8 = 9 - 1`}</M>，正好等于某个 3 的倍数减 1，写成 <M>3p - 1</M>！</li>
           </ul>
           <p>
-            <strong>3. 完全立方怎么一步步展开（不用死背公式）：</strong>
+            3. 完全立方怎么一步步展开（不用死背公式）：
             想算 <M>(3p + 1)^3</M>，就是把 <M>(3p+1)</M> 连乘 3 次：先用熟悉的平方公式算前两个 <M>(3p+1)^2 = 9p^2 + 6p + 1</M>，再乘一次 <M>(3p+1)</M>：
           </p>
           <MathBlock>{String.raw`\begin{aligned}
@@ -294,7 +294,7 @@ export function Chapter1Blog() {
           }
           thinking={
             <p>
-              <strong>新手最易犯的错误：</strong>如果把两个奇数都设成 <M>2k + 1</M>，就相当于悄悄假设了这两个奇数相等（例如只证了 <M>3+3=6</M>，漏掉了 <M>3+5=8</M>）。正确做法是引入<strong>两个独立的整数变量</strong> <M>k_1</M> 和 <M>k_2</M>。
+              <strong>新手最易犯的错误：</strong>如果把两个奇数都设成 <M>2k + 1</M>，就相当于悄悄假设了这两个奇数相等（例如只证了 <M>3+3=6</M>，漏掉了 <M>3+5=8</M>）。正确做法是引入两个独立的整数变量 <M>k_1</M> 和 <M>k_2</M>。
             </p>
           }
           solution={
@@ -385,7 +385,7 @@ export function Chapter1Blog() {
       >
         <ConceptCard term="方法三：逆否命题证明" english="Proof by Contrapositive (∼q ⇒ ∼p)">
           <p>
-            <strong>为什么要转弯？</strong>看下面这道例题：「若 <M>n^2</M> 是偶数，证明 <M>n</M> 是偶数。」如果硬用直接证明，写出 <M>n^2 = 2k</M> 后，两边开根号得 <M>{String.raw`n = \sqrt{2k}`}</M>——带根号的式子根本看不出 <M>n</M> 是不是偶数！
+            为什么要转弯？看下面这道例题：「若 <M>n^2</M> 是偶数，证明 <M>n</M> 是偶数。」如果硬用直接证明，写出 <M>n^2 = 2k</M> 后，两边开根号得 <M>{String.raw`n = \sqrt{2k}`}</M>——带根号的式子根本看不出 <M>n</M> 是不是偶数！
           </p>
           <p>
             而利用第 02 节学过的等价关系 <M>{String.raw`(p \Rightarrow q) \iff (\sim q \Rightarrow \sim p)`}</M>，改为证明「若 <M>n</M> 是奇数，则 <M>n^2</M> 是奇数」：不需要开根号，直接平方展开一行就能算完。
@@ -469,7 +469,7 @@ export function Chapter1Blog() {
               <strong>奠基步（Base Case）：</strong>亲手推倒第 1 块——验证 <M>n = 1</M> 时等式 <M>P(1)</M> 成立。
             </li>
             <li>
-              <strong>归纳步（Inductive Step）：</strong>保证骨牌间距足够近——假设第 <M>k</M> 块已经倒下（<M>P(k)</M> 成立，这叫<strong>归纳假设</strong>，可以直接当已知条件代入！），证明它一定会撞倒第 <M>k+1</M> 块（推出 <M>P(k+1)</M> 成立）。
+              归纳步（Inductive Step）：保证骨牌间距足够近——假设第 <M>k</M> 块已经倒下（<M>P(k)</M> 成立，这叫<strong>归纳假设</strong>，可以直接当已知条件代入！），证明它一定会撞倒第 <M>k+1</M> 块（推出 <M>P(k+1)</M> 成立）。
             </li>
           </ol>
         </ConceptCard>
@@ -543,10 +543,10 @@ export function Chapter1Blog() {
         <PrereqBox title="什么是「最简分数 / 互质 gcd(a, b) = 1」？">
           <p>
             任何一个分数，只要分子分母还有共同的因数，就能不断约分，比如 <M>{String.raw`\frac{12}{18} = \frac{6}{9} = \frac{2}{3}`}</M>。
-            约到不能再约为止时，分子和分母的最大公因数（greatest common divisor）等于 1，记作 <strong><M>{String.raw`\gcd(a, b) = 1`}</M></strong>，称 <M>a, b</M> <strong>互质（coprime）</strong>。
+            约到不能再约为止时，分子和分母的最大公因数（greatest common divisor）等于 1，记作 <M>{String.raw`\gcd(a, b) = 1`}</M>，称 <M>a, b</M> 互质（coprime）。
           </p>
           <p>
-            这意味着：<strong>最简分数的分子 <M>a</M> 和分母 <M>b</M> 绝对不可能同时是偶数</strong>——因为如果都是偶数，它们就还能同时除以 2，说明根本没约到最简！
+            这意味着：最简分数的分子 <M>a</M> 和分母 <M>b</M> 绝对不可能同时是偶数——因为如果都是偶数，它们就还能同时除以 2，说明根本没约到最简！
           </p>
         </PrereqBox>
 
@@ -578,7 +578,7 @@ export function Chapter1Blog() {
           }
           thinking={
             <p>
-              整体路线非常清晰：反设 <M>{String.raw`\sqrt{2} = a/b`}</M> 且<strong>已约到最简 <M>{String.raw`\gcd(a,b)=1`}</M></strong> → 平方推出 <M>a</M> 是偶数 → 代回推出 <M>b</M> 也是偶数 → 分子分母同为偶数，与「最简分数」直接冲突，证毕。
+              整体路线非常清晰：反设 <M>{String.raw`\sqrt{2} = a/b`}</M> 且已约到最简 <M>{String.raw`\gcd(a,b)=1`}</M> → 平方推出 <M>a</M> 是偶数 → 代回推出 <M>b</M> 也是偶数 → 分子分母同为偶数，与「最简分数」直接冲突，证毕。
             </p>
           }
           solution={
@@ -589,7 +589,7 @@ export function Chapter1Blog() {
                     title: '反设 √2 是有理数，并写成最简分数',
                     body: (
                       <p>
-                        假设 <M>{String.raw`\sqrt{2}`}</M> 是有理数，则可写成最简分数 <M>{String.raw`\sqrt{2} = \frac{a}{b}`}</M>，其中 <M>{String.raw`a, b \in \mathbb{Z}`}</M>、<M>{String.raw`b \ne 0`}</M> 且 <strong><M>{String.raw`\gcd(a, b) = 1`}</M></strong>（<M>a, b</M> 无大于 1 的公因数）。
+                        假设 <M>{String.raw`\sqrt{2}`}</M> 是有理数，则可写成最简分数 <M>{String.raw`\sqrt{2} = \frac{a}{b}`}</M>，其中 <M>{String.raw`a, b \in \mathbb{Z}`}</M>、<M>{String.raw`b \ne 0`}</M> 且 <M>{String.raw`\gcd(a, b) = 1`}</M>（<M>a, b</M> 无大于 1 的公因数）。
                       </p>
                     ),
                   },
@@ -753,7 +753,7 @@ export function Chapter1Blog() {
           }
           right={
             <p>
-              建立域、向量空间、基变换、线性算子与特征值的完整框架，并完成 <strong>Assignment 1 的 Q1 与 Q4(1)</strong>（共 20 分）。
+              建立域、向量空间、基变换、线性算子与特征值的完整框架，并完成 Assignment 1 的 Q1 与 Q4(1)（共 20 分）。
             </p>
           }
         />

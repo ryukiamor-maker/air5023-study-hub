@@ -265,7 +265,7 @@ function renderInlineNodes(
         flushPlain();
         const inner = input.slice(idx + 2, closeAt);
         nodes.push(
-          <strong key={`${keyPrefix}-b-${tokenId++}`} className="font-semibold text-foreground">
+          <strong key={`${keyPrefix}-b-${tokenId++}`} className="font-medium text-foreground">
             {renderInlineNodes(inner, streaming, `${keyPrefix}-b${tokenId}`, depth + 1)}
           </strong>,
         );
@@ -581,7 +581,7 @@ export const RichMarkdownMath = React.memo(function RichMarkdownMath({
   return (
     <div
       className={cn(
-        'flex flex-col gap-2.5 text-[13.5px] leading-[1.7] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground',
+        'flex flex-col gap-2.5 text-[13.5px] leading-[1.7] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground',
         className,
       )}
     >

@@ -160,7 +160,7 @@ export function Prose({
   return (
     <div
       className={cn(
-        'qi-blog-prose flex flex-col gap-4 text-[15px] leading-[1.82] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground',
+        'qi-blog-prose flex flex-col gap-4 text-[15px] leading-[1.82] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground',
         className,
       )}
     >
@@ -190,7 +190,7 @@ export function ConceptCard({
             <span className="font-mono text-[11px] font-medium text-muted-foreground">{english}</span>
           )}
         </div>
-        <div className="flex flex-col gap-3 text-body leading-[1.78] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+        <div className="flex flex-col gap-3 text-body leading-[1.78] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
           {children}
           {example && (
             <div className="mt-0.5 rounded-xl bg-(--qi-wash) px-4 py-3 text-small leading-[1.74] text-foreground ring-1 ring-inset ring-border">
@@ -233,7 +233,7 @@ export function TheoremCard({
                 className="flex flex-col gap-1 rounded-xl bg-(--qi-wash) px-3.5 py-2.5 ring-1 ring-inset ring-border"
               >
                 <div className="font-mono text-xs font-semibold text-foreground">{part.token}</div>
-                <div className="text-small leading-[1.66] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+                <div className="text-small leading-[1.66] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
                   {part.meaning}
                 </div>
               </div>
@@ -241,7 +241,7 @@ export function TheoremCard({
           </div>
         )}
         {note && (
-          <div className="text-small leading-[1.72] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+          <div className="text-small leading-[1.72] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
             {note}
           </div>
         )}
@@ -265,7 +265,7 @@ export function StepList({
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="text-[14px] font-semibold text-foreground">{step.title}</div>
-            <div className="flex flex-col gap-2 text-body leading-[1.76] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+            <div className="flex flex-col gap-2 text-body leading-[1.76] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
               {step.body}
             </div>
           </div>
@@ -292,13 +292,13 @@ export function CompareDuo({
       <div className="grid gap-3 md:grid-cols-2">
         <div className="flex flex-col gap-2 rounded-2xl bg-(--qi-wash) p-4 ring-1 ring-inset ring-border">
           <div className="text-xs font-semibold text-foreground">{leftLabel}</div>
-          <div className="flex flex-col gap-2 text-body leading-[1.74] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+          <div className="flex flex-col gap-2 text-body leading-[1.74] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
             {left}
           </div>
         </div>
         <div className="flex flex-col gap-2 rounded-2xl bg-card p-4 shade-2">
           <div className="text-xs font-semibold text-foreground">{rightLabel}</div>
-          <div className="flex flex-col gap-2 text-body leading-[1.74] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+          <div className="flex flex-col gap-2 text-body leading-[1.74] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
             {right}
           </div>
         </div>
@@ -373,7 +373,7 @@ export function BlogCallout({
             {cfg.badge}
           </StatusBadge>
         </div>
-        <div className="flex flex-col gap-2 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+        <div className="flex flex-col gap-2 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
           {children}
         </div>
       </div>
@@ -440,7 +440,7 @@ export function ConceptCheck({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.14 }}
               className={cn(
-                'rounded-xl px-4 py-3 text-small leading-[1.72] ring-1 ring-inset [&_strong]:font-semibold',
+                'rounded-xl px-4 py-3 text-small leading-[1.72] ring-1 ring-inset [&_strong]:font-medium',
                 selected.correct
                   ? 'bg-[color-mix(in_srgb,var(--qi-success)_9%,transparent)] text-foreground ring-[color-mix(in_srgb,var(--qi-success)_30%,transparent)]'
                   : 'bg-(--qi-danger-bg) text-foreground ring-(--qi-danger-border)',
@@ -475,7 +475,7 @@ export function PrereqBox({
             前置补课
           </StatusBadge>
         </div>
-        <div className="flex flex-col gap-2.5 text-body leading-[1.78] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+        <div className="flex flex-col gap-2.5 text-body leading-[1.78] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
           {children}
         </div>
       </div>
@@ -521,7 +521,7 @@ export function VisualFigure({
             className="h-auto w-full rounded-lg object-contain"
           />
         </div>
-        <figcaption className="text-small leading-[1.74] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+        <figcaption className="text-small leading-[1.74] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
           {caption}
         </figcaption>
       </div>
@@ -607,7 +607,7 @@ export function StepWalkthrough({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18 }}
-              className="flex flex-col gap-3 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground"
+              className="flex flex-col gap-3 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground"
             >
               {current.content}
             </motion.div>
@@ -698,7 +698,7 @@ export function ExerciseBox({
           <AccordionItem value="think">
             <AccordionTrigger>解题思路</AccordionTrigger>
             <AccordionContent>
-              <div className="flex flex-col gap-2.5 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+              <div className="flex flex-col gap-2.5 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
                 {thinking}
               </div>
             </AccordionContent>
@@ -707,7 +707,7 @@ export function ExerciseBox({
           <AccordionItem value="solve">
             <AccordionTrigger>完整推导</AccordionTrigger>
             <AccordionContent>
-              <div className="flex flex-col gap-3 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+              <div className="flex flex-col gap-3 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
                 {solution}
               </div>
             </AccordionContent>
@@ -717,7 +717,7 @@ export function ExerciseBox({
             <AccordionItem value="check">
               <AccordionTrigger>验算与易错提示</AccordionTrigger>
               <AccordionContent>
-                <div className="flex flex-col gap-2 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+                <div className="flex flex-col gap-2 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-medium [&_strong]:text-foreground">
                   {checkAndTemplate}
                 </div>
               </AccordionContent>
