@@ -4,39 +4,43 @@ import {
   BlogCallout,
   BlogSection,
   CompareDuo,
+  ConceptCard,
+  ConceptCheck,
   ExerciseBox,
-  FlipCardDeck,
-  InlineVideoStrip,
-  MicroQuiz,
   Prose,
-  StepWalkthrough,
-  StoryHook,
+  ReferenceVideos,
+  StepList,
+  TheoremCard,
+  type RoadmapStep,
   type TocHeading,
 } from '@/src/components/BlogPrimitives';
 import { M, MathBlock } from '@/src/components/Math';
-import {
-  InductionTileDemo,
-  LogicTruthTableDemo,
-  ProofSelectorDemo,
-} from '@/src/components/demos/Chapter1Demos';
+import { InductionTileDemo, LogicTruthTableDemo } from '@/src/components/demos/Chapter1Demos';
+
+const ROADMAP: RoadmapStep[] = [
+  { id: 'ch1-lang', num: '01', title: '符号与术语体系', role: '读懂题意' },
+  { id: 'ch1-logic', num: '02', title: '命题与逻辑等价', role: '推理依据' },
+  { id: 'ch1-direct', num: '03–06', title: '五大证明方法', role: '逐一精讲' },
+  { id: 'ch1-guide', num: '07', title: '选型与英文模板', role: '考场规范' },
+];
 
 const TOC: TocHeading[] = [
-  { id: 'ch1-why', num: '01', title: '机器人的三块数学积木' },
-  { id: 'ch1-vocab', num: '02', title: '翻牌秒记：高频符号与 8 大术语' },
-  { id: 'ch1-map', num: '03', title: '5 大证明法 · 3 秒选招训练' },
-  { id: 'ch1-direct-cases', num: '04', title: '直接证明 & 穷举分类（含抓错小测）' },
-  { id: 'ch1-contra', num: '05', title: '逆否命题：换个方向一秒破局' },
-  { id: 'ch1-induction', num: '06', title: '数学归纳法：推倒无穷多米诺' },
-  { id: 'ch1-contradiction', num: '07', title: '反证法：侦探式拆解 √2 无理数' },
-  { id: 'ch1-cheatsheet', num: '08', title: '开卷考场 · 英文证明填空模板' },
+  { id: 'ch1-lang', num: '01', title: '数学语言：常用符号与 8 大术语层级' },
+  { id: 'ch1-logic', num: '02', title: '条件命题与逻辑等价（真值表）' },
+  { id: 'ch1-direct', num: '03', title: '直接证明与分类穷举证明' },
+  { id: 'ch1-contra', num: '04', title: '逆否命题证明' },
+  { id: 'ch1-induction', num: '05', title: '数学归纳法' },
+  { id: 'ch1-contradiction', num: '06', title: '反证法与 √2 无理数证明' },
+  { id: 'ch1-guide', num: '07', title: '证明方法选型对照与英文写作规范' },
 ];
 
 export function Chapter1Blog() {
   return (
     <BlogArticleShell
       chapterBadge="CHAPTER 01 · LECTURE 1"
-      title="数学语言与五大证明法：像读代码一样写证明"
-      subtitle="把 ∀、∃、⇒ 当成短代码缩写，把证明题拆成 5 套固定招式。先玩、先选招、再写严谨英文推导，零基础也能一次看透。"
+      title="数学语言与五大证明方法"
+      subtitle="本课程涵盖线性代数（L2–6）、动力学与控制（L7–9）及概率估计（L10）。本章从零梳理英文课件中的数学符号、命题逻辑与五种基本证明结构，使你无需额外基础即可读懂题干并写出规范的英文证明。"
+      roadmap={ROADMAP}
       toc={TOC}
       sourcePdfs={[
         { id: 'Lecture 1 part 1', label: 'Lecture 1 Part 1' },
@@ -45,341 +49,323 @@ export function Chapter1Blog() {
       nextChapter={{ route: 'blog-ch2', label: '第 2 章 · 向量空间与基变换' }}
     >
       {/* 01 */}
-      <BlogSection id="ch1-why" num="01" title="机器人的三块数学积木">
-        <StoryHook
-          label="全局视角"
-          title="一台四足机器人往前迈出一步，背后发生了什么？"
-          scene={
-            <>
-              激光雷达先扫描地形（<strong>感知</strong>），大脑算出下一秒落脚点（<strong>规划与控制</strong>），电机再按精准力矩发力（<strong>执行</strong>）。整门 AIR5023，就是拆解这三件事背后的数学引擎。
-            </>
-          }
-          takeaway={
-            <>
-              <strong>本课三段地图：</strong>L2–6 用<strong>矩阵线代</strong>管坐标与变形；L7–9 用<strong>动力学与控制</strong>防摔倒；L10 用<strong>概率滤波</strong>抗噪声。第 1 章先把通用的“数学外语”和“5 套证明招式”装进工具箱。
-            </>
-          }
-        />
-
-        <InlineVideoStrip codes={['D1_01', 'D1_02', 'D1_03', 'D1_04', 'D1_05', 'L1']} />
-      </BlogSection>
-
-      {/* 02 */}
-      <BlogSection id="ch1-vocab" num="02" title="翻牌秒记：高频符号与 8 大术语">
+      <BlogSection
+        id="ch1-lang"
+        num="01"
+        title="数学语言：常用符号与 8 大术语层级"
+        bridge="做证明题的第一步是准确翻译英文题干中的量词、逻辑符号与数集记号。"
+      >
         <Prose>
           <p>
-            别硬背整页符号表！点开下面 6 张翻牌（Lecture 1 Part 2 P5–P14），每张只记<strong>考场看到它要做什么动作</strong>：
+            机器人与数学课程的英文讲义使用高度精炼的符号系统。下面列出 Lecture 1 Part 2（P5–P14）及后续作业中最高频的记号，重点关注<strong>每种符号在证明中对应的书写动作</strong>：
           </p>
         </Prose>
 
-        <FlipCardDeck
-          title="高频数学符号翻牌卡（点击每张牌看考场动作）"
-          columns={3}
-          wide
-          cards={[
-            {
-              id: 'sym-forall',
-              badge: 'for all',
-              front: <M>{String.raw`\forall`}</M>,
-              prompt: '倒过来的 A。看到它，英文证明第一句写啥？',
-              backTitle: '「对任意一个」',
-              back: (
-                <>
-                  不能举特例蒙混过关！开头必须写 <code>Let x be an arbitrary...</code>，对所有对象一次性证完。
-                </>
-              ),
-            },
-            {
-              id: 'sym-exists',
-              badge: 'there exists',
-              front: <M>{String.raw`\exists`}</M>,
-              prompt: '反写的 E。证明它最偷懒的方法是什么？',
-              backTitle: '「至少存在一个」',
-              back: (
-                <>
-                  <strong>亲手捏出一个具体例子</strong>就行！哪怕找到 1 个满足条件的对象，证明立刻结束。
-                </>
-              ),
-            },
-            {
-              id: 'sym-implies',
-              badge: 'implies',
-              front: <M>{String.raw`p \implies q`}</M>,
-              prompt: '单向箭头。谁是已知条件，谁是目标结论？',
-              backTitle: '「若 p 成立，则 q 必成立」',
-              back: (
-                <>
-                  <strong>只管单向！</strong>p 真 q 假才算违约；p 为假时命题自动算真（比如没撞墙时报警不算违约）。
-                </>
-              ),
-            },
-            {
-              id: 'sym-iff',
-              badge: 'iff',
-              front: <M>{String.raw`p \iff q`}</M>,
-              prompt: '双向箭头。考试最容易漏掉哪一半？',
-              backTitle: '「当且仅当」',
-              back: (
-                <>
-                  <strong>必须证两趟！</strong>先证 <M>{String.raw`p \Rightarrow q`}</M>（充分），再证 <M>{String.raw`q \Rightarrow p`}</M>（必要），少一半扣一半！
-                </>
-              ),
-            },
-            {
-              id: 'sym-not',
-              badge: 'not p',
-              front: <M>{String.raw`\sim p`}</M>,
-              prompt: '小波浪号。哪两种证明法天天靠它开头？',
-              backTitle: '「命题 p 的否定」',
-              back: (
-                <>
-                  <strong>逆否命题</strong>（<M>{String.raw`\sim q \Rightarrow \sim p`}</M>）和<strong>反证法</strong>（故意假设 <M>{String.raw`\sim p`}</M>）的起点。
-                </>
-              ),
-            },
-            {
-              id: 'sym-linalg',
-              badge: '线代三件套',
-              front: <M>{String.raw`\|x\|,\; A^T,\; A^{-1}`}</M>,
-              prompt: '后面每一章都会见到的三个高频符号。',
-              backTitle: '范数 · 转置 · 逆矩阵',
-              back: (
-                <>
-                  <M>{String.raw`\|x\|`}</M> 量向量长度，<M>{String.raw`A^T`}</M> 行列互换，<M>{String.raw`A^{-1}`}</M> 撤销矩阵变换。
-                </>
-              ),
-            },
-          ]}
-        />
+        <div className="qi-blog-prose overflow-x-auto rounded-2xl bg-card ring-1 ring-inset ring-border shade-1">
+          <table className="w-full border-collapse text-left text-body">
+            <thead>
+              <tr className="border-b border-border bg-(--qi-wash) text-small font-semibold text-foreground">
+                <th className="px-4 py-2.5">符号</th>
+                <th className="px-4 py-2.5">英文读法</th>
+                <th className="px-4 py-2.5">含义与证明时的对应写法</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border text-[13.5px]">
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-foreground"><M>{String.raw`\forall`}</M></td>
+                <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">for all</td>
+                <td className="px-4 py-2.5 text-(--qi-ink-2)">
+                  「对任意一个」。不能用具体数字举例代替证明，开头必须引入任意元素：<em>Let x be an arbitrary ...</em>
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-foreground"><M>{String.raw`\exists`}</M></td>
+                <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">there exists</td>
+                <td className="px-4 py-2.5 text-(--qi-ink-2)">
+                  「至少存在一个」。只需构造出一个满足条件的具体对象即可完成证明。
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-foreground"><M>{String.raw`p \implies q`}</M></td>
+                <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">p implies q</td>
+                <td className="px-4 py-2.5 text-(--qi-ink-2)">
+                  「如果 <M>p</M> 成立，则 <M>q</M> 成立」（单向推出）。<M>p</M> 为已知前提，<M>q</M> 为待证结论。
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-foreground"><M>{String.raw`p \iff q`}</M></td>
+                <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">if and only if (iff)</td>
+                <td className="px-4 py-2.5 text-(--qi-ink-2)">
+                  「当且仅当」（充要条件）。必须<strong>双向分别证明</strong>：先证 <M>{String.raw`p \Rightarrow q`}</M>，再证 <M>{String.raw`q \Rightarrow p`}</M>。
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-foreground"><M>{String.raw`\sim p`}</M></td>
+                <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">not p</td>
+                <td className="px-4 py-2.5 text-(--qi-ink-2)">
+                  命题 <M>p</M> 的否定（有时也记为 <M>{String.raw`\neg p`}</M>）。注意量词的否定互换：<M>{String.raw`\sim(\forall x, P(x)) \iff \exists x, \sim P(x)`}</M>。
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-foreground"><M>{String.raw`\mathbb{N},\mathbb{Z},\mathbb{Q},\mathbb{R},\mathbb{C}`}</M></td>
+                <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">number sets</td>
+                <td className="px-4 py-2.5 text-(--qi-ink-2)">
+                  依次表示自然数集、整数集、有理数集（可写成整数比 <M>a/b</M>）、实数集与复数集。<M>{String.raw`x \in \mathbb{Z}`}</M> 表示「<M>x</M> 是整数」。
+                </td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-foreground"><M>{String.raw`\|x\|, A^T, A^{-1}`}</M></td>
+                <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">norm, transpose, inverse</td>
+                <td className="px-4 py-2.5 text-(--qi-ink-2)">
+                  分别表示向量的长度（范数）、矩阵的转置（行列互换）与矩阵的逆（第 2–3 章核心记号）。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <Prose>
           <p>
-            论文和课件里的 <strong>8 个英文术语</strong>（P14–P22）其实就像盖楼：从免证地基一路往上搭到重磅定理：
+            除了符号之外，英文讲义还会用 8 个固定术语标明每条数学陈述在推理链中的地位（P14–P22）。它们自底向上构成一座严格的逻辑大厦：
           </p>
         </Prose>
 
         <div className="qi-blog-prose flex flex-col items-center">
-          <div className="w-full max-w-[560px] rounded-2xl bg-card p-5 shade-2">
-            <svg viewBox="0 0 520 220" className="h-auto w-full" role="img" aria-label="数学8大术语逻辑大厦图谱">
-              <rect x="20" y="155" width="210" height="46" rx="10" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
-              <text x="125" y="175" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">Axiom 公理</text>
-              <text x="125" y="191" textAnchor="middle" fontSize="10" fill="var(--qi-muted)">不证自明的底层约定 (如 a+b=b+a)</text>
+          <div className="w-full rounded-2xl bg-card p-5 ring-1 ring-inset ring-border shade-1">
+            <svg viewBox="0 0 560 232" className="h-auto w-full" role="img" aria-label="数学8大术语逻辑依赖关系图">
+              {/* Tier 1: Foundations */}
+              <rect x="24" y="164" width="230" height="48" rx="10" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="139" y="185" textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--qi-ink)">Axiom（公理）</text>
+              <text x="139" y="201" textAnchor="middle" fontSize="10" fill="var(--qi-muted)">无需证明的底层基本规则（如加法交换律）</text>
 
-              <rect x="290" y="155" width="210" height="46" rx="10" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
-              <text x="395" y="175" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">Definition 定义</text>
-              <text x="395" y="191" textAnchor="middle" fontSize="10" fill="var(--qi-muted)">给概念起精确名字 (如偶数=2k)</text>
+              <rect x="306" y="164" width="230" height="48" rx="10" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="421" y="185" textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--qi-ink)">Definition（定义）</text>
+              <text x="421" y="201" textAnchor="middle" fontSize="10" fill="var(--qi-muted)">精确界定概念含义（如偶数 = 2k, k ∈ ℤ）</text>
 
-              <line x1="125" y1="155" x2="210" y2="122" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
-              <line x1="395" y1="155" x2="310" y2="122" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
+              {/* Connectors Tier 1 -> 2 */}
+              <line x1="139" y1="164" x2="230" y2="128" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
+              <line x1="421" y1="164" x2="330" y2="128" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
 
-              <rect x="115" y="82" width="290" height="40" rx="10" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
-              <text x="260" y="100" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">Lemma 引理 / Proposition 命题</text>
-              <text x="260" y="114" textAnchor="middle" fontSize="10" fill="var(--qi-muted)">经过 Proof (证明) 的阶段性小结论，用来铺路</text>
+              {/* Tier 2: Lemma / Proposition */}
+              <rect x="130" y="84" width="300" height="44" rx="10" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="280" y="103" textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--qi-ink)">Lemma（引理） / Proposition（命题）</text>
+              <text x="280" y="119" textAnchor="middle" fontSize="10" fill="var(--qi-muted)">经 Proof（证明）确立的过渡性结论，用于支撑主定理</text>
 
-              <line x1="260" y1="82" x2="260" y2="58" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
+              {/* Connector Tier 2 -> 3 */}
+              <line x1="280" y1="84" x2="280" y2="60" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
 
-              <rect x="155" y="14" width="145" height="44" rx="22" fill="var(--qi-solid)" />
-              <text x="227" y="34" textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--qi-solid-ink)">Theorem 定理</text>
-              <text x="227" y="48" textAnchor="middle" fontSize="9.5" fill="var(--qi-solid-ink)" fillOpacity="0.78">核心重磅真命题</text>
+              {/* Tier 3: Theorem + Corollary + Conjecture */}
+              <rect x="190" y="14" width="180" height="46" rx="23" fill="var(--qi-solid)" />
+              <text x="280" y="34" textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--qi-solid-ink)">Theorem（定理）</text>
+              <text x="280" y="50" textAnchor="middle" fontSize="9.8" fill="var(--qi-solid-ink)" fillOpacity="0.78">经过严格证明的核心重要结论</text>
 
-              <line x1="300" y1="36" x2="338" y2="36" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
-              <rect x="338" y="15" width="162" height="42" rx="10" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
-              <text x="419" y="33" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">Corollary 推论</text>
-              <text x="419" y="47" textAnchor="middle" fontSize="9.5" fill="var(--qi-muted)">顺手一步推出来的副产品</text>
+              <line x1="370" y1="37" x2="404" y2="37" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
+              <rect x="404" y="15" width="136" height="44" rx="10" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="472" y="34" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">Corollary（推论）</text>
+              <text x="472" y="49" textAnchor="middle" fontSize="9.5" fill="var(--qi-muted)">由定理直接推出的副结论</text>
 
-              <rect x="20" y="15" width="115" height="42" rx="10" fill="transparent" stroke="var(--qi-ink-4)" strokeDasharray="4 3" />
-              <text x="77" y="33" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--qi-muted)">Conjecture 猜想</text>
-              <text x="77" y="47" textAnchor="middle" fontSize="9.5" fill="var(--qi-muted)">还没证出来(哥德巴赫)</text>
+              <rect x="24" y="15" width="136" height="44" rx="10" fill="transparent" stroke="var(--qi-ink-4)" strokeDasharray="4 3" />
+              <text x="92" y="34" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--qi-muted)">Conjecture（猜想）</text>
+              <text x="92" y="49" textAnchor="middle" fontSize="9.5" fill="var(--qi-muted)">尚未被证明的推测陈述</text>
             </svg>
-            <p className="mt-2 text-center font-mono text-[11px] text-muted-foreground">
-              课件实例：Theorem「自然数 ℕ 无上界」→ 顺手一步得到 Corollary「整数 ℤ 也无上界」
+            <p className="mt-2.5 text-center text-small text-muted-foreground">
+              课件示例：由 Theorem「自然数集 <M>{String.raw`\mathbb{N}`}</M> 无上界」，一步即可推出 Corollary「整数集 <M>{String.raw`\mathbb{Z}`}</M> 也无上界」。
             </p>
           </div>
         </div>
+      </BlogSection>
 
-        <MicroQuiz
-          id="ch1-q-vocab"
-          tag="10 秒小测"
-          question="在论文里，教授先证明了一个专门用来帮后面主定理（Theorem）铺路的小结论，它通常被标成什么？"
-          options={[
-            {
-              id: 'lemma',
-              label: 'Lemma（引理）',
-              correct: true,
-              feedback: '答对了！Lemma 就是垫脚石——先用它打好前哨，再一举拿下核心 Theorem。',
-            },
-            {
-              id: 'corollary',
-              label: 'Corollary（推论）',
-              feedback: '反啦！Corollary 是大定理证完之后「顺手白捡」的副产品，不是提前铺路的垫脚石。',
-            },
-            {
-              id: 'conjecture',
-              label: 'Conjecture（猜想）',
-              feedback: 'Conjecture 是还没人证出来的猜测（比如哥德巴赫猜想），不能直接拿来当已知垫脚石用！',
-            },
-          ]}
-        />
+      {/* 02 */}
+      <BlogSection
+        id="ch1-logic"
+        num="02"
+        title="条件命题与逻辑等价（真值表）"
+        bridge="在学习具体证明方法之前，必须先厘清条件命题 p ⇒ q 的真假判定，以及为什么某些命题变形可以合法替代原命题。"
+      >
+        <ConceptCard
+          term="条件命题的四种形式"
+          english="Conditional Statements"
+          example={
+            <>
+              以「若一个整数能被 4 整除（<M>p</M>），则它是偶数（<M>q</M>）」为例：
+              <br />
+              • <strong>逆否命题</strong>「若不是偶数，则不能被 4 整除」为<strong>真</strong>（与原命题等价）；
+              <br />
+              • <strong>逆命题</strong>「若是偶数，则能被 4 整除」为<strong>假</strong>（反例：6 是偶数但不能被 4 整除）。
+            </>
+          }
+        >
+          <p>
+            对于给定的原命题 <M>{String.raw`p \implies q`}</M>（读作“若 <M>p</M> 则 <M>q</M>”），共有三种常见变形：
+          </p>
+          <ul className="qi-arrow-list">
+            <li>
+              <strong>逆否命题（Contrapositive）：</strong><M>{String.raw`\sim q \implies \sim p`}</M>（先各自取反，再交换方向）——<strong>与原命题完全逻辑等价</strong>。
+            </li>
+            <li>
+              <strong>逆命题（Converse）：</strong><M>{String.raw`q \implies p`}</M>（只交换方向，不取反）——<strong>与原命题不等价</strong>。
+            </li>
+            <li>
+              <strong>否命题（Inverse）：</strong><M>{String.raw`\sim p \implies \sim q`}</M>（只取反，不交换方向）——<strong>与原命题不等价</strong>（它等价于逆命题）。
+            </li>
+          </ul>
+          <p>
+            特别注意真值规则：条件命题 <M>{String.raw`p \implies q`}</M> <strong>仅在「前提 <M>p</M> 为真且结论 <M>q</M> 为假」时为假</strong>；只要前提 <M>p</M> 为假，无论 <M>q</M> 真假，该蕴含承诺都没有被违背，因此整体记为真。
+          </p>
+        </ConceptCard>
+
+        <LogicTruthTableDemo />
       </BlogSection>
 
       {/* 03 */}
-      <BlogSection id="ch1-map" num="03" title="5 大证明法 · 3 秒选招训练">
-        <Prose>
+      <BlogSection
+        id="ch1-direct"
+        num="03"
+        title="直接证明与分类穷举证明"
+        bridge="掌握基本定义与逻辑规则后，我们先学习最直观的两种正向证明方法：直接沿定义推导，以及在情况有限时分情况逐一验证。"
+      >
+        <ConceptCard
+          term="方法一：直接证明"
+          english="Direct Proof (p ⇒ q)"
+        >
           <p>
-            证明题卡壳，90% 不是不会算，而是<strong>起手选错了武器</strong>。先别背定义，直接上手玩 3 道选招实战，让肌肉记住每种题干的“触发暗号”：
+            <strong>适用场景：</strong>前提 <M>p</M> 可以直接翻译成明确的代数表达式（如奇数、偶数、整除性、正交等定义）。
           </p>
-        </Prose>
-
-        <ProofSelectorDemo />
-
-        <CompareDuo
-          leftLabel="看到这些暗号"
-          rightLabel="立刻掏出对应武器"
-          left={
-            <>
-              <p><strong>定义很直白</strong>（奇数 = 2k+1、正交 = 点积 0）</p>
-              <p><strong>余数 / 符号只有有限几种</strong>（模 2、模 3）</p>
-              <p><strong>前面复杂、后面干净</strong>（如 <M>n^2</M> 偶 ⇒ <M>n</M> 偶）</p>
-              <p><strong>出现「for all n ≥ 1」</strong>或求和公式</p>
-              <p><strong>否定 / 唯一 / 无理数</strong>（不存在、不是…）</p>
-            </>
-          }
-          right={
-            <>
-              <p><strong>1. Direct Proof 直接证明</strong>（<M>{String.raw`p \Rightarrow q`}</M>）</p>
-              <p><strong>2. Exhaustion 穷举分类</strong>（Case 1, 2, …, k）</p>
-              <p><strong>3. Contrapositive 逆否命题</strong>（<M>{String.raw`\sim q \Rightarrow \sim p`}</M>）</p>
-              <p><strong>4. Induction 数学归纳法</strong>（<M>{String.raw`P(1) \land P(k)\Rightarrow P(k+1)`}</M>）</p>
-              <p><strong>5. Contradiction 反证法</strong>（假设 <M>{String.raw`\sim p`}</M> 引爆矛盾）</p>
-            </>
-          }
-        />
-      </BlogSection>
-
-      {/* 04 */}
-      <BlogSection id="ch1-direct-cases" num="04" title="直接证明 & 穷举分类（含抓错小测）">
-        <CompareDuo
-          leftLabel="直接证明 · 一句话心法"
-          rightLabel="穷举分类 · 一句话心法"
-          left={
-            <p>
-              把英文词翻译成代数式（奇数 → <M>2k+1</M>），做两行中学展开，结论自己掉出来。
-            </p>
-          }
-          right={
-            <p>
-              把全体对象切成<strong>有限几块、不重不漏</strong>（例如除以 3 余 0 / +1 / −1），一块块逐个击破。
-            </p>
-          }
-        />
+          <p>
+            <strong>操作路径：</strong>假设前提 <M>p</M> 成立 → 套用相关数学定义展开成代数式 → 通过恒等变形推导至满足结论 <M>q</M> 的定义形式。
+          </p>
+        </ConceptCard>
 
         <ExerciseBox
           source="Lecture 1 Part 2 · P25 例题 1"
-          title="Direct Proof：证明两个奇数之和必为偶数"
+          title="直接证明：两个奇数之和必为偶数"
           prompt={
             <div>
               <strong>Example:</strong> Prove that the sum of two odd integers is even.
             </div>
           }
           thinking={
-            <p>
-              别举例子（3+5=8 证不了无穷多整数）。直接查奇数定义 <M>2k+1</M>，并且给两个奇数用<strong>不同字母</strong> <M>k_1, k_2</M>，相加提公因数 2 即完事。
-            </p>
-          }
-          solution={
             <>
               <p>
-                设 <M>n_1</M> 和 <M>n_2</M> 为任意两个奇数。由奇数定义，存在整数 <M>{String.raw`k_1, k_2 \in \mathbb{Z}`}</M> 使得：
+                先明确定义：整数 <M>n</M> 为奇数当且仅当存在整数 <M>k</M> 使得 <M>n = 2k + 1</M>；整数 <M>m</M> 为偶数当且仅当存在整数 <M>r</M> 使得 <M>m = 2r</M>。
               </p>
-              <MathBlock>{String.raw`n_1 = 2k_1 + 1, \qquad n_2 = 2k_2 + 1`}</MathBlock>
-              <p>将两式相加并提取公因数 2：</p>
-              <MathBlock>{String.raw`n_1 + n_2 = (2k_1 + 1) + (2k_2 + 1) = 2(k_1 + k_2 + 1)`}</MathBlock>
               <p>
-                因为 <M>k_1, k_2</M> 是整数，所以 <M>{String.raw`m = k_1 + k_2 + 1 \in \mathbb{Z}`}</M> 也是整数，因此 <M>n_1 + n_2 = 2m</M> 必为偶数。证毕（<M>{String.raw`\square`}</M>）。
+                <strong>关键细节：</strong>题目涉及两个<strong>任意</strong>奇数，它们不一定相等，因此必须使用两个独立的整数参数 <M>k_1, k_2</M>，绝不能都写成同一个 <M>2k + 1</M>。
               </p>
             </>
           }
+          solution={
+            <StepList
+              steps={[
+                {
+                  title: '按奇数定义设出两个一般奇数',
+                  body: (
+                    <>
+                      <p>设 <M>n_1, n_2</M> 为任意两个奇数。由奇数定义，存在整数 <M>{String.raw`k_1, k_2 \in \mathbb{Z}`}</M> 使得：</p>
+                      <MathBlock>{String.raw`n_1 = 2k_1 + 1, \qquad n_2 = 2k_2 + 1`}</MathBlock>
+                    </>
+                  ),
+                },
+                {
+                  title: '相加并整理为偶数的标准形式 2m',
+                  body: (
+                    <>
+                      <MathBlock>{String.raw`n_1 + n_2 = (2k_1 + 1) + (2k_2 + 1) = 2k_1 + 2k_2 + 2 = 2(k_1 + k_2 + 1)`}</MathBlock>
+                      <p>
+                        由于整数对加法封闭，<M>{String.raw`m = k_1 + k_2 + 1`}</M> 仍为整数，故 <M>n_1 + n_2 = 2m</M> 满足偶数定义。证毕（<M>{String.raw`\square`}</M>）。
+                      </p>
+                    </>
+                  ),
+                },
+              ]}
+            />
+          }
         />
 
-        <MicroQuiz
-          id="ch1-q-two-odds"
-          tag="3 秒抓错"
-          question="同学小明做上面这道题时，开头写：「设两个奇数为 n₁ = 2k + 1 和 n₂ = 2k + 1，所以 n₁ + n₂ = 4k + 2 = 2(2k+1)。」为什么会被扣分？"
-          options={[
-            {
-              id: 'same-k',
-              label: '用了同一个字母 k，相当于偷偷限定了两个奇数必须相等',
-              correct: true,
-              feedback: '火眼金睛！用同一个 k 只证明了「一个奇数加它自己」，漏掉了 3+7 这种不等的情况；必须拆成 k₁ 和 k₂。',
-            },
-            {
-              id: 'wrong-odd',
-              label: '奇数应该写成 2k − 1，不能写成 2k + 1',
-              feedback: '2k+1 和 2k−1 都是合法奇数定义，真正的漏洞出在两个奇数共用了同一个 k。',
-            },
-            {
-              id: 'not-even',
-              label: '4k + 2 不一定是偶数',
-              feedback: '4k+2 = 2(2k+1) 确实是偶数，问题在于它只覆盖了 n₁ = n₂ 这一种特例！',
-            },
-          ]}
-        />
+        <ConceptCard
+          term="方法二：分类穷举证明"
+          english="Proof by Exhaustion / Cases"
+        >
+          <p>
+            <strong>适用场景：</strong>无法用一条统一式子一步证明，但所有研究对象可以被拆分成<strong>有限种情况</strong>（例如按奇偶性分为 2 类，或按除以 3 的余数分为 3 类）。
+          </p>
+          <p>
+            <strong>核心要求：</strong>分类必须做到<strong>完备（覆盖 100% 对象，不漏掉任何可能）</strong>，随后对每一类分别使用直接证明。
+          </p>
+        </ConceptCard>
 
         <ExerciseBox
           source="Lecture 1 Part 2 · P27 例题 2"
-          title="Proof by Exhaustion：完全立方数除以 9 的余数规律"
+          title="分类证明：完全立方数除以 9 的余数规律"
           prompt={
             <div>
               <strong>Example:</strong> Prove that if an integer is a perfect cube (<M>n^3</M>), then it must be either a multiple of 9, 1 more than a multiple of 9, or 1 less than a multiple of 9.
             </div>
           }
           thinking={
-            <p>
-              目标出现「9 的倍数」+「立方 <M>n^3</M>」，立刻想到 <M>{String.raw`3^3 = 27`}</M> 是 9 的倍数！按除以 3 的余数把全部整数切成 <M>3p,\; 3p+1,\; 3p-1</M> 三类，分别立方提 9 即可。
-            </p>
+            <>
+              <p>
+                目标与「9 的倍数」有关，而 <M>{String.raw`3^3 = 27 = 9 \times 3`}</M> 天然包含因数 9。因此将任意整数 <M>n</M> 按<strong>除以 3 的余数</strong>分类是最自然的选择。
+              </p>
+              <p>
+                任何整数除以 3 的余数只能是 0、1 或 2。其中「余 2」即 <M>3q + 2 = 3(q+1) - 1</M>，改写为 <M>3p - 1</M> 可以让展开式与 <M>3p + 1</M> 对称，计算更简洁。展开时用到完全立方公式 <M>{String.raw`(a \pm b)^3 = a^3 \pm 3a^2b + 3ab^2 \pm b^3`}</M>。
+              </p>
+            </>
           }
           solution={
-            <>
-              <p>任意整数 <M>{String.raw`n \in \mathbb{Z}`}</M> 按模 3 必然落入以下 3 种互不相交的情况之一（<M>{String.raw`p \in \mathbb{Z}`}</M>）：</p>
-              <MathBlock>{String.raw`\begin{aligned}
-\text{Case 1: } n = 3p &\implies n^3 = 27p^3 = 9(3p^3) && \text{（9 的倍数）} \\
-\text{Case 2: } n = 3p + 1 &\implies n^3 = 27p^3 + 27p^2 + 9p + 1 = 9(3p^3 + 3p^2 + p) + 1 && \text{（比 9 的倍数多 1）} \\
-\text{Case 3: } n = 3p - 1 &\implies n^3 = 27p^3 - 27p^2 + 9p - 1 = 9(3p^3 - 3p^2 + p) - 1 && \text{（比 9 的倍数少 1）}
+            <StepList
+              steps={[
+                {
+                  title: '将全体整数完备地划分为 3 类',
+                  body: (
+                    <p>
+                      任意整数 <M>{String.raw`n \in \mathbb{Z}`}</M> 必然可以写成以下三种形式之一（其中 <M>{String.raw`p \in \mathbb{Z}`}</M>）：<M>n = 3p</M>、<M>n = 3p + 1</M> 或 <M>n = 3p - 1</M>。
+                    </p>
+                  ),
+                },
+                {
+                  title: '逐类展开立方并提取公因数 9',
+                  body: (
+                    <>
+                      <MathBlock>{String.raw`\begin{aligned}
+\text{Case 1: } n = 3p &\implies n^3 = (3p)^3 = 27p^3 = 9(3p^3) \\
+\text{Case 2: } n = 3p + 1 &\implies n^3 = 27p^3 + 27p^2 + 9p + 1 = 9(3p^3 + 3p^2 + p) + 1 \\
+\text{Case 3: } n = 3p - 1 &\implies n^3 = 27p^3 - 27p^2 + 9p - 1 = 9(3p^3 - 3p^2 + p) - 1
 \end{aligned}`}</MathBlock>
-              <p>三种情况覆盖所有整数且各自成立，原命题得证（<M>{String.raw`\square`}</M>）。</p>
-            </>
+                      <p>
+                        括号内的 <M>3p^3</M>、<M>3p^3+3p^2+p</M> 与 <M>3p^3-3p^2+p</M> 均为整数，因此三种情况依次对应「9 的倍数」「比 9 的倍数多 1」「比 9 的倍数少 1」。所有可能均已穷尽，命题得证（<M>{String.raw`\square`}</M>）。
+                      </p>
+                    </>
+                  ),
+                },
+              ]}
+            />
           }
         />
       </BlogSection>
 
-      {/* 05 */}
-      <BlogSection id="ch1-contra" num="05" title="逆否命题：换个方向一秒破局">
-        <CompareDuo
-          leftLabel="正面硬刚（死胡同）"
-          rightLabel="调头证逆否（1 秒破局）"
-          left={
-            <p>
-              已知 <M>n^2 = 2k</M> → 开根号得到 <M>{String.raw`n = \sqrt{2k}`}</M>……根本看不出 <M>n</M> 是奇是偶，卡死！
-            </p>
-          }
-          right={
-            <p>
-              改证<strong>「若 <M>n</M> 是奇数，则 <M>n^2</M> 是奇数」</strong>：令 <M>n = 2k+1</M>，平方展开立刻出结果！
-            </p>
-          }
-        />
-
-        <Prose>
+      {/* 04 */}
+      <BlogSection
+        id="ch1-contra"
+        num="04"
+        title="逆否命题证明"
+        bridge="当直接从前提 p 出发会遇到开方、除法等难以展开的阻碍时，可以调用第 02 节建立的逻辑等价性，转而证明逆否命题。"
+      >
+        <ConceptCard
+          term="方法三：逆否命题证明"
+          english="Proof by Contrapositive (∼q ⇒ ∼p)"
+        >
           <p>
-            为什么可以光明正大地把 <M>{String.raw`p \Rightarrow q`}</M> 换成 <M>{String.raw`\sim q \Rightarrow \sim p`}</M>，却绝不能换成逆命题 <M>{String.raw`q \Rightarrow p`}</M>？切换下面标签，看 4 行真值表一目了然：
+            <strong>理论依据：</strong>由第 02 节真值表可知，<M>{String.raw`(p \implies q) \iff (\sim q \implies \sim p)`}</M>。证明后者就等价于证明了原命题。
           </p>
-        </Prose>
-
-        <LogicTruthTableDemo />
+          <p>
+            <strong>典型信号：</strong>前提 <M>p</M> 是高次式或复杂组合（如 <M>n^2</M> 是偶数），而结论 <M>q</M> 结构非常简单（如 <M>n</M> 是偶数）。若正面从 <M>n^2 = 2k</M> 开根号会得到 <M>{String.raw`n = \sqrt{2k}`}</M>，无法判断奇偶性；改从 <M>{String.raw`\sim q`}</M>（<M>n</M> 为奇数）出发则可直接平方展开。
+          </p>
+        </ConceptCard>
 
         <ExerciseBox
           source="Lecture 1 Part 2 · P31 例题 3"
-          title="Proof by Contrapositive：若 n² 为偶数，则 n 为偶数"
+          title="逆否证明：若整数 n² 为偶数，则 n 为偶数"
           prompt={
             <div>
               <strong>Example:</strong> Let <M>n</M> be an integer. Prove that if <M>n^2</M> is even, then <M>n</M> is even.
@@ -387,52 +373,74 @@ export function Chapter1Blog() {
           }
           thinking={
             <p>
-              记住口诀：<strong>“原命题难算，就双双取反再掉头”</strong>。把「<M>n^2</M> 偶 ⇒ <M>n</M> 偶」翻成「<M>n</M> 奇 ⇒ <M>n^2</M> 奇」，代数展开只有 1 行。
+              记 <M>p</M> 为「<M>n^2</M> 是偶数」，<M>q</M> 为「<M>n</M> 是偶数」。整数非偶即奇，因此逆否命题 <M>{String.raw`\sim q \implies \sim p`}</M> 为：「若 <M>n</M> 是奇数，则 <M>n^2</M> 是奇数」。
             </p>
           }
           solution={
-            <>
-              <p>我们证明其等价的逆否命题：若 <M>n</M> 为奇数，则 <M>n^2</M> 为奇数。</p>
-              <p>设 <M>n</M> 为奇数，则存在整数 <M>{String.raw`k \in \mathbb{Z}`}</M> 使得 <M>n = 2k + 1</M>。两边平方：</p>
-              <MathBlock>{String.raw`n^2 = (2k + 1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1`}</MathBlock>
-              <p>
-                因为 <M>{String.raw`2k^2 + 2k \in \mathbb{Z}`}</M>，故 <M>n^2</M> 为奇数。
-                逆否命题成立，从而原命题「若 <M>n^2</M> 为偶数，则 <M>n</M> 为偶数」必成立（<M>{String.raw`\square`}</M>）。
-              </p>
-            </>
+            <StepList
+              steps={[
+                {
+                  title: '写出等价的逆否命题并设出前提',
+                  body: (
+                    <p>
+                      转证其等价逆否命题：若 <M>n</M> 为奇数，则 <M>n^2</M> 为奇数。设 <M>n</M> 为奇数，则存在整数 <M>{String.raw`k \in \mathbb{Z}`}</M> 使得 <M>n = 2k + 1</M>。
+                    </p>
+                  ),
+                },
+                {
+                  title: '两边平方并化为奇数标准形式 2m + 1',
+                  body: (
+                    <>
+                      <MathBlock>{String.raw`n^2 = (2k + 1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1`}</MathBlock>
+                      <p>
+                        因为 <M>{String.raw`2k^2 + 2k \in \mathbb{Z}`}</M>，所以 <M>n^2</M> 为奇数。逆否命题成立，故原命题成立（<M>{String.raw`\square`}</M>）。
+                      </p>
+                    </>
+                  ),
+                },
+              ]}
+            />
           }
           checkAndTemplate={
             <p>
-              <strong>重要伏笔：</strong>等下第 7 节证明 <M>{String.raw`\sqrt{2}`}</M> 是无理数时，会连续调用这个结论<strong>两次</strong>！
+              <strong>与后续章节的联系：</strong>本例题结论将在第 06 节「证明 <M>{String.raw`\sqrt{2}`}</M> 是无理数」中作为已知引理被连续调用两次。
             </p>
           }
         />
       </BlogSection>
 
-      {/* 06 */}
-      <BlogSection id="ch1-induction" num="06" title="数学归纳法：推倒无穷多米诺">
-        <StoryHook
-          label="多米诺直觉"
-          title="怎么只做两件事，就保证一亿张骨牌全部倒下？"
-          scene={
-            <>
-              <strong>① 奠基步（Base Case）：</strong>亲手推倒第 1 张（验 <M>n=1</M>）。
-              <br />
-              <strong>② 归纳步（Inductive Step）：</strong>保证“只要第 <M>k</M> 张倒了，它就必然撞倒第 <M>k+1</M> 张”（把 <M>P(k)</M> 当已知，推出 <M>P(k+1)</M>）。
-            </>
-          }
-          takeaway={
-            <>
-              拖动下面滑块看几何真相：每加下一个奇数 <M>2n-1</M>，恰好是在正方形外面贴了一圈严丝合缝的 <strong>L 形砖块</strong>！
-            </>
-          }
-        />
+      {/* 05 */}
+      <BlogSection
+        id="ch1-induction"
+        num="05"
+        title="数学归纳法"
+        bridge="前三种方法处理固定个数的对象；当需要一次性证明对所有正整数 n ≥ 1（无穷多种情形）都成立的等式或不等式时，就需要引入数学归纳法。"
+      >
+        <ConceptCard
+          term="方法四：数学归纳法"
+          english="Proof by Mathematical Induction"
+        >
+          <p>
+            要证明与正整数 <M>n</M> 有关的命题 <M>P(n)</M> 对一切 <M>{String.raw`n \ge 1`}</M> 成立，只需完成两个步骤：
+          </p>
+          <ol className="flex flex-col gap-1.5 pl-5 list-decimal">
+            <li>
+              <strong>奠基步（Base Case）：</strong>直接验证起始值 <M>n = 1</M> 时 <M>P(1)</M> 成立。
+            </li>
+            <li>
+              <strong>归纳步（Inductive Step）：</strong>假设对某个正整数 <M>k \ge 1</M>，<M>P(k)</M> 成立（称为<strong>归纳假设 Inductive Hypothesis</strong>），在此假设下严格推出 <M>P(k+1)</M> 也成立。
+            </li>
+          </ol>
+          <p>
+            <strong>为什么这不是循环论证？</strong>归纳步并没有声称「结论对所有 <M>n</M> 成立」，它证明的是一个条件蕴含关系 <M>{String.raw`P(k) \implies P(k+1)`}</M>。配合起点 <M>P(1)</M>，便自动串联起 <M>{String.raw`P(1) \Rightarrow P(2) \Rightarrow P(3) \Rightarrow \cdots`}</M> 直至无穷。
+          </p>
+        </ConceptCard>
 
         <InductionTileDemo />
 
         <ExerciseBox
           source="Lecture 1 Part 2 · P33 例题 4"
-          title="Proof by Induction：前 n 个正奇数之和等于 n²"
+          title="数学归纳法：前 n 个正奇数之和等于 n²"
           prompt={
             <div>
               <strong>Example:</strong> Prove that for all integers <M>{String.raw`n \ge 1`}</M>,
@@ -441,130 +449,74 @@ export function Chapter1Blog() {
           }
           thinking={
             <p>
-              套路固定死：写到 <M>n = k+1</M> 的左式时，<strong>把前 <M>k</M> 项整体打包，直接替换成归纳假设 <M>k^2</M></strong>，再加上最后一项 <M>2(k+1)-1 = 2k+1</M>，自动凑成 <M>(k+1)^2</M>！
+              归纳法计算的核心技巧是：写出 <M>n = k + 1</M> 的左式后，将前 <M>k</M> 项打包整体替换为归纳假设 <M>k^2</M>，再将第 <M>k+1</M> 项 <M>2(k+1)-1 = 2k+1</M> 并入，因式分解即可得到目标右式 <M>(k+1)^2</M>。
             </p>
           }
           solution={
-            <>
-              <p>记命题 <M>P(n)</M> 为 <M>{String.raw`1 + 3 + \cdots + (2n-1) = n^2`}</M>。</p>
-              <p>
-                <strong>(a) Base case (<M>n = 1</M>)：</strong>左边 <M>= 1</M>，右边 <M>= 1^2 = 1</M>，左边 = 右边，故 <M>P(1)</M> 成立。
-              </p>
-              <p>
-                <strong>(b) Inductive step：</strong>假设对某个整数 <M>{String.raw`k \ge 1`}</M>，<M>P(k)</M> 成立，即：
-              </p>
-              <MathBlock>{String.raw`1 + 3 + 5 + \cdots + (2k - 1) = k^2 \quad \text{(Inductive Hypothesis)}`}</MathBlock>
-              <p>现在考察 <M>n = k + 1</M> 时的左式，并代入归纳假设：</p>
-              <MathBlock>{String.raw`\begin{aligned}
-\underbrace{1 + 3 + \cdots + (2k - 1)}_{=\, k^2 \text{（由归纳假设）}} + \bigl(2(k+1) - 1\bigr) &= k^2 + (2k + 1) \\
+            <StepList
+              steps={[
+                {
+                  title: '奠基步（Base Case）：验证 n = 1',
+                  body: (
+                    <p>
+                      当 <M>n = 1</M> 时，左式 <M>= 2(1) - 1 = 1</M>，右式 <M>= 1^2 = 1</M>，左右相等，故 <M>P(1)</M> 成立。
+                    </p>
+                  ),
+                },
+                {
+                  title: '写出归纳假设（Inductive Hypothesis）',
+                  body: (
+                    <>
+                      <p>假设对某个正整数 <M>{String.raw`k \ge 1`}</M>，命题 <M>P(k)</M> 成立，即：</p>
+                      <MathBlock>{String.raw`1 + 3 + 5 + \cdots + (2k - 1) = k^2`}</MathBlock>
+                    </>
+                  ),
+                },
+                {
+                  title: '归纳步（Inductive Step）：推导 n = k + 1',
+                  body: (
+                    <>
+                      <p>
+                        当 <M>n = k + 1</M> 时，左式最后一项为 <M>2(k+1) - 1 = 2k + 1</M>。将前 <M>k</M> 项替换为归纳假设 <M>k^2</M>：
+                      </p>
+                      <MathBlock>{String.raw`\begin{aligned}
+\underbrace{1 + 3 + \cdots + (2k - 1)}_{=\, k^2 \text{（代入归纳假设）}} + \bigl(2(k+1) - 1\bigr) &= k^2 + (2k + 1) \\
 &= (k + 1)^2
 \end{aligned}`}</MathBlock>
-              <p>
-                因此 <M>P(k+1)</M> 成立。由数学归纳法原理，对所有 <M>{String.raw`n \ge 1`}</M>，原等式恒成立（<M>{String.raw`\square`}</M>）。
-              </p>
-            </>
+                      <p>
+                        这恰好等于 <M>n = k + 1</M> 时的右式，故 <M>P(k+1)</M> 成立。由数学归纳法原理，原等式对所有 <M>{String.raw`n \ge 1`}</M> 恒成立（<M>{String.raw`\square`}</M>）。
+                      </p>
+                    </>
+                  ),
+                },
+              ]}
+            />
           }
         />
       </BlogSection>
 
-      {/* 07 */}
-      <BlogSection id="ch1-contradiction" num="07" title="反证法：侦探式拆解 √2 无理数">
-        <StoryHook
-          label="侦探破案法"
-          title="正面证「他不是凶手」很难？那就先假装「他就是凶手」！"
-          scene={
-            <>
-              沿着“他就是凶手”往下推，一旦推出“案发时他同时出现在北京和上海”这种<strong>自相矛盾</strong>，就反过来证明假设必错——这就是反证法（Proof by Contradiction）。
-            </>
-          }
-          takeaway={
-            <>
-              点击下面 4 步，看我们如何设下「最简分数」的伏笔，再亲手把 <M>{String.raw`\sqrt{2}`}</M> 是有理数的假设引爆！
-            </>
-          }
-        />
-
-        <StepWalkthrough
-          title="分步透视 · 为什么 √2 不可能是分数？(4 步逻辑链)"
-          steps={[
-            {
-              label: '埋伏笔：反设 + 约成最简',
-              content: (
-                <>
-                  <p>
-                    故意假设 <M>{String.raw`\sqrt{2}`}</M> 是<strong>有理数</strong>，写成最简分数 <M>{String.raw`\sqrt{2} = \frac{a}{b}`}</M>（<M>{String.raw`a, b \in \mathbb{Z},\; b \ne 0`}</M>），且 <strong><M>a, b</M> 互质（<M>{String.raw`\gcd(a,b)=1`}</M>，不能再约分）</strong>。
-                  </p>
-                  <p>记住「互质」这个地雷——第 4 步就要引爆它！</p>
-                </>
-              ),
-            },
-            {
-              label: '两边平方，揪出 a 是偶数',
-              content: (
-                <>
-                  <p>把 <M>{String.raw`\sqrt{2} = \frac{a}{b}`}</M> 两边平方并去分母：</p>
-                  <MathBlock>{String.raw`2 = \frac{a^2}{b^2} \implies a^2 = 2b^2`}</MathBlock>
-                  <p>
-                    <M>a^2</M> 是偶数 → 调用第 5 节逆否结论，立刻得 <strong><M>a</M> 必为偶数</strong>，记为 <M>a = 2k</M>。
-                  </p>
-                </>
-              ),
-            },
-            {
-              label: '代回去，揪出 b 也是偶数',
-              content: (
-                <>
-                  <p>把 <M>a = 2k</M> 代回 <M>a^2 = 2b^2</M>：</p>
-                  <MathBlock>{String.raw`(2k)^2 = 2b^2 \implies 4k^2 = 2b^2 \implies b^2 = 2k^2`}</MathBlock>
-                  <p>
-                    <M>b^2</M> 也是偶数 → 再调用一次第 5 节结论，得 <strong><M>b</M> 也必为偶数</strong>！
-                  </p>
-                </>
-              ),
-            },
-            {
-              label: '引爆矛盾，收网得证',
-              content: (
-                <>
-                  <p>
-                    <M>a</M> 和 <M>b</M> 都是偶数 ⇒ 它们至少有公因数 2，与第 1 步「<M>{String.raw`\gcd(a,b)=1`}</M>（已约到最简）」<strong>彻底矛盾！</strong>
-                  </p>
-                  <p>
-                    因此假设崩塌，<strong><M>{String.raw`\sqrt{2}`}</M> 必为无理数</strong>（<M>{String.raw`\square`}</M>）。
-                  </p>
-                </>
-              ),
-            },
-          ]}
-        />
-
-        <MicroQuiz
-          id="ch1-q-coprime"
-          tag="找漏洞挑战"
-          question="写 √2 无理数的英文证明时，如果漏掉了哪一句话，就算算出「a 和 b 都是偶数」也根本推不出矛盾？"
-          options={[
-            {
-              id: 'missing-gcd',
-              label: '漏写了「a/b 是最简分数 / gcd(a, b) = 1（in lowest terms）」',
-              correct: true,
-              feedback: '一针见血！普通分数（比如 4/6）的分子分母本来就可以都是偶数，只有提前约到最简 gcd(a,b)=1，两个偶数才构成致命矛盾！',
-            },
-            {
-              id: 'missing-pos',
-              label: '漏写了「a 和 b 都是正数」',
-              feedback: '正负号不影响奇偶性矛盾，真正用来引爆矛盾的是「互质 / in lowest terms」。',
-            },
-            {
-              id: 'missing-square',
-              label: '漏写了「√2 大于 1」',
-              feedback: '大小范围在这步证明里根本没用到，核心伏笔是「最简分数 gcd(a, b) = 1」。',
-            },
-          ]}
-        />
+      {/* 06 */}
+      <BlogSection
+        id="ch1-contradiction"
+        num="06"
+        title="反证法与 √2 无理数证明"
+        bridge="最后一种方法是反证法，专用于证明「不存在」「无理数」「唯一性」等难以正面构造的否定性结论。"
+      >
+        <ConceptCard
+          term="方法五：反证法"
+          english="Proof by Contradiction"
+        >
+          <p>
+            <strong>逻辑结构：</strong>要证明命题 <M>p</M> 为真，先暂时假设其否定 <M>{String.raw`\sim p`}</M> 成立，并结合已知定义与定理进行严格推导。如果推出一个逻辑矛盾（同时出现某个陈述 <M>R</M> 及其否定 <M>{String.raw`\sim R`}</M>），说明假设 <M>{String.raw`\sim p`}</M> 不可能成立，从而原命题 <M>p</M> 必为真。
+          </p>
+          <p>
+            <strong>本题前置定义（有理数与互质）：</strong>一个实数称为有理数，当且仅当它能写成两个整数之比 <M>a/b</M>（<M>b \ne 0</M>）。通过把分子分母同时除以最大公因数，<strong>任何有理数都可以写成最简分数形式</strong>，即满足 <M>{String.raw`\gcd(a, b) = 1`}</M>（<M>a, b</M> 互质，不再含有大于 1 的公因数）。
+          </p>
+        </ConceptCard>
 
         <ExerciseBox
           source="Lecture 1 Part 2 · P34 例题 5"
-          title="Proof by Contradiction：证明 √2 是无理数（英文规范答卷版）"
+          title="反证法：证明 √2 是无理数（含英文标准答卷）"
           prompt={
             <div>
               <strong>Example:</strong> Prove that <M>{String.raw`\sqrt{2}`}</M> is an irrational number.
@@ -572,23 +524,152 @@ export function Chapter1Blog() {
           }
           thinking={
             <p>
-              下面这段英文直接照抄逻辑骨架：<strong>反设 + <code>gcd(a, b) = 1</code> → 证 <code>a</code> 偶 → 代回证 <code>b</code> 偶 → 引爆矛盾</strong>。
+              直接证明一个数「不能写成任何分数」无从下手，因此改用反证法：假设 <M>{String.raw`\sqrt{2} = a/b`}</M> 且已约分为最简分数（<M>{String.raw`\gcd(a,b)=1`}</M>），随后连续两次利用第 04 节的结论「若平方为偶，则原数为偶」，推出 <M>a, b</M> 均为偶数，与互质前提直接矛盾。
             </p>
           }
           solution={
-            <div className="rounded-xl bg-(--qi-wash) p-4 font-mono text-[13px] leading-relaxed text-foreground">
-              <p><strong>Proof.</strong> Suppose for the sake of contradiction that √2 is rational. Then there exist integers a, b (b ≠ 0) with gcd(a, b) = 1 (in lowest terms) such that √2 = a/b.</p>
-              <p className="mt-2">Squaring both sides gives a² = 2b², so a² is even. By the contrapositive result proved earlier, a must be even; hence a = 2k for some integer k.</p>
-              <p className="mt-2">Substituting a = 2k yields 4k² = 2b², so b² = 2k², which implies b² is even and therefore b is also even.</p>
-              <p className="mt-2">Thus both a and b share a common factor of 2, contradicting gcd(a, b) = 1. Therefore, √2 is irrational. ∎</p>
-            </div>
+            <>
+              <StepList
+                steps={[
+                  {
+                    title: '反设 √2 为有理数，并写成最简分数',
+                    body: (
+                      <p>
+                        假设 <M>{String.raw`\sqrt{2}`}</M> 是有理数，则存在整数 <M>{String.raw`a, b \in \mathbb{Z}`}</M>（<M>b \ne 0</M>），满足 <M>{String.raw`\gcd(a, b) = 1`}</M>（最简分数），使得 <M>{String.raw`\sqrt{2} = \frac{a}{b}`}</M>。
+                      </p>
+                    ),
+                  },
+                  {
+                    title: '两边平方，推出分子 a 为偶数',
+                    body: (
+                      <>
+                        <MathBlock>{String.raw`2 = \frac{a^2}{b^2} \implies a^2 = 2b^2`}</MathBlock>
+                        <p>
+                          因为 <M>b^2</M> 是整数，故 <M>a^2</M> 是偶数。调用第 04 节已证结论，得 <M>a</M> 必为偶数，于是可设 <M>a = 2k</M>（<M>{String.raw`k \in \mathbb{Z}`}</M>）。
+                        </p>
+                      </>
+                    ),
+                  },
+                  {
+                    title: '回代消元，推出分母 b 也是偶数',
+                    body: (
+                      <>
+                        <MathBlock>{String.raw`(2k)^2 = 2b^2 \implies 4k^2 = 2b^2 \implies b^2 = 2k^2`}</MathBlock>
+                        <p>
+                          同理，<M>b^2</M> 为偶数，再次调用第 04 节结论，得 <M>b</M> 也为偶数。
+                        </p>
+                      </>
+                    ),
+                  },
+                  {
+                    title: '指出矛盾并得出结论',
+                    body: (
+                      <p>
+                        <M>a</M> 与 <M>b</M> 同为偶数意味着它们共有公因数 2，与第 1 步「<M>{String.raw`\gcd(a, b) = 1`}</M>」矛盾。因此反设不成立，<M>{String.raw`\sqrt{2}`}</M> 必为无理数（<M>{String.raw`\square`}</M>）。
+                      </p>
+                    ),
+                  },
+                ]}
+              />
+
+              <div className="mt-2 rounded-xl bg-(--qi-wash) p-4 font-mono text-[12.5px] leading-relaxed text-foreground ring-1 ring-inset ring-border">
+                <div className="mb-1.5 font-sans text-xs font-semibold text-foreground">
+                  英文规范答卷参考
+                </div>
+                <p><strong>Proof.</strong> Suppose for the sake of contradiction that √2 is rational. Then there exist integers a, b (b ≠ 0) with gcd(a, b) = 1 (in lowest terms) such that √2 = a/b.</p>
+                <p className="mt-2">Squaring both sides yields a² = 2b², so a² is even. By the contrapositive lemma proved earlier, a must be even; hence a = 2k for some integer k.</p>
+                <p className="mt-2">Substituting a = 2k gives 4k² = 2b², so b² = 2k². Thus b² is even, which again implies that b is even.</p>
+                <p className="mt-2">Therefore, both a and b share a common factor of 2, contradicting gcd(a, b) = 1. Hence √2 is irrational. ∎</p>
+              </div>
+            </>
           }
+        />
+
+        <ConceptCheck
+          question="在证明 √2 是无理数的过程中，如果开头只写「设 √2 = a/b（a, b 为整数，b ≠ 0）」而漏写了「gcd(a, b) = 1（最简分数）」，推理会在哪一步失效？"
+          options={[
+            {
+              id: 'a',
+              label: '无法推出 a² = 2b²',
+              feedback: '两边平方与是否最简分数无关，a² = 2b² 依然成立；失效的是最后一步矛盾的建立。',
+            },
+            {
+              id: 'b',
+              label: '即使推出 a 与 b 都是偶数，也不构成任何矛盾',
+              correct: true,
+              feedback: '正确。普通分数（如 4/6）的分子分母本来就可以同为偶数；只有预先约成最简分数 gcd(a, b) = 1，推出公因数 2 才构成严格矛盾。',
+            },
+            {
+              id: 'c',
+              label: '无法使用「若 n² 为偶则 n 为偶」这一引理',
+              feedback: '该引理对任意整数都成立，不依赖互质条件；真正依赖互质条件的是最后一步矛盾判定。',
+            },
+          ]}
         />
       </BlogSection>
 
-      {/* 08 */}
-      <BlogSection id="ch1-cheatsheet" num="08" title="开卷考场 · 英文证明填空模板">
-        <BlogCallout kind="template" title="抄进开卷手册 P1：看到题型直接照句式填空">
+      {/* 07 */}
+      <BlogSection
+        id="ch1-guide"
+        num="07"
+        title="证明方法选型对照与英文写作规范"
+        bridge="将本章五种证明方法的推理路径并排对比，便于在作业与开卷考试中快速选定思路并套用标准英文结构。"
+      >
+        <div className="qi-blog-prose">
+          <div className="rounded-2xl bg-card p-5 shade-2">
+            <svg viewBox="0 0 560 218" className="h-auto w-full" role="img" aria-label="五大证明方法推理路径结构图">
+              {/* Row 1: Direct */}
+              <text x="16" y="28" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">1. 直接证明</text>
+              <rect x="128" y="12" width="70" height="24" rx="6" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="163" y="28" textAnchor="middle" fontSize="11" fontFamily="var(--qi-font-mono)" fill="var(--qi-ink)">前提 p</text>
+              <line x1="198" y1="24" x2="294" y2="24" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
+              <text x="246" y="19" textAnchor="middle" fontSize="9.5" fill="var(--qi-muted)">套定义展开</text>
+              <rect x="296" y="12" width="70" height="24" rx="6" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="331" y="28" textAnchor="middle" fontSize="11" fontFamily="var(--qi-font-mono)" fill="var(--qi-ink)">结论 q</text>
+              <text x="382" y="28" fontSize="10.5" fill="var(--qi-muted)">条件定义明确可直接展开</text>
+
+              {/* Row 2: Cases */}
+              <text x="16" y="70" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">2. 分类穷举</text>
+              <rect x="128" y="54" width="136" height="24" rx="6" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="196" y="70" textAnchor="middle" fontSize="10.5" fontFamily="var(--qi-font-mono)" fill="var(--qi-ink)">Case 1 ∪ Case 2 ∪ …</text>
+              <line x1="264" y1="66" x2="294" y2="66" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
+              <rect x="296" y="54" width="70" height="24" rx="6" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="331" y="70" textAnchor="middle" fontSize="11" fontFamily="var(--qi-font-mono)" fill="var(--qi-ink)">逐类得 q</text>
+              <text x="382" y="70" fontSize="10.5" fill="var(--qi-muted)">有限余数 / 正负情况划分</text>
+
+              {/* Row 3: Contrapositive */}
+              <text x="16" y="112" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">3. 逆否证明</text>
+              <rect x="128" y="96" width="70" height="24" rx="6" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="163" y="112" textAnchor="middle" fontSize="11" fontFamily="var(--qi-font-mono)" fill="var(--qi-ink)">假设 ∼q</text>
+              <line x1="198" y1="108" x2="294" y2="108" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
+              <text x="246" y="103" textAnchor="middle" fontSize="9.5" fill="var(--qi-muted)">反向更易算</text>
+              <rect x="296" y="96" width="70" height="24" rx="6" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="331" y="112" textAnchor="middle" fontSize="11" fontFamily="var(--qi-font-mono)" fill="var(--qi-ink)">推出 ∼p</text>
+              <text x="382" y="112" fontSize="10.5" fill="var(--qi-muted)">前提复杂而结论简洁</text>
+
+              {/* Row 4: Induction */}
+              <text x="16" y="154" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">4. 数学归纳</text>
+              <rect x="128" y="138" width="54" height="24" rx="6" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="155" y="154" textAnchor="middle" fontSize="11" fontFamily="var(--qi-font-mono)" fill="var(--qi-ink)">P(1)</text>
+              <line x1="182" y1="150" x2="210" y2="150" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
+              <rect x="212" y="138" width="154" height="24" rx="6" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="289" y="154" textAnchor="middle" fontSize="10.5" fontFamily="var(--qi-font-mono)" fill="var(--qi-ink)">P(k) ⇒ P(k+1)</text>
+              <text x="382" y="154" fontSize="10.5" fill="var(--qi-muted)">对一切整数 n ≥ 1 成立</text>
+
+              {/* Row 5: Contradiction */}
+              <text x="16" y="196" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">5. 反证法</text>
+              <rect x="128" y="180" width="70" height="24" rx="6" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="163" y="196" textAnchor="middle" fontSize="11" fontFamily="var(--qi-font-mono)" fill="var(--qi-ink)">反设 ∼p</text>
+              <line x1="198" y1="192" x2="294" y2="192" stroke="var(--qi-ink-4)" strokeWidth="1.2" />
+              <text x="246" y="187" textAnchor="middle" fontSize="9.5" fill="var(--qi-muted)">导出冲突</text>
+              <rect x="296" y="180" width="70" height="24" rx="6" fill="var(--qi-wash)" stroke="var(--qi-line-strong)" />
+              <text x="331" y="196" textAnchor="middle" fontSize="11" fontFamily="var(--qi-font-mono)" fill="var(--qi-ink)">R ∧ ∼R</text>
+              <text x="382" y="196" fontSize="10.5" fill="var(--qi-muted)">不存在 / 唯一性 / 无理数</text>
+            </svg>
+          </div>
+        </div>
+
+        <BlogCallout kind="template" title="英文证明标准句式（开卷参考）">
           <ul className="qi-arrow-list">
             <li>
               <strong>Direct Proof：</strong>
@@ -612,6 +693,23 @@ export function Chapter1Blog() {
             </li>
           </ul>
         </BlogCallout>
+
+        <CompareDuo
+          leftLabel="下一章衔接"
+          rightLabel="第 2 章核心目标"
+          left={
+            <p>
+              本章完成了数学语言与证明逻辑准备。从第 2 章开始，我们将正式进入本课程第一大模块——<strong>线性代数</strong>。
+            </p>
+          }
+          right={
+            <p>
+              建立域、向量空间、基变换、线性算子与特征值的完整框架，并完成 <strong>Assignment 1 的 Q1 与 Q4(1)</strong>（共 20 分）。
+            </p>
+          }
+        />
+
+        <ReferenceVideos codes={['D1_01', 'D1_02', 'D1_03', 'D1_04', 'D1_05', 'L1']} />
       </BlogSection>
     </BlogArticleShell>
   );

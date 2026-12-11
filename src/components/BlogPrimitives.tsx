@@ -4,20 +4,15 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Check,
   ChevronDown,
   CircleAlert,
   CircleCheck,
-  CircleHelp,
-  Compass,
   Info,
   RotateCw,
   Sliders,
   Sparkles,
   TriangleAlert,
-  Zap,
 } from '@/registry/qi/lib/icons';
-import { MathBlock } from '@/src/components/Math';
 import { cn } from '@/registry/qi/lib/cn';
 import {
   Accordion,
@@ -28,10 +23,10 @@ import {
 import { StatusBadge } from '@/registry/qi/ui/badge';
 import { Button } from '@/registry/qi/ui/button';
 import { ButtonGroup, ButtonGroupItem, ButtonGroupSeparator } from '@/registry/qi/ui/button-group';
-import { Panel } from '@/registry/qi/ui/panel';
 import { QI_SPRING } from '@/src/motion';
 import { useStudy, type RouteId } from '@/src/context/StudyContext';
 import { PdfChip, VideoChip } from '@/src/components/MediaPills';
+import { MathBlock } from '@/src/components/Math';
 
 export interface TocHeading {
   id: string;
@@ -39,48 +34,22 @@ export interface TocHeading {
   title: string;
 }
 
-interface ChapterQuestCtxValue {
-  register: (id: string) => void;
-  unregister: (id: string) => void;
-  markDone: (id: string) => void;
-  completedIds: ReadonlySet<string>;
-  total: number;
-}
-
-const ChapterQuestContext = React.createContext<ChapterQuestCtxValue | null>(null);
-
-/** Register an interactive checkpoint (MicroQuiz / mini-lab) with the chapter's calm progress bar */
-export function useChapterQuest(id: string) {
-  const ctx = React.useContext(ChapterQuestContext);
-  const register = ctx?.register;
-  const unregister = ctx?.unregister;
-  const markDoneCtx = ctx?.markDone;
-
-  React.useEffect(() => {
-    if (!register || !unregister) return;
-    register(id);
-    return () => unregister(id);
-  }, [id, register, unregister]);
-
-  const markDone = React.useCallback(() => {
-    markDoneCtx?.(id);
-  }, [id, markDoneCtx]);
-
-  const isDone = ctx?.completedIds.has(id) ?? false;
-  return { markDone, isDone };
+export interface RoadmapStep {
+  id: string;
+  num: string;
+  title: string;
+  role: string;
 }
 
 /**
- * Editorial Blog Article Shell combining:
- * - unvalley.me: 672px serene reading column + sticky left-margin backlink + trailing hairline H2s
- * - Maxime Heckel: breakout interactive playgrounds (920px) + floating scroll-progress TOC pill
- * - QìωíQ Design System: warm stone/obsidian surfaces, pure-local Kubai icons, Liquid Glass controls
+ * Editorial Blog Article Shell (original serene QìωíQ warm-stone / obsidian style)
  */
 export function BlogArticleShell({
   chapterBadge,
   title,
   subtitle,
   toc,
+  roadmap,
   sourcePdfs,
   prevChapter,
   nextChapter,
@@ -91,6 +60,8 @@ export function BlogArticleShell({
   title: string;
   subtitle: string;
   toc: TocHeading[];
+  masthead?: boolean;
+  roadmap?: RoadmapStep[];
   sourcePdfs?: { id: string; label: string }[];
   prevChapter?: { route: RouteId; label: string };
   nextChapter?: { route: RouteId; label: string };
@@ -100,40 +71,6 @@ export function BlogArticleShell({
   const [progress, setProgress] = React.useState(0);
   const [activeId, setActiveId] = React.useState<string>(toc[0]?.id ?? '');
   const [tocOpen, setTocOpen] = React.useState(false);
-  const [questIds, setQuestIds] = React.useState<string[]>([]);
-  const [completedQuestIds, setCompletedQuestIds] = React.useState<Set<string>>(() => new Set());
-
-  const registerQuest = React.useCallback((id: string) => {
-    setQuestIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-  }, []);
-
-  const unregisterQuest = React.useCallback((id: string) => {
-    setQuestIds((prev) => prev.filter((item) => item !== id));
-  }, []);
-
-  const markQuestDone = React.useCallback((id: string) => {
-    setCompletedQuestIds((prev) => {
-      if (prev.has(id)) return prev;
-      const next = new Set(prev);
-      next.add(id);
-      return next;
-    });
-  }, []);
-
-  const questCtxValue = React.useMemo<ChapterQuestCtxValue>(
-    () => ({
-      register: registerQuest,
-      unregister: unregisterQuest,
-      markDone: markQuestDone,
-      completedIds: completedQuestIds,
-      total: questIds.length,
-    }),
-    [registerQuest, unregisterQuest, markQuestDone, completedQuestIds, questIds.length],
-  );
-
-  const completedCount = questIds.filter((id) => completedQuestIds.has(id)).length;
-  const questRatio = questIds.length > 0 ? completedCount / questIds.length : 0;
-  const allQuestsDone = questIds.length > 0 && completedCount === questIds.length;
 
   React.useEffect(() => {
     const scrollHost = document.querySelector('[data-slot="sidebar-inset"]') ?? window;
@@ -180,8 +117,7 @@ export function BlogArticleShell({
   };
 
   return (
-    <ChapterQuestContext.Provider value={questCtxValue}>
-      <article className="relative flex w-full flex-col gap-10 pb-16">
+    <article className="relative flex w-full flex-col gap-10 pb-16">
       {/* Backlink */}
       <div className="qi-blog-prose flex items-center">
         <button
@@ -194,7 +130,7 @@ export function BlogArticleShell({
         </button>
       </div>
 
-      {/* Article Hero Header */}
+      {/* Article Hero Header (original serene open typography) */}
       <header className="qi-blog-prose flex flex-col gap-4 border-b border-border pb-8">
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge variant="accent" className="font-mono text-[11px]">
@@ -210,31 +146,31 @@ export function BlogArticleShell({
             ))}
           </div>
         )}
-        {questIds.length > 0 && (
-          <div className="mt-2 flex flex-wrap items-center gap-3 rounded-2xl bg-(--qi-wash) px-4 py-2.5 ring-1 ring-inset ring-border">
-            <div className="flex items-center gap-2 text-small font-medium text-foreground">
-              {allQuestsDone ? (
-                <CircleCheck className="size-4 text-(--qi-success)" aria-hidden="true" />
-              ) : (
-                <Zap className="size-4 text-muted-foreground" aria-hidden="true" />
-              )}
-              <span>{allQuestsDone ? '本章互动关卡已全部通关' : '本章互动关卡'}</span>
-            </div>
-            <div className="h-1.5 min-w-[120px] flex-1 overflow-hidden rounded-full bg-foreground/10">
-              <motion.div
-                className="h-full rounded-full"
-                initial={false}
-                animate={{
-                  width: `${Math.round(questRatio * 100)}%`,
-                  backgroundColor: allQuestsDone ? 'var(--qi-success)' : 'var(--qi-ink)',
-                }}
-                transition={QI_SPRING.snappy}
-              />
-            </div>
-            <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
-              {completedCount} / {questIds.length}
-            </span>
-          </div>
+        {roadmap && roadmap.length > 0 && (
+          <nav
+            aria-label="本章脉络"
+            className="mt-2 flex flex-wrap items-center gap-y-1.5 gap-x-2 text-small text-muted-foreground"
+          >
+            {roadmap.map((step, i) => (
+              <React.Fragment key={step.id}>
+                <button
+                  type="button"
+                  onClick={() => jumpTo(step.id)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-(--qi-wash) px-3 py-1 text-xs text-foreground ring-1 ring-inset ring-border transition-colors hover:bg-muted"
+                >
+                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                    {step.num}
+                  </span>
+                  <span className="font-medium">{step.title}</span>
+                </button>
+                {i < roadmap.length - 1 && (
+                  <span aria-hidden="true" className="font-mono text-xs text-muted-foreground/60">
+                    →
+                  </span>
+                )}
+              </React.Fragment>
+            ))}
+          </nav>
         )}
       </header>
 
@@ -268,7 +204,7 @@ export function BlogArticleShell({
         )}
       </footer>
 
-      {/* Maxime Heckel-inspired Floating Scroll-Progress + TOC Pill (QìωíQ Frosted Glass) */}
+      {/* Floating Scroll-Progress + TOC Pill */}
       {toc.length > 0 && (
         <div className="qi-screen-only fixed right-5 bottom-5 z-30 flex flex-col items-end gap-2">
           <AnimatePresence>
@@ -282,7 +218,7 @@ export function BlogArticleShell({
                 className="frost-thick w-72 overflow-hidden rounded-2xl p-2 shade-4"
               >
                 <div className="px-2.5 py-1.5 font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                  本章目录 · {toc.length} 节
+                  本章目录
                 </div>
                 <ul className="flex max-h-80 flex-col gap-0.5 overflow-y-auto">
                   {toc.map((item) => {
@@ -352,7 +288,6 @@ export function BlogArticleShell({
         </div>
       )}
     </article>
-    </ChapterQuestContext.Provider>
   );
 }
 
@@ -361,22 +296,25 @@ export function BlogSection({
   id,
   num,
   title,
+  bridge,
   children,
 }: {
   id: string;
   num: string;
   title: string;
+  bridge?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section id={id} className="flex scroll-mt-20 flex-col gap-5">
-      <div className="qi-blog-prose">
+      <div className="qi-blog-prose flex flex-col gap-1.5">
         <h2 className="qi-blog-h2-line text-[21px] leading-[29px] font-semibold">
           <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
             {num}
           </span>
           <span>{title}</span>
         </h2>
+        {bridge && <p className="text-small leading-[1.7] text-muted-foreground">{bridge}</p>}
       </div>
       {children}
     </section>
@@ -403,7 +341,145 @@ export function Prose({
   );
 }
 
-/** 920px wide breakout container for interactive playgrounds */
+/** Clean QìωíQ Concept / Definition card (warm-stone / obsidian, zero colored header bars) */
+export function ConceptCard({
+  term,
+  english,
+  children,
+  example,
+}: {
+  term: string;
+  english?: string;
+  children: React.ReactNode;
+  example?: React.ReactNode;
+}) {
+  return (
+    <div className="qi-blog-prose">
+      <div className="flex flex-col gap-3 rounded-2xl bg-card p-5 shade-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2.5">
+          <span className="text-[15px] font-semibold text-foreground">{term}</span>
+          {english && (
+            <span className="font-mono text-[11px] font-medium text-muted-foreground">{english}</span>
+          )}
+        </div>
+        <div className="flex flex-col gap-3 text-body leading-[1.78] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+          {children}
+          {example && (
+            <div className="mt-0.5 rounded-xl bg-(--qi-wash) px-4 py-3 text-small leading-[1.74] text-foreground ring-1 ring-inset ring-border">
+              {example}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Clean QìωíQ Theorem / Key Formula card */
+export function TheoremCard({
+  title,
+  formula,
+  parts,
+  note,
+}: {
+  title: string;
+  formula: string;
+  parts?: { token: React.ReactNode; meaning: React.ReactNode }[];
+  note?: React.ReactNode;
+}) {
+  return (
+    <div className="qi-blog-prose">
+      <div className="flex flex-col gap-3.5 rounded-2xl bg-card p-5 shade-2">
+        <div className="text-[14.5px] font-semibold text-foreground">{title}</div>
+        <MathBlock className="my-0">{formula}</MathBlock>
+        {parts && parts.length > 0 && (
+          <div
+            className={cn(
+              'grid gap-2.5',
+              parts.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3',
+            )}
+          >
+            {parts.map((part, idx) => (
+              <div
+                key={idx}
+                className="flex flex-col gap-1 rounded-xl bg-(--qi-wash) px-3.5 py-2.5 ring-1 ring-inset ring-border"
+              >
+                <div className="font-mono text-xs font-semibold text-foreground">{part.token}</div>
+                <div className="text-small leading-[1.66] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+                  {part.meaning}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {note && (
+          <div className="text-small leading-[1.72] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+            {note}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Clean numbered derivation step list */
+export function StepList({
+  steps,
+}: {
+  steps: { title: string; body: React.ReactNode }[];
+}) {
+  return (
+    <ol className="flex flex-col gap-4">
+      {steps.map((step, i) => (
+        <li key={i} className="flex items-start gap-3">
+          <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-lg bg-(--qi-wash) font-mono text-xs font-semibold text-foreground ring-1 ring-inset ring-border tabular-nums">
+            {i + 1}
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="text-[14px] font-semibold text-foreground">{step.title}</div>
+            <div className="flex flex-col gap-2 text-body leading-[1.76] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+              {step.body}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Clean 2-column comparison block in original QìωíQ surfaces */
+export function CompareDuo({
+  leftLabel,
+  rightLabel,
+  left,
+  right,
+}: {
+  leftLabel: string;
+  rightLabel: string;
+  left: React.ReactNode;
+  right: React.ReactNode;
+}) {
+  return (
+    <div className="qi-blog-prose">
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="flex flex-col gap-2 rounded-2xl bg-(--qi-wash) p-4 ring-1 ring-inset ring-border">
+          <div className="text-xs font-semibold text-foreground">{leftLabel}</div>
+          <div className="flex flex-col gap-2 text-body leading-[1.74] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+            {left}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 rounded-2xl bg-card p-4 shade-2">
+          <div className="text-xs font-semibold text-foreground">{rightLabel}</div>
+          <div className="flex flex-col gap-2 text-body leading-[1.74] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+            {right}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 920px wide breakout container for interactive playgrounds (original QìωíQ style) */
 export function Breakout({
   title,
   children,
@@ -423,7 +499,7 @@ export function Breakout({
   );
 }
 
-/** Calm editorial Callout box (QìωíQ uniform hairline surface — zero directional thick borders) */
+/** Calm editorial Callout box (original QìωíQ uniform hairline surface) */
 export function BlogCallout({
   kind = 'intuition',
   title,
@@ -436,12 +512,12 @@ export function BlogCallout({
   const cfg = {
     intuition: {
       icon: <Info className="size-4 text-muted-foreground" aria-hidden="true" />,
-      badge: '直觉',
+      badge: '说明',
       badgeVariant: 'secondary' as const,
     },
     pitfall: {
       icon: <TriangleAlert className="size-4 text-(--qi-warning)" aria-hidden="true" />,
-      badge: '避坑',
+      badge: '易错点',
       badgeVariant: 'destructive' as const,
     },
     calculator: {
@@ -474,7 +550,106 @@ export function BlogCallout({
   );
 }
 
-/** Embedded video strip right inside a blog chapter */
+/** Calm post-concept self-check question in original QìωíQ style */
+export function ConceptCheck({
+  question,
+  options,
+}: {
+  question: React.ReactNode;
+  options: { id: string; label: React.ReactNode; correct?: boolean; feedback: React.ReactNode }[];
+}) {
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const selected = options.find((o) => o.id === selectedId) ?? null;
+
+  return (
+    <div className="qi-blog-prose">
+      <div className="flex flex-col gap-3 rounded-2xl bg-card p-5 shade-2">
+        <div className="text-xs font-semibold text-muted-foreground">随堂自检</div>
+        <div className="text-[14.5px] leading-[1.72] font-medium text-foreground">{question}</div>
+        <div className="flex flex-col gap-2">
+          {options.map((opt, idx) => {
+            const isPicked = selectedId === opt.id;
+            const isRight = isPicked && !!opt.correct;
+            const isWrong = isPicked && !opt.correct;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSelectedId(opt.id)}
+                className={cn(
+                  'flex w-full items-start gap-3 rounded-xl px-3.5 py-2.5 text-left text-body leading-[1.6] ring-1 ring-inset transition-colors',
+                  isRight
+                    ? 'bg-[color-mix(in_srgb,var(--qi-success)_10%,transparent)] font-medium text-foreground ring-[color-mix(in_srgb,var(--qi-success)_35%,transparent)]'
+                    : isWrong
+                      ? 'bg-(--qi-danger-bg) text-foreground ring-(--qi-danger-border)'
+                      : 'bg-(--qi-wash) text-(--qi-ink-2) ring-border hover:text-foreground',
+                )}
+              >
+                <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md bg-card font-mono text-[11px] font-semibold text-foreground ring-1 ring-inset ring-border">
+                  {String.fromCharCode(65 + idx)}
+                </span>
+                <span className="min-w-0 flex-1">{opt.label}</span>
+                {isRight && (
+                  <CircleCheck className="mt-0.5 size-4 shrink-0 text-(--qi-success)" aria-hidden="true" />
+                )}
+                {isWrong && (
+                  <CircleAlert className="mt-0.5 size-4 shrink-0 text-(--qi-danger)" aria-hidden="true" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <AnimatePresence mode="wait">
+          {selected && (
+            <motion.div
+              key={selected.id}
+              initial={{ opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.14 }}
+              className={cn(
+                'rounded-xl px-4 py-3 text-small leading-[1.72] ring-1 ring-inset [&_strong]:font-semibold',
+                selected.correct
+                  ? 'bg-[color-mix(in_srgb,var(--qi-success)_9%,transparent)] text-foreground ring-[color-mix(in_srgb,var(--qi-success)_30%,transparent)]'
+                  : 'bg-(--qi-danger-bg) text-foreground ring-(--qi-danger-border)',
+              )}
+            >
+              {selected.feedback}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+/** Optional reference videos placed quietly at the end of a chapter */
+export function ReferenceVideos({ codes }: { codes: string[] }) {
+  return (
+    <div className="qi-blog-prose">
+      <details className="group rounded-2xl bg-(--qi-wash) ring-1 ring-inset ring-border">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-small font-medium text-muted-foreground transition-colors hover:text-foreground">
+          <span className="inline-flex items-center gap-2">
+            <BookOpen className="size-3.5" aria-hidden="true" />
+            <span>参考视频（选看）</span>
+          </span>
+          <ChevronDown
+            className="size-3.5 transition-transform duration-200 group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <div className="flex flex-wrap gap-2 border-t border-border px-4 py-3.5">
+          {codes.map((c) => (
+            <VideoChip key={c} code={c} />
+          ))}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+/** Legacy inline video strip retained for Chapters 4–10 */
 export function InlineVideoStrip({
   codes,
 }: {
@@ -498,7 +673,7 @@ export function InlineVideoStrip({
   );
 }
 
-/** Maxime Heckel stepped walkthrough card with Reset + Prev/Next transport */
+/** Stepped walkthrough card with Reset + Prev/Next transport (retained for Chapters 4–10) */
 export function StepWalkthrough({
   title,
   steps,
@@ -567,7 +742,7 @@ export function StepWalkthrough({
   );
 }
 
-/** Interactive Worked Exercise Card using real QìωíQ Liquid Glass Accordion tiles */
+/** Interactive Worked Exercise Card (original QìωíQ Liquid Glass Accordion tiles) */
 export function ExerciseBox({
   source,
   points,
@@ -576,7 +751,7 @@ export function ExerciseBox({
   thinking,
   solution,
   checkAndTemplate,
-  defaultOpenSolution = false,
+  defaultOpenSolution = true,
 }: {
   source: string;
   points?: string;
@@ -609,7 +784,6 @@ export function ExerciseBox({
           {prompt}
         </div>
 
-        {/* Progressive QìωíQ Liquid Glass Accordion Tiles */}
         <Accordion
           variant="tiles"
           tempo="quick"
@@ -617,7 +791,7 @@ export function ExerciseBox({
           defaultValue={defaultOpenSolution ? ['think', 'solve'] : ['think']}
         >
           <AccordionItem value="think">
-            <AccordionTrigger>破题思路</AccordionTrigger>
+            <AccordionTrigger>解题思路</AccordionTrigger>
             <AccordionContent>
               <div className="flex flex-col gap-2.5 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
                 {thinking}
@@ -626,7 +800,7 @@ export function ExerciseBox({
           </AccordionItem>
 
           <AccordionItem value="solve">
-            <AccordionTrigger>详细推导</AccordionTrigger>
+            <AccordionTrigger>完整推导</AccordionTrigger>
             <AccordionContent>
               <div className="flex flex-col gap-3 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
                 {solution}
@@ -636,7 +810,7 @@ export function ExerciseBox({
 
           {checkAndTemplate && (
             <AccordionItem value="check">
-              <AccordionTrigger>验算与防错</AccordionTrigger>
+              <AccordionTrigger>验算与易错提示</AccordionTrigger>
               <AccordionContent>
                 <div className="flex flex-col gap-2 text-body leading-[1.75] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
                   {checkAndTemplate}
@@ -645,351 +819,6 @@ export function ExerciseBox({
             </AccordionItem>
           )}
         </Accordion>
-      </div>
-    </div>
-  );
-}
-
-/** ADHD-friendly Story Hook: 2-sentence real-world scenario + 1-line punchline anchor */
-export function StoryHook({
-  label = '先看画面',
-  title,
-  scene,
-  takeaway,
-}: {
-  label?: string;
-  title: string;
-  scene: React.ReactNode;
-  takeaway: React.ReactNode;
-}) {
-  return (
-    <div className="qi-blog-prose">
-      <div className="flex flex-col gap-3.5 rounded-2xl bg-card p-5 shade-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-[15px] font-semibold text-foreground">
-            <Compass className="size-4 text-muted-foreground" aria-hidden="true" />
-            <span>{title}</span>
-          </div>
-          <StatusBadge variant="outline" className="text-[11px]">
-            {label}
-          </StatusBadge>
-        </div>
-        <div className="text-body leading-[1.78] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
-          {scene}
-        </div>
-        <div className="flex items-start gap-2 rounded-xl bg-(--qi-wash) px-3.5 py-2.5 text-small leading-[1.68] text-foreground ring-1 ring-inset ring-border">
-          <Zap className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <div className="[&_strong]:font-semibold">{takeaway}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Side-by-side Intuition vs Formal Math card — scannable in 2 seconds */
-export function CompareDuo({
-  leftLabel = '大白话直觉',
-  rightLabel = '考场数学表达',
-  left,
-  right,
-}: {
-  leftLabel?: string;
-  rightLabel?: string;
-  left: React.ReactNode;
-  right: React.ReactNode;
-}) {
-  return (
-    <div className="qi-blog-prose">
-      <div className="grid gap-3 md:grid-cols-2">
-        <div className="flex flex-col gap-2 rounded-2xl bg-(--qi-wash) p-4 ring-1 ring-inset ring-border">
-          <div className="font-mono text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-            {leftLabel}
-          </div>
-          <div className="flex flex-col gap-2 text-body leading-[1.72] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
-            {left}
-          </div>
-        </div>
-        <div className="flex flex-col gap-2 rounded-2xl bg-card p-4 shade-2">
-          <div className="font-mono text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-            {rightLabel}
-          </div>
-          <div className="flex flex-col gap-2 text-body leading-[1.72] text-foreground [&_strong]:font-semibold">
-            {right}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export interface FlipCardItem {
-  id: string;
-  badge?: string;
-  front: React.ReactNode;
-  prompt: React.ReactNode;
-  backTitle?: React.ReactNode;
-  back: React.ReactNode;
-}
-
-/** Tactile interactive flip-card deck replacing dense static tables */
-export function FlipCardDeck({
-  title,
-  columns = 2,
-  wide = false,
-  cards,
-}: {
-  title?: string;
-  columns?: 2 | 3;
-  wide?: boolean;
-  cards: FlipCardItem[];
-}) {
-  const [flipped, setFlipped] = React.useState<Set<string>>(() => new Set());
-
-  const toggle = (id: string) => {
-    setFlipped((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
-  const allFlipped = flipped.size === cards.length && cards.length > 0;
-  const toggleAll = () => {
-    setFlipped(allFlipped ? new Set() : new Set(cards.map((c) => c.id)));
-  };
-
-  return (
-    <div className={wide ? 'qi-blog-breakout my-1' : 'qi-blog-prose my-1'}>
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
-          <span className="text-small font-semibold text-foreground">{title ?? '点击翻牌记概念'}</span>
-          <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-              已翻开 {flipped.size} / {cards.length}
-            </span>
-            <button
-              type="button"
-              onClick={toggleAll}
-              className="rounded-full bg-(--qi-wash) px-2.5 py-1 text-[11px] font-medium text-muted-foreground ring-1 ring-inset ring-border transition-colors hover:text-foreground"
-            >
-              {allFlipped ? '全部翻回' : '全部翻开'}
-            </button>
-          </div>
-        </div>
-
-        <div
-          className={cn(
-            'grid gap-3',
-            columns === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2',
-          )}
-        >
-          {cards.map((card) => {
-            const isOpen = flipped.has(card.id);
-            return (
-              <button
-                key={card.id}
-                type="button"
-                aria-pressed={isOpen}
-                onClick={() => toggle(card.id)}
-                className={cn(
-                  'group flex min-h-[136px] flex-col justify-between rounded-2xl p-4 text-left transition-all duration-150 active:scale-[0.985]',
-                  isOpen
-                    ? 'bg-(--qi-wash) ring-1 ring-inset ring-foreground/25'
-                    : 'bg-card shade-2 hover:bg-(--qi-wash)/75',
-                )}
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  {!isOpen ? (
-                    <motion.div
-                      key="front"
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.14 }}
-                      className="flex h-full w-full flex-col justify-between gap-2.5"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="text-[16px] font-semibold text-foreground">{card.front}</div>
-                        {card.badge && (
-                          <span className="shrink-0 rounded-full bg-(--qi-wash) px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground ring-1 ring-inset ring-border">
-                            {card.badge}
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-small leading-[1.6] text-(--qi-ink-2)">{card.prompt}</div>
-                      <div className="font-mono text-[11px] text-muted-foreground transition-colors group-hover:text-foreground">
-                        点我翻牌 →
-                      </div>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="back"
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.14 }}
-                      className="flex h-full w-full flex-col justify-between gap-2"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="text-small font-semibold text-foreground">
-                          {card.backTitle ?? card.front}
-                        </div>
-                        <Check className="size-3.5 shrink-0 text-(--qi-success)" aria-hidden="true" />
-                      </div>
-                      <div className="text-small leading-[1.65] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
-                        {card.back}
-                      </div>
-                      <div className="font-mono text-[10.5px] text-muted-foreground">再点翻回</div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Formula Lego Breakdown: big equation + scannable part-by-part plain-Chinese cards */
-export function FormulaBreakdown({
-  label,
-  formula,
-  parts,
-}: {
-  label?: string;
-  formula: string;
-  parts: { token: React.ReactNode; meaning: React.ReactNode }[];
-}) {
-  return (
-    <div className="qi-blog-prose flex flex-col gap-3">
-      <MathBlock label={label}>{formula}</MathBlock>
-      <div
-        className={cn(
-          'grid gap-2.5',
-          parts.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3',
-        )}
-      >
-        {parts.map((part, idx) => (
-          <div
-            key={idx}
-            className="flex flex-col gap-1 rounded-xl bg-(--qi-wash) px-3.5 py-2.5 ring-1 ring-inset ring-border"
-          >
-            <div className="font-mono text-xs font-semibold text-foreground">{part.token}</div>
-            <div className="text-small leading-[1.6] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
-              {part.meaning}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export interface MicroQuizOption {
-  id: string;
-  label: React.ReactNode;
-  correct?: boolean;
-  feedback: React.ReactNode;
-}
-
-/** 10-second calm interactive checkpoint integrated with ChapterQuestBar */
-export function MicroQuiz({
-  id,
-  tag = '10 秒小测',
-  question,
-  options,
-}: {
-  id: string;
-  tag?: string;
-  question: React.ReactNode;
-  options: MicroQuizOption[];
-}) {
-  const { markDone, isDone } = useChapterQuest(id);
-  const [selectedId, setSelectedId] = React.useState<string | null>(null);
-
-  const selected = options.find((o) => o.id === selectedId) ?? null;
-
-  const choose = (opt: MicroQuizOption) => {
-    setSelectedId(opt.id);
-    if (opt.correct) markDone();
-  };
-
-  return (
-    <div className="qi-blog-prose my-1">
-      <div className="flex flex-col gap-3.5 rounded-2xl bg-card p-5 shade-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-small font-semibold text-foreground">
-            {isDone ? (
-              <CircleCheck className="size-4 text-(--qi-success)" aria-hidden="true" />
-            ) : (
-              <CircleHelp className="size-4 text-muted-foreground" aria-hidden="true" />
-            )}
-            <span>{tag}</span>
-          </div>
-          <StatusBadge variant={isDone ? 'accent' : 'outline'} className="text-[11px]">
-            {isDone ? '已过关' : '点选作答'}
-          </StatusBadge>
-        </div>
-
-        <div className="text-[14.5px] leading-[1.72] font-medium text-foreground">{question}</div>
-
-        <div className="flex flex-col gap-2">
-          {options.map((opt, idx) => {
-            const isPicked = selectedId === opt.id;
-            const isRightPicked = isPicked && !!opt.correct;
-            const isWrongPicked = isPicked && !opt.correct;
-            const letter = String.fromCharCode(65 + idx);
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => choose(opt)}
-                className={cn(
-                  'flex w-full items-start gap-3 rounded-xl px-3.5 py-2.5 text-left text-body leading-[1.6] ring-1 ring-inset transition-all duration-150 active:scale-[0.99]',
-                  isRightPicked
-                    ? 'bg-[color-mix(in_srgb,var(--qi-success)_10%,transparent)] font-medium text-foreground ring-[color-mix(in_srgb,var(--qi-success)_40%,transparent)]'
-                    : isWrongPicked
-                      ? 'bg-(--qi-danger-bg) text-foreground ring-(--qi-danger-border)'
-                      : 'bg-(--qi-wash)/65 text-(--qi-ink-2) ring-border hover:bg-(--qi-wash) hover:text-foreground hover:ring-foreground/25',
-                )}
-              >
-                <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md bg-card font-mono text-[11px] font-semibold text-foreground ring-1 ring-inset ring-border">
-                  {letter}
-                </span>
-                <span className="min-w-0 flex-1">{opt.label}</span>
-                {isRightPicked && (
-                  <CircleCheck className="mt-0.5 size-4 shrink-0 text-(--qi-success)" aria-hidden="true" />
-                )}
-                {isWrongPicked && (
-                  <CircleAlert className="mt-0.5 size-4 shrink-0 text-(--qi-danger)" aria-hidden="true" />
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <AnimatePresence mode="wait">
-          {selected && (
-            <motion.div
-              key={selected.id}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -3 }}
-              transition={{ duration: 0.16 }}
-              className={cn(
-                'rounded-xl px-4 py-3 text-small leading-[1.7] ring-1 ring-inset [&_strong]:font-semibold',
-                selected.correct
-                  ? 'bg-[color-mix(in_srgb,var(--qi-success)_9%,transparent)] text-foreground ring-[color-mix(in_srgb,var(--qi-success)_32%,transparent)]'
-                  : 'bg-(--qi-danger-bg) text-foreground ring-(--qi-danger-border)',
-              )}
-            >
-              {selected.feedback}
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
     </div>
   );

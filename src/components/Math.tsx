@@ -32,6 +32,7 @@ export function MathBlock({
 }: {
   children: string;
   label?: string;
+  emphasis?: boolean;
   className?: string;
 }) {
   const html = React.useMemo(() => {
@@ -49,7 +50,7 @@ export function MathBlock({
   return (
     <figure
       className={cn(
-        'my-4 rounded-2xl bg-(--qi-wash) px-5 py-4 shade-1',
+        'my-3 rounded-2xl bg-(--qi-wash) px-5 py-4 shade-1',
         className,
       )}
     >
