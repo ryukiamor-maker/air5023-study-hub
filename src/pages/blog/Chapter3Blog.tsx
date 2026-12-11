@@ -3,35 +3,40 @@ import {
   BlogArticleShell,
   BlogCallout,
   BlogSection,
+  CompareDuo,
   ExerciseBox,
+  FlipCardDeck,
+  FormulaBreakdown,
   InlineVideoStrip,
+  MicroQuiz,
   Prose,
+  StoryHook,
   type TocHeading,
 } from '@/src/components/BlogPrimitives';
 import { M, MathBlock } from '@/src/components/Math';
 import {
   LeastSquaresA1Q4Demo,
+  NormShapeExplorer,
   ProjectionGramSchmidtDemo,
 } from '@/src/components/demos/Chapter3Demos';
 
 const TOC: TocHeading[] = [
-  { id: 'ch3-norm', num: '01', title: '范数与距离：为什么有 L1、L2 和 L∞？' },
-  { id: 'ch3-inner', num: '02', title: '点积、柯西不等式与一般内积空间' },
-  { id: 'ch3-proj', num: '03', title: '正交投影、单位正交基捷径与直和' },
-  { id: 'ch3-gs', num: '04', title: 'Gram–Schmidt 正交化（交互实验 + 例题）' },
-  { id: 'ch3-ls', num: '05', title: '最小二乘与正规方程 AᵀAx̂ = Aᵀb' },
-  { id: 'ch3-a1q2', num: '06', title: '作业真题精解：Assignment 1 Q2 (15 pts)' },
-  { id: 'ch3-a1q3', num: '07', title: '作业真题精解：Assignment 1 Q3 (15 pts)' },
-  { id: 'ch3-a1q4', num: '08', title: '作业真题精解：Assignment 1 Q4(2) (10 pts)' },
+  { id: 'ch3-norm', num: '01', title: '互动尺子：出租车 L1、无人机 L2 与双电机 L∞' },
+  { id: 'ch3-inner', num: '02', title: '点积翻牌与加权内积验真伪' },
+  { id: 'ch3-proj', num: '03', title: '正交投影、正交基捷径与帮教授抓笔误' },
+  { id: 'ch3-gs', num: '04', title: 'Gram–Schmidt：三步把斜坐标系掰直' },
+  { id: 'ch3-ls', num: '05', title: '最小二乘：方程无解时的最优救场' },
+  { id: 'ch3-a1q2', num: '06', title: '作业实战：Assignment 1 Q2 (15 pts)' },
+  { id: 'ch3-a1q3', num: '07', title: '作业实战：Assignment 1 Q3 (15 pts)' },
+  { id: 'ch3-a1q4', num: '08', title: '作业实战：Assignment 1 Q4(2) (10 pts)' },
 ];
 
 export function Chapter3Blog() {
   return (
     <BlogArticleShell
       chapterBadge="CHAPTER 03 · LECTURE 3 + ASSIGNMENT 1"
-      metaLine="Lecture 3 Part 1 & 2 · 覆盖全部核心例题 + A1 Q2 (15分)、Q3 (15分)、Q4(2) (10分)"
-      title="内积空间、正交投影、Gram–Schmidt 与最小二乘：机器人拟合的核心武器"
-      subtitle="第 2 章只有加法和缩放，还量不了“多长”、也量不了“成多少度角”。第 3 章引入内积与范数后，几何直觉瞬间拉满：投影 = 太阳打影子，Gram–Schmidt = 把歪坐标系掰直，最小二乘 = 找误差垂线最短的最佳拟合。读完本章直接拿下 Assignment 1 的 Q2、Q3、Q4(2) 整整 40 分！"
+      title="内积、正交投影与最小二乘：在带噪数据里找最优解"
+      subtitle="投影 = 太阳打影子，Gram–Schmidt = 把歪坐标系掰成 90°，最小二乘 = 找误差垂线最短的最佳拟合。打通本章直接拿下 A1 Q2、Q3、Q4(2) 整整 40 分。"
       toc={TOC}
       sourcePdfs={[
         { id: 'Lecture 3 part 1-Inner Product Space', label: 'Lecture 3 Part 1' },
@@ -42,84 +47,128 @@ export function Chapter3Blog() {
       nextChapter={{ route: 'blog-ch4', label: '第 4 章 · 矩阵分解与 SVD' }}
     >
       {/* 01 */}
-      <BlogSection id="ch3-norm" num="01" title="范数与距离：为什么有 L1、L2 和 L∞？">
-        <Prose>
-          <p>
-            <strong>范数（Norm, <M>{String.raw`\|\mathbf{x}\|`}</M>）</strong>就是“给任意向量量身高”的尺子，任何尺子只要满足 3 条常识公理就能叫范数：① 非负且仅零向量长度为 0；② 缩放 <M>{String.raw`\|\alpha \mathbf{x}\| = |\alpha|\,\|\mathbf{x}\|`}</M>；③ 三角不等式 <M>{String.raw`\|\mathbf{x}+\mathbf{y}\| \le \|\mathbf{x}\| + \|\mathbf{y}\|`}</M>（两点之间直线最短）。
-          </p>
-          <p>
-            机器人规划里最常用 3 把尺子（Lecture 3 Part 1 P5–P6）：
-          </p>
-        </Prose>
-
-        {/* Unvalley-style monochrome SVG comparing L1, L2, Linf unit balls */}
-        <div className="qi-blog-prose flex flex-col items-center">
-          <div className="w-full max-w-[560px] rounded-2xl bg-card p-5 shade-2">
-            <svg viewBox="0 0 510 175" className="h-auto w-full" role="img" aria-label="L1 L2 L无穷 单位球几何形状对比">
-              {/* L1 Diamond */}
-              <g transform="translate(85, 82)">
-                <line x1="-58" y1="0" x2="58" y2="0" stroke="var(--qi-line-strong)" />
-                <line x1="0" y1="-58" x2="0" y2="58" stroke="var(--qi-line-strong)" />
-                <polygon points="0,-45 45,0 0,45 -45,0" fill="var(--qi-wash)" stroke="var(--qi-ink)" strokeWidth="1.8" />
-                <text x="0" y="74" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">L₁ 曼哈顿范数</text>
-                <text x="0" y="88" textAnchor="middle" fontSize="10" fontFamily="var(--qi-font-mono)" fill="var(--qi-muted)">|x₁| + |x₂| = 1</text>
-              </g>
-              {/* L2 Circle */}
-              <g transform="translate(255, 82)">
-                <line x1="-58" y1="0" x2="58" y2="0" stroke="var(--qi-line-strong)" />
-                <line x1="0" y1="-58" x2="0" y2="58" stroke="var(--qi-line-strong)" />
-                <circle cx="0" cy="0" r="45" fill="var(--qi-k-chat)" fillOpacity="0.12" stroke="var(--qi-k-chat)" strokeWidth="2.2" />
-                <text x="0" y="74" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--qi-k-chat)">L₂ 欧氏范数 (本课主力)</text>
-                <text x="0" y="88" textAnchor="middle" fontSize="10" fontFamily="var(--qi-font-mono)" fill="var(--qi-muted)">√(x₁² + x₂²) = 1</text>
-              </g>
-              {/* L_inf Square */}
-              <g transform="translate(425, 82)">
-                <line x1="-58" y1="0" x2="58" y2="0" stroke="var(--qi-line-strong)" />
-                <line x1="0" y1="-58" x2="0" y2="58" stroke="var(--qi-line-strong)" />
-                <rect x="-45" y="-45" width="90" height="90" fill="var(--qi-wash)" stroke="var(--qi-ink)" strokeWidth="1.8" />
-                <text x="0" y="74" textAnchor="middle" fontSize="11.5" fontWeight="600" fill="var(--qi-ink)">L∞ 无穷范数</text>
-                <text x="0" y="88" textAnchor="middle" fontSize="10" fontFamily="var(--qi-font-mono)" fill="var(--qi-muted)">max(|x₁|,|x₂|) = 1</text>
-              </g>
-            </svg>
-          </div>
-        </div>
-
-        <Prose>
-          <p>
-            把任意非零向量 <M>{String.raw`\mathbf{v}`}</M> 除以自己的长度，就得到同方向的<strong>单位向量（Normalization）</strong>：
-            <M>{String.raw`\hat{\mathbf{u}} = \frac{\mathbf{v}}{\|\mathbf{v}\|}`}</M>（长度恒等于 1）。两向量距离就是差向量的长度：<M>{String.raw`d(\mathbf{u},\mathbf{v}) = \|\mathbf{u}-\mathbf{v}\|`}</M>。
-          </p>
-        </Prose>
-
-        <InlineVideoStrip
-          label="本章配套本地视频（3B1B 点积直觉 + MIT 投影/最小二乘/Gram–Schmidt + 精剪例题）"
-          codes={['D1_08', 'D1_12', 'D1_13', 'D1_14', 'D1_16', 'L3']}
+      <BlogSection id="ch3-norm" num="01" title="互动尺子：出租车 L1、无人机 L2 与双电机 L∞">
+        <StoryHook
+          label="场景切入"
+          title="激光雷达测出 3 组带噪数据，列出的方程组根本无解怎么办？"
+          scene={
+            <>
+              第 2 章里我们只有加法和缩放，连“谁离谁更近”、“两根线是不是成 90°”都量不出来。一旦装上<strong>范数（量长度）</strong>和<strong>内积（量角度）</strong>，机器人就能在无解的带噪世界里锁定误差最小的最优解。
+            </>
+          }
+          takeaway={
+            <>
+              <strong>先玩一把尺子：</strong>下面同一个目标点 <code>(3, 4)</code>，出租车走 <code>7</code>，无人机飞 <code>5</code>，双电机只花 <code>4</code>——拖动滑块秒懂三种范数！
+            </>
+          }
         />
+
+        <NormShapeExplorer />
+
+        <CompareDuo
+          leftLabel="范数 3 条常识公理"
+          rightLabel="归一化 & 距离公式"
+          left={
+            <p>
+              ① 非负且仅零向量为 0；② 缩放 <M>{String.raw`\|\alpha \mathbf{x}\| = |\alpha|\,\|\mathbf{x}\|`}</M>；③ 三角不等式 <M>{String.raw`\|\mathbf{x}+\mathbf{y}\| \le \|\mathbf{x}\| + \|\mathbf{y}\|`}</M>（两点之间直线最短）。
+            </p>
+          }
+          right={
+            <p>
+              <strong>单位向量：</strong><M>{String.raw`\hat{\mathbf{u}} = \frac{\mathbf{v}}{\|\mathbf{v}\|}`}</M>（除以自身长度，恒为 1）。
+              <br />
+              <strong>两点距离：</strong><M>{String.raw`d(\mathbf{u},\mathbf{v}) = \|\mathbf{u}-\mathbf{v}\|`}</M>。
+            </p>
+          }
+        />
+
+        <InlineVideoStrip codes={['D1_08', 'D1_12', 'D1_13', 'D1_14', 'D1_16', 'L3']} />
       </BlogSection>
 
       {/* 02 */}
-      <BlogSection id="ch3-inner" num="02" title="点积、柯西不等式与一般内积空间">
+      <BlogSection id="ch3-inner" num="02" title="点积翻牌与加权内积验真伪">
         <Prose>
           <p>
-            在熟悉的 <M>{String.raw`\mathbb{R}^n`}</M> 里，<strong>点积（Dot Product）</strong>就是对应分量相乘再求和：
-            <M>{String.raw`\mathbf{u}\cdot\mathbf{v} = u_1v_1 + \cdots + u_nv_n = \|\mathbf{u}\|\,\|\mathbf{v}\|\cos\theta`}</M>。
-            由此立刻得到本课最重要的 3 个几何定理：
-          </p>
-          <ul className="qi-arrow-list">
-            <li>
-              <strong>正交判定（Orthogonality）：</strong><M>{String.raw`\mathbf{u} \perp \mathbf{v} \iff \mathbf{u}\cdot\mathbf{v} = 0`}</M>（90° 垂直，夹角余弦为 0）。
-            </li>
-            <li>
-              <strong>柯西–施瓦茨不等式（Cauchy–Schwarz）：</strong><M>{String.raw`|\langle\mathbf{u},\mathbf{v}\rangle| \le \|\mathbf{u}\|\,\|\mathbf{v}\|`}</M>（因为 <M>{String.raw`|\cos\theta| \le 1`}</M>！）。
-            </li>
-            <li>
-              <strong>勾股定理（Pythagorean Theorem）：</strong><M>{String.raw`\mathbf{u}\perp\mathbf{v} \iff \|\mathbf{u}+\mathbf{v}\|^2 = \|\mathbf{u}\|^2 + \|\mathbf{v}\|^2`}</M>。
-            </li>
-          </ul>
-          <p>
-            把点积推广到抽象空间，任何满足<strong>对称性、线性性、正定性</strong>（<M>{String.raw`\langle \mathbf{v},\mathbf{v}\rangle \ge 0`}</M> 且等于 0 当且仅当 <M>{String.raw`\mathbf{v}=\mathbf{0}`}</M>）的二元函数 <M>{String.raw`\langle\cdot,\cdot\rangle`}</M>，都叫<strong>一般内积</strong>！
+            点积 <M>{String.raw`\mathbf{u}\cdot\mathbf{v} = u_1v_1 + \cdots + u_nv_n = \|\mathbf{u}\|\,\|\mathbf{v}\|\cos\theta`}</M> 就像测两根向量“默契度”的仪表盘。点开 3 张牌记牢它的三大绝招：
           </p>
         </Prose>
+
+        <FlipCardDeck
+          title="点积三大几何定理（点开记考场用法）"
+          columns={3}
+          wide
+          cards={[
+            {
+              id: 'ip-ortho',
+              badge: 'Orthogonality',
+              front: <M>{String.raw`\mathbf{u} \perp \mathbf{v}`}</M>,
+              prompt: '两根向量成 90° 垂直，点积等于几？',
+              backTitle: '内积等于 0',
+              back: (
+                <>
+                  <M>{String.raw`\mathbf{u}\cdot\mathbf{v} = 0`}</M>（因为 <M>{String.raw`\cos 90^\circ = 0`}</M>）。A1 Q2(1) 直接列这个方程解参数！
+                </>
+              ),
+            },
+            {
+              id: 'ip-cs',
+              badge: 'Cauchy–Schwarz',
+              front: <M>{String.raw`|\langle\mathbf{u},\mathbf{v}\rangle|`}</M>,
+              prompt: '两个向量的内积最大绝对不会超过什么？',
+              backTitle: '不超过两者长度之积',
+              back: (
+                <>
+                  <M>{String.raw`|\langle\mathbf{u},\mathbf{v}\rangle| \le \|\mathbf{u}\|\,\|\mathbf{v}\|`}</M>（本质就是 <M>{String.raw`|\cos\theta| \le 1`}</M>！）。
+                </>
+              ),
+            },
+            {
+              id: 'ip-pyth',
+              badge: 'Pythagorean',
+              front: <M>{String.raw`\|\mathbf{u}+\mathbf{v}\|^2`}</M>,
+              prompt: '什么条件下才能直接拆成平方和？',
+              backTitle: '当且仅当 u ⊥ v（勾股定理）',
+              back: (
+                <>
+                  <M>{String.raw`\|\mathbf{u}+\mathbf{v}\|^2 = \|\mathbf{u}\|^2 + \|\mathbf{v}\|^2`}</M>；多维正交基下就是等下要用的帕塞瓦尔验算！
+                </>
+              ),
+            },
+          ]}
+        />
+
+        <Prose>
+          <p>
+            把点积推广到抽象空间，只要同时满足<strong>对称性、线性性、正定性</strong>（<M>{String.raw`\langle\mathbf{v},\mathbf{v}\rangle \ge 0`}</M>，且仅零向量取 0），都叫<strong>一般内积</strong>。考场秒判加权内积 <M>{String.raw`\sum c_i u_i v_i`}</M>：<strong>权重必须全大于 0</strong>！
+          </p>
+        </Prose>
+
+        <MicroQuiz
+          id="ch3-q-weighted-ip"
+          tag="3 秒验真伪"
+          question={
+            <>
+              函数 <M>{String.raw`\langle\mathbf{u},\mathbf{v}\rangle = u_1v_1 - 2u_2v_2 + u_3v_3`}</M> 是 <M>{String.raw`\mathbb{R}^3`}</M> 上的合法内积吗？
+            </>
+          }
+          options={[
+            {
+              id: 'not-ip',
+              label: '不是！因为第二项权重 −2 < 0，容易凑出 ⟨v, v⟩ < 0',
+              correct: true,
+              feedback: (
+                <>
+                  秒杀！随手拿个反例 <M>{String.raw`\mathbf{v}=(1,2,1)`}</M> 一代：<M>{String.raw`1^2 - 2(2^2) + 1^2 = -6 < 0`}</M>，长度平方怎么能是负数？直接一票否决！
+                </>
+              ),
+            },
+            {
+              id: 'is-ip',
+              label: '是合法内积，因为它满足对称性和分配律',
+              feedback: '对称和线性确实都过了，但它踩了第 3 条红线「正定性」——出现负权重立刻拿反例 v=(0,1,0) 或 (1,2,1) 就能推翻！',
+            },
+          ]}
+        />
 
         <ExerciseBox
           source="Lecture 3 Part 1 · P15 & P28–32 例题合集"
@@ -132,7 +181,7 @@ export function Chapter3Blog() {
           }
           thinking={
             <p>
-              第 (1) 问像中学多项式乘法一样用分配律展开即可！第 (2) 问记死规律：加权点积 <M>{String.raw`\sum c_i u_i v_i`}</M> 成为合法内积的充要条件是<strong>所有权重 <M>{String.raw`c_i > 0`}</M></strong>；只要有一个负权重，立刻找一个反例让 <M>{String.raw`\langle\mathbf{v},\mathbf{v}\rangle < 0`}</M> 就能秒杀否决！
+              (1) 像多项式乘法直接展开；(2) 正权重全过，出现负权重立刻给一个反例让 <M>{String.raw`\langle\mathbf{v},\mathbf{v}\rangle < 0`}</M> 即可！
             </p>
           }
           solution={
@@ -152,24 +201,90 @@ export function Chapter3Blog() {
       </BlogSection>
 
       {/* 03 */}
-      <BlogSection id="ch3-proj" num="03" title="正交投影、单位正交基捷径与直和">
+      <BlogSection id="ch3-proj" num="03" title="正交投影、正交基捷径与帮教授抓笔误">
         <Prose>
           <p>
-            想象正午太阳垂直照射到一条直线 <M>{String.raw`\mathbf{v}`}</M> 上，向量 <M>{String.raw`\mathbf{u}`}</M> 在 <M>{String.raw`\mathbf{v}`}</M> 上留下的影子，就是<strong>正交投影（Orthogonal Projection）</strong>：
-          </p>
-          <MathBlock label="VECTOR PROJECTION FORMULA">{String.raw`\operatorname{proj}_{\mathbf{v}}(\mathbf{u}) = \frac{\langle \mathbf{u}, \mathbf{v}\rangle}{\langle \mathbf{v}, \mathbf{v}\rangle}\,\mathbf{v}`}</MathBlock>
-          <p>
-            如果一组基 <M>{String.raw`B = \{\mathbf{u}_1, \dots, \mathbf{u}_n\}`}</M> 既<strong>两两垂直</strong>（<M>{String.raw`\langle\mathbf{u}_i,\mathbf{u}_j\rangle = 0`}</M>）又<strong>各自长度为 1</strong>（<M>{String.raw`\|\mathbf{u}_i\| = 1`}</M>），就叫<strong>单位正交基（Orthonormal Basis）</strong>！它给解题带来一个<strong>核武器级捷径</strong>：
-          </p>
-          <MathBlock label="ORTHONORMAL COORDINATE SHORTCUT（无需解方程组！）">{String.raw`\mathbf{w} = \langle\mathbf{w}, \mathbf{u}_1\rangle\mathbf{u}_1 + \langle\mathbf{w}, \mathbf{u}_2\rangle\mathbf{u}_2 + \cdots + \langle\mathbf{w}, \mathbf{u}_n\rangle\mathbf{u}_n`}</MathBlock>
-          <p>
-            同理，把一个向量 <M>{String.raw`\mathbf{v}`}</M> 投影到由单位正交基张成的子空间 <M>S</M> 上，也只需把它在每根基上的投影直接加起来：<M>{String.raw`\operatorname{proj}_S(\mathbf{v}) = \sum_{i=1}^{t} \langle\mathbf{v},\mathbf{u}_i\rangle\mathbf{u}_i`}</M>！并且剩余误差 <M>{String.raw`\mathbf{v} - \operatorname{proj}_S(\mathbf{v}) \in S^\perp`}</M> 与整个子空间垂直，从而有直和分解 <M>{String.raw`V = S \oplus S^\perp`}</M>。
+            正午太阳垂直照射到直线 <M>{String.raw`\mathbf{v}`}</M> 上，向量 <M>{String.raw`\mathbf{u}`}</M> 落下来的影子就是<strong>正交投影</strong>。拆成 3 块积木就永不会把分子分母写反：
           </p>
         </Prose>
 
+        <FormulaBreakdown
+          label="VECTOR PROJECTION FORMULA（太阳打影子公式）"
+          formula={String.raw`\operatorname{proj}_{\mathbf{v}}(\mathbf{u}) = \frac{\langle \mathbf{u}, \mathbf{v}\rangle}{\langle \mathbf{v}, \mathbf{v}\rangle}\,\mathbf{v}`}
+          parts={[
+            {
+              token: <M>{String.raw`\langle \mathbf{u}, \mathbf{v}\rangle`}</M>,
+              meaning: <><strong>分子：</strong>看 <M>{String.raw`\mathbf{u}`}</M> 在 <M>{String.raw`\mathbf{v}`}</M> 方向上有多顺路。</>,
+            },
+            {
+              token: <M>{String.raw`\langle \mathbf{v}, \mathbf{v}\rangle`}</M>,
+              meaning: <><strong>分母（一定是底座 v！）：</strong>消掉底座 <M>{String.raw`\mathbf{v}`}</M> 自身的长度影响。</>,
+            },
+            {
+              token: <M>{String.raw`\times\,\mathbf{v}`}</M>,
+              meaning: <><strong>乘回底座向量：</strong>影子落在 <M>{String.raw`\mathbf{v}`}</M> 上，所以方向一定跟 <M>{String.raw`\mathbf{v}`}</M> 一样！</>,
+            },
+          ]}
+        />
+
+        <CompareDuo
+          leftLabel="普通斜基求坐标（慢）"
+          rightLabel="单位正交基求坐标（核武器捷径！）"
+          left={
+            <p>
+              把 <M>{String.raw`\mathbf{w}`}</M> 写成斜基的线性组合，必须痛苦地列方程组、求逆矩阵、消元……
+            </p>
+          }
+          right={
+            <>
+              <p>
+                若 <M>{String.raw`\{\mathbf{u}_1,\dots,\mathbf{u}_n\}`}</M> 两两垂直且长度全为 1，直接<strong>做点积就是坐标</strong>：
+              </p>
+              <p className="font-mono text-xs text-foreground">
+                <M>{String.raw`\mathbf{w} = \langle\mathbf{w},\mathbf{u}_1\rangle\mathbf{u}_1 + \cdots + \langle\mathbf{w},\mathbf{u}_n\rangle\mathbf{u}_n`}</M>
+              </p>
+              <p className="text-small text-muted-foreground">
+                子空间投影同理直接相加，且剩余误差 <M>{String.raw`\mathbf{v}-\operatorname{proj}_S(\mathbf{v}) \in S^\perp`}</M>，满足直和 <M>{String.raw`V = S \oplus S^\perp`}</M>。
+              </p>
+            </>
+          }
+        />
+
+        <MicroQuiz
+          id="ch3-q-slide-bug"
+          tag="帮教授抓笔误"
+          question={
+            <>
+              在 Lecture 3 Part 2 P24 中，要把 <M>{String.raw`\mathbf{v}=(1,1,3)`}</M> 投影到正交基 <M>{String.raw`\mathbf{w}_1=(0,3,1),\; \mathbf{w}_2=(2,0,0)`}</M> 张成的平面上。算式是 <M>{String.raw`\frac{6}{10}(0,3,1) + \frac{2}{4}(2,0,0)`}</M>，课件原稿却印成了 <M>{String.raw`(1, \frac{9}{5}, \frac{3}{3})`}</M>——正确结果应该是？
+            </>
+          }
+          options={[
+            {
+              id: 'bug-35',
+              label: <M>{String.raw`\left(1,\; \frac{9}{5},\; \frac{3}{5}\right)`}</M>,
+              correct: true,
+              feedback: (
+                <>
+                  抓到现行！<M>{String.raw`\frac{6}{10} \times 1 = \frac{3}{5}`}</M>，课件把分母 5 手滑打成了 3！用残差 <M>{String.raw`\mathbf{e}=(0, -\frac{4}{5}, \frac{12}{5})`}</M> 与 <M>{String.raw`\mathbf{w}_1=(0,3,1)`}</M> 点积为 0 可以 100% 实锤！
+                </>
+              ),
+            },
+            {
+              id: 'bug-33',
+              label: <M>{String.raw`\left(1,\; \frac{9}{5},\; 1\right)`}</M>,
+              feedback: '再心算一下第三个分量：6/10 约分是 3/5，乘以 1 还是 3/5，不是 3/3 = 1 哦！',
+            },
+            {
+              id: 'bug-norm',
+              label: '因为 w₁ 和 w₂ 长度不是 1，不能直接相加',
+              feedback: '只要两根向量互相垂直（w₁·w₂ = 0），套带分母的公式 ⟨v,wᵢ⟩/⟨wᵢ,wᵢ⟩ wᵢ 照样能直接相加，连开根号都省了！',
+            },
+          ]}
+        />
+
         <ExerciseBox
           source="Lecture 3 Part 2 · P5, P14, P24 例题合集"
-          title="向量投影、正交基坐标与子空间投影（含课件小笔误订正！）"
+          title="向量投影、正交基坐标与子空间投影（完整对照）"
           prompt={
             <div className="flex flex-col gap-1.5">
               <p><strong>(1) [P5]</strong> Find the orthogonal projection of <M>{String.raw`\mathbf{u}=(6,2,4)`}</M> onto <M>{String.raw`\mathbf{v}=(1,2,0)`}</M>.</p>
@@ -179,7 +294,7 @@ export function Chapter3Blog() {
           }
           thinking={
             <p>
-              第 (3) 问先一眼检查 <M>{String.raw`\mathbf{w}_1\cdot\mathbf{w}_2 = 0`}</M>（它们已经正交！），所以直接套正交基投影公式 <M>{String.raw`\frac{\langle\mathbf{v},\mathbf{w}_1\rangle}{\langle\mathbf{w}_1,\mathbf{w}_1\rangle}\mathbf{w}_1 + \frac{\langle\mathbf{v},\mathbf{w}_2\rangle}{\langle\mathbf{w}_2,\mathbf{w}_2\rangle}\mathbf{w}_2`}</M>，甚至连开根号都不用！
+              先看一眼基是不是已经正交：是单位正交基 → 直接点积；是普通正交基（长度不为 1）→ 别忘除以 <M>{String.raw`\mathbf{w}_i\cdot\mathbf{w}_i`}</M>！
             </p>
           }
           solution={
@@ -189,7 +304,7 @@ export function Chapter3Blog() {
                 <M>{String.raw`\operatorname{proj}_{\mathbf{v}}(\mathbf{u}) = \frac{10}{5}(1,2,0) = (2,4,0)`}</M>。
               </p>
               <p>
-                <strong>(2)</strong> 因为 <M>B</M> 是单位正交基，直接做 3 次点积：
+                <strong>(2)</strong> <M>B</M> 为单位正交基，直接 3 次点积：
                 <M>{String.raw`k_1 = 5(\frac{3}{5})-5(\frac{4}{5})+0 = -1`}</M>，
                 <M>{String.raw`k_2 = 5(-\frac{4}{5})-5(\frac{3}{5})+0 = -7`}</M>，
                 <M>{String.raw`k_3 = 2`}</M> → <M>{String.raw`[\mathbf{w}]_B = [-1, -7, 2]^T`}</M>。
@@ -200,20 +315,28 @@ export function Chapter3Blog() {
           }
           checkAndTemplate={
             <p>
-              <strong>课件小笔误提示：</strong>Lecture 3 Part 2 原稿 P24 最后一个分量印成了 <M>{String.raw`\frac{3}{3}`}</M>，实际 <M>{String.raw`\frac{6}{10} \times 1 = \frac{3}{5}`}</M>（验证残差 <M>{String.raw`\mathbf{e} = \mathbf{v} - \operatorname{proj}_W(\mathbf{v}) = (0, -\frac{4}{5}, \frac{12}{5})`}</M> 与 <M>{String.raw`\mathbf{w}_1=(0,3,1)`}</M> 点积为 <M>{String.raw`-\frac{12}{5} + \frac{12}{5} = 0`}</M> ✓！）。
+              <strong>笔误核验：</strong>残差 <M>{String.raw`\mathbf{e} = (0, -\frac{4}{5}, \frac{12}{5})`}</M> 与 <M>{String.raw`\mathbf{w}_1=(0,3,1)`}</M> 点积为 <M>{String.raw`-\frac{12}{5}+\frac{12}{5}=0`}</M>，与 <M>{String.raw`\mathbf{w}_2=(2,0,0)`}</M> 点积为 0 ✓！
             </p>
           }
         />
       </BlogSection>
 
       {/* 04 */}
-      <BlogSection id="ch3-gs" num="04" title="Gram–Schmidt 正交化（交互实验 + 例题）">
-        <Prose>
-          <p>
-            单位正交基这么好用，那如果题目给我们的是一组歪歪扭扭的普通基 <M>{String.raw`\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\}`}</M> 怎么办？
-            <strong>Gram–Schmidt 过程</strong>就是一台“把斜坐标系拉直成 90° 单位正交基”的机器！核心动作只有一句：<strong>每进来一根新向量，就减掉它在前面所有已拉直向量上的影子，最后统一除以各自长度！</strong>
-          </p>
-        </Prose>
+      <BlogSection id="ch3-gs" num="04" title="Gram–Schmidt：三步把斜坐标系掰直">
+        <CompareDuo
+          leftLabel="手里的歪斜基 {v₁, v₂, v₃}"
+          rightLabel="Gram–Schmidt 掰直口诀"
+          left={
+            <p>
+              夹角既不是 90°、长度也不是 1，用起来每次都要解大方程组。
+            </p>
+          }
+          right={
+            <p>
+              <strong>每来一根新向量，就剪掉它在前面所有已掰直向量上的影子</strong>；等全部垂直了，最后一步再统一除以模长（全程免根号！）。
+            </p>
+          }
+        />
 
         <ProjectionGramSchmidtDemo />
 
@@ -229,7 +352,7 @@ export function Chapter3Blog() {
           }
           thinking={
             <p>
-              零基础手算强烈推荐<strong>先正交（不算根号），最后一步统一归一化</strong>！这样全程只有干净分数，绝不会被根号绕晕。
+              手算秘诀：<strong>先正交、最后一步才开根号归一化！</strong>这样前面全是干净的小分数，不容易算错。
             </p>
           }
           solution={
@@ -246,26 +369,38 @@ export function Chapter3Blog() {
           }
           checkAndTemplate={
             <p>
-              <strong>快捷验算：</strong>心算 3 对点积全为 0，3 个模长平方和全为 1，完美过关！如果想看手写规范步骤，可点上面的 <code>D1_16 精剪版</code>（仅 4 分钟）。
+              <strong>3 秒心算验算：</strong>3 对点积全为 0，3 个模长平方和全为 1 ✓！配套手写演示见上方 <code>D1_16</code>。
             </p>
           }
         />
       </BlogSection>
 
       {/* 05 */}
-      <BlogSection id="ch3-ls" num="05" title="最小二乘与正规方程 AᵀAx̂ = Aᵀb">
+      <BlogSection id="ch3-ls" num="05" title="最小二乘：方程无解时的最优救场">
         <Prose>
           <p>
-            当方程个数多于未知数（比如 3 个传感器采样点，只有 2 个待定参数）时，方程组 <M>{String.raw`\mathbf{A}\mathbf{x} = \mathbf{b}`}</M> 往往<strong>无精确解</strong>——因为带噪观测向量 <M>{String.raw`\mathbf{b}`}</M> 飘在了列空间 <M>{String.raw`\operatorname{CS}(\mathbf{A})`}</M> 之外！
+            方程比未知数多（如 3 个带噪采样点、2 个参数），<M>{String.raw`\mathbf{A}\mathbf{x}=\mathbf{b}`}</M> 往往<strong>无精确解</strong>——因为 <M>{String.raw`\mathbf{b}`}</M> 飘在了列空间 <M>{String.raw`\operatorname{CS}(\mathbf{A})`}</M> 之外。救场方案？直接把 <M>{String.raw`\mathbf{b}`}</M> <strong>垂直投影</strong>到列空间里！
           </p>
-          <p>
-            怎么办？既然到不了 <M>{String.raw`\mathbf{b}`}</M>，我们就在列空间 <M>{String.raw`\operatorname{CS}(\mathbf{A})`}</M> 里找离 <M>{String.raw`\mathbf{b}`}</M> <strong>最近的那个点 <M>{String.raw`\mathbf{A}\hat{\mathbf{x}}`}</M></strong>——由第 3 节的投影最短距离定理，它就是 <M>{String.raw`\mathbf{b}`}</M> 在 <M>{String.raw`\operatorname{CS}(\mathbf{A})`}</M> 上的<strong>正交投影</strong>！
-          </p>
-          <p>
-            此时误差向量 <M>{String.raw`\mathbf{r} = \mathbf{b} - \mathbf{A}\hat{\mathbf{x}}`}</M> 垂直于 <M>{String.raw`\mathbf{A}`}</M> 的每一列（即落入左零空间 <M>{String.raw`\operatorname{NS}(\mathbf{A}^T)`}</M>），写成矩阵就是<strong>大名鼎鼎的正规方程（Normal Equations）</strong>：
-          </p>
-          <MathBlock label="NORMAL EQUATIONS & UNIQUE LEAST SQUARES SOLUTION">{String.raw`\mathbf{A}^T(\mathbf{b} - \mathbf{A}\hat{\mathbf{x}}) = \mathbf{0} \iff \mathbf{A}^T\mathbf{A}\hat{\mathbf{x}} = \mathbf{A}^T\mathbf{b} \;\xRightarrow{\text{A 列满秩}}\; \hat{\mathbf{x}} = (\mathbf{A}^T\mathbf{A})^{-1}\mathbf{A}^T\mathbf{b}`}</MathBlock>
         </Prose>
+
+        <FormulaBreakdown
+          label="NORMAL EQUATIONS（正规方程 3 块积木）"
+          formula={String.raw`\mathbf{A}^T(\mathbf{b} - \mathbf{A}\hat{\mathbf{x}}) = \mathbf{0} \iff \mathbf{A}^T\mathbf{A}\hat{\mathbf{x}} = \mathbf{A}^T\mathbf{b} \;\xRightarrow{\text{A 列满秩}}\; \hat{\mathbf{x}} = (\mathbf{A}^T\mathbf{A})^{-1}\mathbf{A}^T\mathbf{b}`}
+          parts={[
+            {
+              token: <M>{String.raw`\mathbf{r} = \mathbf{b}-\mathbf{A}\hat{\mathbf{x}}`}</M>,
+              meaning: <><strong>误差垂线：</strong>要让距离最短，残差必须垂直于整个列空间！</>,
+            },
+            {
+              token: <M>{String.raw`\mathbf{A}^T\mathbf{r} = \mathbf{0}`}</M>,
+              meaning: <><strong>正交条件：</strong>左乘 <M>{String.raw`\mathbf{A}^T`}</M> 就是说「误差与 <M>{String.raw`\mathbf{A}`}</M> 的每一列点积全为 0」。</>,
+            },
+            {
+              token: <M>{String.raw`\mathbf{A}^T\mathbf{A}\hat{\mathbf{x}}=\mathbf{A}^T\mathbf{b}`}</M>,
+              meaning: <><strong>考场秒记：</strong>原方程无解？两边同时左乘 <M>{String.raw`\mathbf{A}^T`}</M> 立刻变成可解方阵！</>,
+            },
+          ]}
+        />
 
         <ExerciseBox
           source="Lecture 3 Part 2 · P41–43 核心例题"
@@ -278,7 +413,7 @@ export function Chapter3Blog() {
           }
           thinking={
             <p>
-              这其实就是拿直线 <M>y = c_0 + c_1 t</M> 去拟合 3 个不共线的点 <M>(1,0), (2,1), (3,3)</M>！直接 3 步出数：算 <M>{String.raw`\mathbf{A}^T\mathbf{A}`}</M> → 算 <M>{String.raw`\mathbf{A}^T\mathbf{b}`}</M> → 解 <M>{String.raw`2\times 2`}</M> 方程组！
+              本质是用直线 <M>y = c_0 + c_1 t</M> 拟合 3 个不共线的点 <M>(1,0), (2,1), (3,3)</M>。三步流水线：算 <M>{String.raw`\mathbf{A}^T\mathbf{A}`}</M> → 算 <M>{String.raw`\mathbf{A}^T\mathbf{b}`}</M> → 解 2×2 方程！
             </p>
           }
           solution={
@@ -294,11 +429,11 @@ export function Chapter3Blog() {
       </BlogSection>
 
       {/* 06: Assignment 1 Q2 */}
-      <BlogSection id="ch3-a1q2" num="06" title="作业真题精解：Assignment 1 Q2 (15 pts)">
+      <BlogSection id="ch3-a1q2" num="06" title="作业实战：Assignment 1 Q2 (15 pts)">
         <ExerciseBox
           source="Assignment 1 · Q2"
           points="15 pts"
-          title="Orthogonality and projections（全部 3 小问逐行精解）"
+          title="Orthogonality and projections（15 分送分基本功）"
           defaultOpenSolution
           prompt={
             <div className="flex flex-col gap-1.5">
@@ -312,7 +447,7 @@ export function Chapter3Blog() {
           }
           thinking={
             <p>
-              这道 15 分题是纯粹的送分基本功！注意 <strong>第 (1) 问里 <M>b^2</M> 会神奇地互相抵消</strong>，瞬间降成一次方程；第 (2) 问别把分子分母搞反（投影到 <M>{String.raw`\mathbf{v}`}</M> 上，分母一定是 <M>{String.raw`\mathbf{v}\cdot\mathbf{v}`}</M>，后面乘的向量也是 <M>{String.raw`\mathbf{v}`}</M>！）。
+              (1) 代入 <M>a=b+1</M> 后 <M>b^2</M> 会自动抵消，一秒出数；(2) 投影到 <M>{String.raw`\mathbf{v}`}</M> 上，分母和乘数全是底座 <M>{String.raw`\mathbf{v}`}</M>；(3) 各自除以 <M>{String.raw`\|\cdot\|_2`}</M> 即可。
             </p>
           }
           solution={
@@ -320,7 +455,10 @@ export function Chapter3Blog() {
               <p><strong>(1) 正交条件 <M>{String.raw`\mathbf{u}\cdot\mathbf{v} = 0`}</M>：</strong></p>
               <MathBlock>{String.raw`\mathbf{u}\cdot\mathbf{v} = a^2 + 3(1) + (-b)(b) = a^2 - b^2 + 3 = 0`}</MathBlock>
               <p>将 <M>a = b + 1</M> 代入：</p>
-              <MathBlock>{String.raw`(b + 1)^2 - b^2 + 3 = (b^2 + 2b + 1) - b^2 + 3 = 2b + 4 = 0 \implies b = -2,\quad a = b + 1 = -1`}</MathBlock>
+              <MathBlock>{String.raw`\begin{aligned}
+(b + 1)^2 - b^2 + 3 &= (b^2 + 2b + 1) - b^2 + 3 = 2b + 4 = 0 \\
+&\implies b = -2,\qquad a = b + 1 = -1
+\end{aligned}`}</MathBlock>
 
               <p className="mt-2"><strong>(2) 当 <M>a = 3, b = 1</M> 时：</strong><M>{String.raw`\mathbf{u} = [3, 3, -1]^T,\; \mathbf{v} = [3, 1, 1]^T`}</M>：</p>
               <MathBlock>{String.raw`\mathbf{u}\cdot\mathbf{v} = 3(3) + 3(1) + (-1)(1) = 11, \qquad \mathbf{v}\cdot\mathbf{v} = 3^2 + 1^2 + 1^2 = 11`}</MathBlock>
@@ -333,18 +471,58 @@ export function Chapter3Blog() {
           }
           checkAndTemplate={
             <p>
-              验证 (1)：<M>{String.raw`[-1,3,2]\cdot[-1,1,-2] = 1 + 3 - 4 = 0`}</M> ✓；验证 (2)：残差 <M>{String.raw`\mathbf{u}-\operatorname{proj}_{\mathbf{v}}\mathbf{u} = [0,2,-2]^T`}</M> 与 <M>{String.raw`\mathbf{v}=[3,1,1]^T`}</M> 点积为 <M>0 + 2 - 2 = 0</M> ✓！
+              验证 (1)：<M>{String.raw`[-1,3,2]\cdot[-1,1,-2] = 1 + 3 - 4 = 0`}</M> ✓；验证 (2)：残差 <M>{String.raw`[0,2,-2]^T \cdot [3,1,1]^T = 0`}</M> ✓！
             </p>
           }
         />
       </BlogSection>
 
       {/* 07: Assignment 1 Q3 */}
-      <BlogSection id="ch3-a1q3" num="07" title="作业真题精解：Assignment 1 Q3 (15 pts)">
+      <BlogSection id="ch3-a1q3" num="07" title="作业实战：Assignment 1 Q3 (15 pts)">
+        <MicroQuiz
+          id="ch3-q-parseval"
+          tag="考场 5 秒防错神技"
+          question={
+            <>
+              在下面 Q3(2) 里，算出 <M>{String.raw`\mathbf{x}=[1,2,3]^T`}</M> 在单位正交基下的三个系数 <M>{String.raw`c_1, c_2, c_3`}</M> 后，怎么不用代回展开、5 秒钟就确认三个系数全算对了？
+            </>
+          }
+          options={[
+            {
+              id: 'parseval',
+              label: (
+                <>
+                  算 <M>{String.raw`c_1^2 + c_2^2 + c_3^2`}</M>，必须刚好等于 <M>{String.raw`\|\mathbf{x}\|^2 = 1^2+2^2+3^2 = 14`}</M>
+                </>
+              ),
+              correct: true,
+              feedback: '帕塞瓦尔（Parseval）神技！单位正交基只是刚体旋转，绝不改变向量长度，平方和一对上，错一个负号都藏不住！',
+            },
+            {
+              id: 'sum-1',
+              label: (
+                <>
+                  算 <M>{String.raw`c_1 + c_2 + c_3`}</M>，必须等于 <M>1 + 2 + 3 = 6</M>
+                </>
+              ),
+              feedback: '坐标之和会随旋转改变（比如 [1,0] 转 45° 变成 [√2/2, √2/2]，和从 1 变到了 √2），不变的是「平方和」长度！',
+            },
+            {
+              id: 'prod-0',
+              label: (
+                <>
+                  三个系数里必然至少有一个是 0
+                </>
+              ),
+              feedback: '只有向量刚好和某根基向量垂直时对应系数才是 0，一般情况三个都可以非零。',
+            },
+          ]}
+        />
+
         <ExerciseBox
           source="Assignment 1 · Q3"
           points="15 pts"
-          title="Orthonormal basis and orthogonal matrices（全部 3 小问逐行精解）"
+          title="Orthonormal basis and orthogonal matrices（完整满分推导）"
           defaultOpenSolution
           prompt={
             <div className="flex flex-col gap-1.5">
@@ -355,14 +533,10 @@ export function Chapter3Blog() {
             </div>
           }
           thinking={
-            <>
-              <p>
-                第 (1) 问要同时验证三件事：<strong>① 两两正交（3 个点积 = 0）；② 各自单位长度（3 个模长 = 1）；③ 补一句“3 个非零正交向量必线性无关，且个数等于 <M>{String.raw`\dim(\mathbb{R}^3)=3`}</M>，故构成单位正交基”</strong>（这句话是满分关键！）。
-              </p>
-              <p>
-                第 (2) 问<strong>千万别硬解 3×3 方程组</strong>！直接用第 3 节的正交基捷径 <M>{String.raw`c_i = \langle\mathbf{x}, \mathbf{u}_i\rangle`}</M>，30 秒出答案！
-              </p>
-            </>
+            <p>
+              (1) 验三件事：3 个模长=1 + 3 对点积=0 + 补一句「3 个非零正交向量必线性无关且个数 = <M>{String.raw`\dim(\mathbb{R}^3)=3`}</M>」；
+              (2) 千万别硬解方程组，直接套 <M>{String.raw`c_i = \langle\mathbf{x},\mathbf{u}_i\rangle`}</M>！
+            </p>
           }
           solution={
             <>
@@ -374,7 +548,7 @@ export function Chapter3Blog() {
 \mathbf{u}_2\cdot\mathbf{u}_3 &= \frac{1 + 0 - 1}{6} = 0
 \end{aligned}`}</MathBlock>
               <p>
-                因此 <M>{String.raw`\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3\}`}</M> 是由 3 个非零两两正交的单位向量组成的集合，必线性无关；又因 <M>{String.raw`\dim(\mathbb{R}^3) = 3`}</M>，故它们构成 <M>{String.raw`\mathbb{R}^3`}</M> 的一组单位正交基。
+                因此 <M>{String.raw`\{\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3\}`}</M> 是 3 个非零两两正交的单位向量，必线性无关；又因 <M>{String.raw`\dim(\mathbb{R}^3) = 3`}</M>，故它们构成 <M>{String.raw`\mathbb{R}^3`}</M> 的一组单位正交基。
               </p>
 
               <p className="mt-2"><strong>(2) 利用单位正交基捷径求系数与模长：</strong></p>
@@ -389,23 +563,23 @@ c_3 &= \mathbf{x}\cdot\mathbf{u}_3 = \frac{1 - 8 + 3}{3\sqrt{2}} = -\frac{4}{3\s
               <p className="mt-2"><strong>(3) 证明 <M>{String.raw`\mathbf{Q}`}</M> 为正交矩阵且 <M>{String.raw`\mathbf{Q}^{-1} = \mathbf{Q}^T`}</M>：</strong></p>
               <MathBlock>{String.raw`\mathbf{Q}^T\mathbf{Q} = \begin{bmatrix}\mathbf{u}_1^T\\ \mathbf{u}_2^T\\ \mathbf{u}_3^T\end{bmatrix}\begin{bmatrix}\mathbf{u}_1 & \mathbf{u}_2 & \mathbf{u}_3\end{bmatrix} = \begin{bmatrix}\mathbf{u}_1\cdot\mathbf{u}_1 & \mathbf{u}_1\cdot\mathbf{u}_2 & \mathbf{u}_1\cdot\mathbf{u}_3\\ \mathbf{u}_2\cdot\mathbf{u}_1 & \mathbf{u}_2\cdot\mathbf{u}_2 & \mathbf{u}_2\cdot\mathbf{u}_3\\ \mathbf{u}_3\cdot\mathbf{u}_1 & \mathbf{u}_3\cdot\mathbf{u}_2 & \mathbf{u}_3\cdot\mathbf{u}_3\end{bmatrix} = \begin{bmatrix}1 & 0 & 0\\ 0 & 1 & 0\\ 0 & 0 & 1\end{bmatrix} = \mathbf{I}_3`}</MathBlock>
               <p>
-                因为 <M>{String.raw`\mathbf{Q}`}</M> 是 <M>{String.raw`3\times 3`}</M> 方阵且 <M>{String.raw`\mathbf{Q}^T\mathbf{Q} = \mathbf{I}_3`}</M>，故 <M>{String.raw`\mathbf{Q}`}</M> 是正交矩阵，且由方阵逆的唯一性立得 <M>{String.raw`\mathbf{Q}^{-1} = \mathbf{Q}^T`}</M>（<M>{String.raw`\square`}</M>）。
+                因为 <M>{String.raw`\mathbf{Q}`}</M> 是 <M>{String.raw`3\times 3`}</M> 方阵且 <M>{String.raw`\mathbf{Q}^T\mathbf{Q} = \mathbf{I}_3`}</M>，故 <M>{String.raw`\mathbf{Q}`}</M> 是正交矩阵，由方阵逆的唯一性立得 <M>{String.raw`\mathbf{Q}^{-1} = \mathbf{Q}^T`}</M>（<M>{String.raw`\square`}</M>）。
               </p>
             </>
           }
           checkAndTemplate={
             <p>
-              <strong>帕塞瓦尔（Parseval）神级验算：</strong>旋转/正交基不改变向量长度！检查系数平方和：<M>{String.raw`c_1^2 + c_2^2 + c_3^2 = \frac{100}{9} + 2 + \frac{8}{9} = \frac{126}{9} = 14 = \|\mathbf{x}\|^2`}</M> ✓！三个系数连小数点都不会错！
+              <strong>帕塞瓦尔（Parseval）验算：</strong><M>{String.raw`c_1^2 + c_2^2 + c_3^2 = \frac{100}{9} + 2 + \frac{8}{9} = \frac{126}{9} = 14 = \|\mathbf{x}\|^2`}</M> ✓！
             </p>
           }
         />
       </BlogSection>
 
       {/* 08: Assignment 1 Q4(2) */}
-      <BlogSection id="ch3-a1q4" num="08" title="作业真题精解：Assignment 1 Q4(2) (10 pts)">
+      <BlogSection id="ch3-a1q4" num="08" title="作业实战：Assignment 1 Q4(2) (10 pts)">
         <Prose>
           <p>
-            终于来到前 3 章的压轴综合题！这里没有精确角度 <M>{String.raw`\theta`}</M>，而是给了你 3 对带噪的雷达观测配对点，要求用最小二乘反推出最佳 2×2 线性变换矩阵 <M>{String.raw`\mathbf{P}`}</M>。先在下面的交互实验里亲自调一调参数，感受一下「正规方程最优解」的威力：
+            前 3 章压轴题！没有精确旋转角 <M>{String.raw`\theta`}</M>，只有 3 对带噪观测点，反推最佳 2×2 变换矩阵 <M>{String.raw`\mathbf{P}`}</M>。先拉动滑块感受一下把残差平方和压到极限的爽感，再一键吸附正规方程最优解：
           </p>
         </Prose>
 
@@ -428,21 +602,15 @@ c_3 &= \mathbf{x}\cdot\mathbf{u}_3 = \frac{1 - 8 + 3}{3\sqrt{2}} = -\frac{4}{3\s
             </div>
           }
           thinking={
-            <>
-              <p>
-                <strong>零基础最怕卡壳的地方：</strong>矩阵 <M>{String.raw`\mathbf{P}`}</M> 里有 4 个未知数 <M>a,b,c,d</M>，怎么写成熟悉的 <M>{String.raw`\mathbf{A}\mathbf{x} \approx \mathbf{b}`}</M>？
-              </p>
-              <p>
-                <strong>秒解技巧：按行拆开！</strong>
-                <M>X_R = a X_W + b Y_W</M> 只含 <M>(a, b)</M>，<M>Y_R = c X_W + d Y_W</M> 只含 <M>(c, d)</M>，互不干扰！而且它们共享<strong>完全同一张 3×2 设计矩阵 <M>{String.raw`\mathbf{A}`}</M></strong>，只需算一次 <M>{String.raw`(\mathbf{A}^T\mathbf{A})^{-1}`}</M>，两行参数一起出炉！
-              </p>
-            </>
+            <p>
+              <strong>秒解技巧：按行拆开！</strong><M>X_R = aX_W + bY_W</M> 只管 <M>(a,b)</M>，<M>Y_R = cX_W + dY_W</M> 只管 <M>(c,d)</M>，两行共享<strong>同一张 3×2 矩阵 <M>{String.raw`\mathbf{A}`}</M></strong>，只需算一次 <M>{String.raw`(\mathbf{A}^T\mathbf{A})^{-1}`}</M>！
+            </p>
           }
           solution={
             <>
               <p><strong>第 1 步：把 3 组点写成两个共享 <M>{String.raw`\mathbf{A}`}</M> 的超定线性系统：</strong></p>
               <MathBlock>{String.raw`\mathbf{A} = \begin{bmatrix}2 & 3\\ 4 & 5\\ 3 & 2\end{bmatrix},\qquad \mathbf{b}_x = \begin{bmatrix}2\\ 3\\ 3\end{bmatrix},\qquad \mathbf{b}_y = \begin{bmatrix}2\\ 5\\ 1\end{bmatrix}`}</MathBlock>
-              <p>总残差平方和自然拆分为两项独立之和：<M>{String.raw`\min_{a,b,c,d} \bigl(\|\mathbf{A}\begin{bmatrix}a\\b\end{bmatrix} - \mathbf{b}_x\|_2^2 + \|\mathbf{A}\begin{bmatrix}c\\d\end{bmatrix} - \mathbf{b}_y\|_2^2\bigr)`}</M>。</p>
+              <p>总残差平方和拆分为两项独立之和：<M>{String.raw`\min_{a,b,c,d} \bigl(\|\mathbf{A}\begin{bmatrix}a\\b\end{bmatrix} - \mathbf{b}_x\|_2^2 + \|\mathbf{A}\begin{bmatrix}c\\d\end{bmatrix} - \mathbf{b}_y\|_2^2\bigr)`}</M>。</p>
 
               <p><strong>第 2 步：计算共享的 <M>{String.raw`\mathbf{A}^T\mathbf{A}`}</M> 及其逆矩阵：</strong></p>
               <MathBlock>{String.raw`\mathbf{A}^T\mathbf{A} = \begin{bmatrix}2 & 4 & 3\\ 3 & 5 & 2\end{bmatrix}\begin{bmatrix}2 & 3\\ 4 & 5\\ 3 & 2\end{bmatrix} = \begin{bmatrix}4+16+9 & 6+20+6\\ 6+20+6 & 9+25+4\end{bmatrix} = \begin{bmatrix}29 & 32\\ 32 & 38\end{bmatrix}`}</MathBlock>
@@ -461,7 +629,7 @@ c_3 &= \mathbf{x}\cdot\mathbf{u}_3 = \frac{1 - 8 + 3}{3\sqrt{2}} = -\frac{4}{3\s
           checkAndTemplate={
             <>
               <p>
-                <strong>计算器 30 秒必做核验：</strong>把 <code>MatA = [[2,3],[4,5],[3,2]]</code> 存入计算器，直接按 <code>(Trn(MatA)×MatA)⁻¹ × Trn(MatA) × MatB</code>（其中 <code>MatB = [[2,2],[3,5],[3,1]]</code> 是 3×2 矩阵！），一次按键直接吐出 <M>{String.raw`\hat{\mathbf{P}}^T`}</M> 的全部 4 个数，零心算失误！
+                <strong>计算器 30 秒核验：</strong>把 <code>MatA = [[2,3],[4,5],[3,2]]</code>、<code>MatB = [[2,2],[3,5],[3,1]]</code> 存进计算器，直接按 <code>(Trn(MatA)×MatA)⁻¹ × Trn(MatA) × MatB</code>，一次吐出 <M>{String.raw`\hat{\mathbf{P}}^T`}</M> 的全部 4 个数！
               </p>
               <p>
                 总残差平方和 <M>{String.raw`\mathrm{SSE} = \frac{53}{39} \approx 1.3590`}</M>，且 <M>{String.raw`\mathbf{A}^T\mathbf{r}_x = \mathbf{0},\; \mathbf{A}^T\mathbf{r}_y = \mathbf{0}`}</M> 严格正交 ✓。
@@ -470,9 +638,9 @@ c_3 &= \mathbf{x}\cdot\mathbf{u}_3 = \frac{1 - 8 + 3}{3\sqrt{2}} = -\frac{4}{3\s
           }
         />
 
-        <BlogCallout kind="template" title="恭喜通关前 3 章！你现在已经彻底拿下 Assignment 1 的前 60 分">
+        <BlogCallout kind="template" title="阶段通关：Assignment 1 前 60 分全部到手">
           <p>
-            Assignment 1 全卷 100 分里，Q1 (10分) + Q2 (15分) + Q3 (15分) + Q4 (20分) = <strong>60 分已经全部被前 3 章精讲打通</strong>！剩下的 Q5 (40分) 属于 Lecture 4（谱分解与 SVD），你可以先去「五天计划 · Day 2」配合本地视频拿下它，随时想继续让我把第 4–10 章也写成同款图文精讲博客，告诉我一声即可！
+            Q1 (10分) + Q2 (15分) + Q3 (15分) + Q4 (20分) = <strong>60 分已经全部拿下</strong>。剩下的 Q5 (40分) 属于谱分解与 SVD，点下方进入<strong>第 4 章 · 矩阵分解与 SVD</strong>继续通关！
           </p>
         </BlogCallout>
       </BlogSection>

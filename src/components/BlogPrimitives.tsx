@@ -4,14 +4,20 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Check,
   ChevronDown,
+  CircleAlert,
   CircleCheck,
+  CircleHelp,
+  Compass,
   Info,
   RotateCw,
   Sliders,
   Sparkles,
   TriangleAlert,
+  Zap,
 } from '@/registry/qi/lib/icons';
+import { MathBlock } from '@/src/components/Math';
 import { cn } from '@/registry/qi/lib/cn';
 import {
   Accordion,
@@ -31,6 +37,37 @@ export interface TocHeading {
   id: string;
   num: string;
   title: string;
+}
+
+interface ChapterQuestCtxValue {
+  register: (id: string) => void;
+  unregister: (id: string) => void;
+  markDone: (id: string) => void;
+  completedIds: ReadonlySet<string>;
+  total: number;
+}
+
+const ChapterQuestContext = React.createContext<ChapterQuestCtxValue | null>(null);
+
+/** Register an interactive checkpoint (MicroQuiz / mini-lab) with the chapter's calm progress bar */
+export function useChapterQuest(id: string) {
+  const ctx = React.useContext(ChapterQuestContext);
+  const register = ctx?.register;
+  const unregister = ctx?.unregister;
+  const markDoneCtx = ctx?.markDone;
+
+  React.useEffect(() => {
+    if (!register || !unregister) return;
+    register(id);
+    return () => unregister(id);
+  }, [id, register, unregister]);
+
+  const markDone = React.useCallback(() => {
+    markDoneCtx?.(id);
+  }, [id, markDoneCtx]);
+
+  const isDone = ctx?.completedIds.has(id) ?? false;
+  return { markDone, isDone };
 }
 
 /**
@@ -63,6 +100,40 @@ export function BlogArticleShell({
   const [progress, setProgress] = React.useState(0);
   const [activeId, setActiveId] = React.useState<string>(toc[0]?.id ?? '');
   const [tocOpen, setTocOpen] = React.useState(false);
+  const [questIds, setQuestIds] = React.useState<string[]>([]);
+  const [completedQuestIds, setCompletedQuestIds] = React.useState<Set<string>>(() => new Set());
+
+  const registerQuest = React.useCallback((id: string) => {
+    setQuestIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  }, []);
+
+  const unregisterQuest = React.useCallback((id: string) => {
+    setQuestIds((prev) => prev.filter((item) => item !== id));
+  }, []);
+
+  const markQuestDone = React.useCallback((id: string) => {
+    setCompletedQuestIds((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  }, []);
+
+  const questCtxValue = React.useMemo<ChapterQuestCtxValue>(
+    () => ({
+      register: registerQuest,
+      unregister: unregisterQuest,
+      markDone: markQuestDone,
+      completedIds: completedQuestIds,
+      total: questIds.length,
+    }),
+    [registerQuest, unregisterQuest, markQuestDone, completedQuestIds, questIds.length],
+  );
+
+  const completedCount = questIds.filter((id) => completedQuestIds.has(id)).length;
+  const questRatio = questIds.length > 0 ? completedCount / questIds.length : 0;
+  const allQuestsDone = questIds.length > 0 && completedCount === questIds.length;
 
   React.useEffect(() => {
     const scrollHost = document.querySelector('[data-slot="sidebar-inset"]') ?? window;
@@ -109,7 +180,8 @@ export function BlogArticleShell({
   };
 
   return (
-    <article className="relative flex w-full flex-col gap-10 pb-16">
+    <ChapterQuestContext.Provider value={questCtxValue}>
+      <article className="relative flex w-full flex-col gap-10 pb-16">
       {/* Backlink */}
       <div className="qi-blog-prose flex items-center">
         <button
@@ -136,6 +208,32 @@ export function BlogArticleShell({
             {sourcePdfs.map((p) => (
               <PdfChip key={p.id} id={p.id} label={p.label} />
             ))}
+          </div>
+        )}
+        {questIds.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-3 rounded-2xl bg-(--qi-wash) px-4 py-2.5 ring-1 ring-inset ring-border">
+            <div className="flex items-center gap-2 text-small font-medium text-foreground">
+              {allQuestsDone ? (
+                <CircleCheck className="size-4 text-(--qi-success)" aria-hidden="true" />
+              ) : (
+                <Zap className="size-4 text-muted-foreground" aria-hidden="true" />
+              )}
+              <span>{allQuestsDone ? '本章互动关卡已全部通关' : '本章互动关卡'}</span>
+            </div>
+            <div className="h-1.5 min-w-[120px] flex-1 overflow-hidden rounded-full bg-foreground/10">
+              <motion.div
+                className="h-full rounded-full"
+                initial={false}
+                animate={{
+                  width: `${Math.round(questRatio * 100)}%`,
+                  backgroundColor: allQuestsDone ? 'var(--qi-success)' : 'var(--qi-ink)',
+                }}
+                transition={QI_SPRING.snappy}
+              />
+            </div>
+            <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
+              {completedCount} / {questIds.length}
+            </span>
           </div>
         )}
       </header>
@@ -254,6 +352,7 @@ export function BlogArticleShell({
         </div>
       )}
     </article>
+    </ChapterQuestContext.Provider>
   );
 }
 
@@ -546,6 +645,351 @@ export function ExerciseBox({
             </AccordionItem>
           )}
         </Accordion>
+      </div>
+    </div>
+  );
+}
+
+/** ADHD-friendly Story Hook: 2-sentence real-world scenario + 1-line punchline anchor */
+export function StoryHook({
+  label = '先看画面',
+  title,
+  scene,
+  takeaway,
+}: {
+  label?: string;
+  title: string;
+  scene: React.ReactNode;
+  takeaway: React.ReactNode;
+}) {
+  return (
+    <div className="qi-blog-prose">
+      <div className="flex flex-col gap-3.5 rounded-2xl bg-card p-5 shade-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[15px] font-semibold text-foreground">
+            <Compass className="size-4 text-muted-foreground" aria-hidden="true" />
+            <span>{title}</span>
+          </div>
+          <StatusBadge variant="outline" className="text-[11px]">
+            {label}
+          </StatusBadge>
+        </div>
+        <div className="text-body leading-[1.78] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+          {scene}
+        </div>
+        <div className="flex items-start gap-2 rounded-xl bg-(--qi-wash) px-3.5 py-2.5 text-small leading-[1.68] text-foreground ring-1 ring-inset ring-border">
+          <Zap className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="[&_strong]:font-semibold">{takeaway}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Side-by-side Intuition vs Formal Math card — scannable in 2 seconds */
+export function CompareDuo({
+  leftLabel = '大白话直觉',
+  rightLabel = '考场数学表达',
+  left,
+  right,
+}: {
+  leftLabel?: string;
+  rightLabel?: string;
+  left: React.ReactNode;
+  right: React.ReactNode;
+}) {
+  return (
+    <div className="qi-blog-prose">
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="flex flex-col gap-2 rounded-2xl bg-(--qi-wash) p-4 ring-1 ring-inset ring-border">
+          <div className="font-mono text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+            {leftLabel}
+          </div>
+          <div className="flex flex-col gap-2 text-body leading-[1.72] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+            {left}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 rounded-2xl bg-card p-4 shade-2">
+          <div className="font-mono text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+            {rightLabel}
+          </div>
+          <div className="flex flex-col gap-2 text-body leading-[1.72] text-foreground [&_strong]:font-semibold">
+            {right}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export interface FlipCardItem {
+  id: string;
+  badge?: string;
+  front: React.ReactNode;
+  prompt: React.ReactNode;
+  backTitle?: React.ReactNode;
+  back: React.ReactNode;
+}
+
+/** Tactile interactive flip-card deck replacing dense static tables */
+export function FlipCardDeck({
+  title,
+  columns = 2,
+  wide = false,
+  cards,
+}: {
+  title?: string;
+  columns?: 2 | 3;
+  wide?: boolean;
+  cards: FlipCardItem[];
+}) {
+  const [flipped, setFlipped] = React.useState<Set<string>>(() => new Set());
+
+  const toggle = (id: string) => {
+    setFlipped((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const allFlipped = flipped.size === cards.length && cards.length > 0;
+  const toggleAll = () => {
+    setFlipped(allFlipped ? new Set() : new Set(cards.map((c) => c.id)));
+  };
+
+  return (
+    <div className={wide ? 'qi-blog-breakout my-1' : 'qi-blog-prose my-1'}>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+          <span className="text-small font-semibold text-foreground">{title ?? '点击翻牌记概念'}</span>
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+              已翻开 {flipped.size} / {cards.length}
+            </span>
+            <button
+              type="button"
+              onClick={toggleAll}
+              className="rounded-full bg-(--qi-wash) px-2.5 py-1 text-[11px] font-medium text-muted-foreground ring-1 ring-inset ring-border transition-colors hover:text-foreground"
+            >
+              {allFlipped ? '全部翻回' : '全部翻开'}
+            </button>
+          </div>
+        </div>
+
+        <div
+          className={cn(
+            'grid gap-3',
+            columns === 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2',
+          )}
+        >
+          {cards.map((card) => {
+            const isOpen = flipped.has(card.id);
+            return (
+              <button
+                key={card.id}
+                type="button"
+                aria-pressed={isOpen}
+                onClick={() => toggle(card.id)}
+                className={cn(
+                  'group flex min-h-[136px] flex-col justify-between rounded-2xl p-4 text-left transition-all duration-150 active:scale-[0.985]',
+                  isOpen
+                    ? 'bg-(--qi-wash) ring-1 ring-inset ring-foreground/25'
+                    : 'bg-card shade-2 hover:bg-(--qi-wash)/75',
+                )}
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  {!isOpen ? (
+                    <motion.div
+                      key="front"
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.14 }}
+                      className="flex h-full w-full flex-col justify-between gap-2.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="text-[16px] font-semibold text-foreground">{card.front}</div>
+                        {card.badge && (
+                          <span className="shrink-0 rounded-full bg-(--qi-wash) px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground ring-1 ring-inset ring-border">
+                            {card.badge}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-small leading-[1.6] text-(--qi-ink-2)">{card.prompt}</div>
+                      <div className="font-mono text-[11px] text-muted-foreground transition-colors group-hover:text-foreground">
+                        点我翻牌 →
+                      </div>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="back"
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.14 }}
+                      className="flex h-full w-full flex-col justify-between gap-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="text-small font-semibold text-foreground">
+                          {card.backTitle ?? card.front}
+                        </div>
+                        <Check className="size-3.5 shrink-0 text-(--qi-success)" aria-hidden="true" />
+                      </div>
+                      <div className="text-small leading-[1.65] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+                        {card.back}
+                      </div>
+                      <div className="font-mono text-[10.5px] text-muted-foreground">再点翻回</div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Formula Lego Breakdown: big equation + scannable part-by-part plain-Chinese cards */
+export function FormulaBreakdown({
+  label,
+  formula,
+  parts,
+}: {
+  label?: string;
+  formula: string;
+  parts: { token: React.ReactNode; meaning: React.ReactNode }[];
+}) {
+  return (
+    <div className="qi-blog-prose flex flex-col gap-3">
+      <MathBlock label={label}>{formula}</MathBlock>
+      <div
+        className={cn(
+          'grid gap-2.5',
+          parts.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3',
+        )}
+      >
+        {parts.map((part, idx) => (
+          <div
+            key={idx}
+            className="flex flex-col gap-1 rounded-xl bg-(--qi-wash) px-3.5 py-2.5 ring-1 ring-inset ring-border"
+          >
+            <div className="font-mono text-xs font-semibold text-foreground">{part.token}</div>
+            <div className="text-small leading-[1.6] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+              {part.meaning}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export interface MicroQuizOption {
+  id: string;
+  label: React.ReactNode;
+  correct?: boolean;
+  feedback: React.ReactNode;
+}
+
+/** 10-second calm interactive checkpoint integrated with ChapterQuestBar */
+export function MicroQuiz({
+  id,
+  tag = '10 秒小测',
+  question,
+  options,
+}: {
+  id: string;
+  tag?: string;
+  question: React.ReactNode;
+  options: MicroQuizOption[];
+}) {
+  const { markDone, isDone } = useChapterQuest(id);
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+
+  const selected = options.find((o) => o.id === selectedId) ?? null;
+
+  const choose = (opt: MicroQuizOption) => {
+    setSelectedId(opt.id);
+    if (opt.correct) markDone();
+  };
+
+  return (
+    <div className="qi-blog-prose my-1">
+      <div className="flex flex-col gap-3.5 rounded-2xl bg-card p-5 shade-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-small font-semibold text-foreground">
+            {isDone ? (
+              <CircleCheck className="size-4 text-(--qi-success)" aria-hidden="true" />
+            ) : (
+              <CircleHelp className="size-4 text-muted-foreground" aria-hidden="true" />
+            )}
+            <span>{tag}</span>
+          </div>
+          <StatusBadge variant={isDone ? 'accent' : 'outline'} className="text-[11px]">
+            {isDone ? '已过关' : '点选作答'}
+          </StatusBadge>
+        </div>
+
+        <div className="text-[14.5px] leading-[1.72] font-medium text-foreground">{question}</div>
+
+        <div className="flex flex-col gap-2">
+          {options.map((opt, idx) => {
+            const isPicked = selectedId === opt.id;
+            const isRightPicked = isPicked && !!opt.correct;
+            const isWrongPicked = isPicked && !opt.correct;
+            const letter = String.fromCharCode(65 + idx);
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => choose(opt)}
+                className={cn(
+                  'flex w-full items-start gap-3 rounded-xl px-3.5 py-2.5 text-left text-body leading-[1.6] ring-1 ring-inset transition-all duration-150 active:scale-[0.99]',
+                  isRightPicked
+                    ? 'bg-[color-mix(in_srgb,var(--qi-success)_10%,transparent)] font-medium text-foreground ring-[color-mix(in_srgb,var(--qi-success)_40%,transparent)]'
+                    : isWrongPicked
+                      ? 'bg-(--qi-danger-bg) text-foreground ring-(--qi-danger-border)'
+                      : 'bg-(--qi-wash)/65 text-(--qi-ink-2) ring-border hover:bg-(--qi-wash) hover:text-foreground hover:ring-foreground/25',
+                )}
+              >
+                <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-md bg-card font-mono text-[11px] font-semibold text-foreground ring-1 ring-inset ring-border">
+                  {letter}
+                </span>
+                <span className="min-w-0 flex-1">{opt.label}</span>
+                {isRightPicked && (
+                  <CircleCheck className="mt-0.5 size-4 shrink-0 text-(--qi-success)" aria-hidden="true" />
+                )}
+                {isWrongPicked && (
+                  <CircleAlert className="mt-0.5 size-4 shrink-0 text-(--qi-danger)" aria-hidden="true" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <AnimatePresence mode="wait">
+          {selected && (
+            <motion.div
+              key={selected.id}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -3 }}
+              transition={{ duration: 0.16 }}
+              className={cn(
+                'rounded-xl px-4 py-3 text-small leading-[1.7] ring-1 ring-inset [&_strong]:font-semibold',
+                selected.correct
+                  ? 'bg-[color-mix(in_srgb,var(--qi-success)_9%,transparent)] text-foreground ring-[color-mix(in_srgb,var(--qi-success)_32%,transparent)]'
+                  : 'bg-(--qi-danger-bg) text-foreground ring-(--qi-danger-border)',
+              )}
+            >
+              {selected.feedback}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

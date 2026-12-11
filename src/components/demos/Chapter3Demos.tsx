@@ -5,6 +5,209 @@ import { Tabs } from '@/registry/qi/ui/tabs';
 import { StatusBadge } from '@/registry/qi/ui/badge';
 import { Breakout } from '@/src/components/BlogPrimitives';
 
+/** Interactive L1 / L2 / L_inf Norm Explorer: Taxi vs Drone vs Dual-Motor Robot */
+export function NormShapeExplorer() {
+  const [normType, setNormType] = React.useState<'l1' | 'l2' | 'linf'>('l2');
+  const [tx, setTx] = React.useState(3);
+  const [ty, setTy] = React.useState(4);
+
+  const l1 = Math.abs(tx) + Math.abs(ty);
+  const l2 = Math.hypot(tx, ty);
+  const linf = Math.max(Math.abs(tx), Math.abs(ty));
+
+  const cx = 145;
+  const cy = 145;
+  const sc = 18;
+  const px = cx + tx * sc;
+  const py = cy - ty * sc;
+
+  const meta = {
+    l1: {
+      badge: `‖x‖₁ = ${l1.toFixed(1)}`,
+      role: '出租车 / 网格机器人',
+      desc: '只能横着或竖着走街区，不能斜穿大楼！距离 = |x| + |y|，单位球是一颗菱形。',
+    },
+    l2: {
+      badge: `‖x‖₂ = ${l2.toFixed(2)}`,
+      role: '无人机直线飞行（本课主力）',
+      desc: '两点之间拉一根绷直的绳子！距离 = √(x² + y²)，单位球是完美圆形，也是唯一由点积诱导的范数。',
+    },
+    linf: {
+      badge: `‖x‖∞ = ${linf.toFixed(1)}`,
+      role: '双轴独立电机 / 国际象棋王',
+      desc: 'X、Y 两个电机同时满速走，谁耗时更长就听谁的！距离 = max(|x|, |y|)，单位球是正方形。',
+    },
+  }[normType];
+
+  return (
+    <Breakout title="互动尺子 · 同一个目标点 (x, y)，L₁、L₂、L∞ 量出三种完全不同的距离">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Tabs<'l1' | 'l2' | 'linf'>
+            aria-label="选择范数尺子"
+            size="sm"
+            value={normType}
+            onValueChange={setNormType}
+            options={[
+              { value: 'l1', label: 'L₁ 出租车' },
+              { value: 'l2', label: 'L₂ 无人机 (主力)' },
+              { value: 'linf', label: 'L∞ 双电机' },
+            ]}
+          />
+          <StatusBadge variant="accent" className="font-mono text-xs tabular-nums">
+            {meta.badge}
+          </StatusBadge>
+        </div>
+
+        <div className="grid items-center gap-6 md:grid-cols-[295px_1fr]">
+          <div className="flex flex-col gap-3.5 rounded-2xl bg-(--qi-wash) p-4 ring-1 ring-inset ring-border">
+            <Slider
+              label={`目标横向 x = ${tx}`}
+              min={-5}
+              max={5}
+              step={1}
+              size="sm"
+              showValue={false}
+              value={tx}
+              onChange={(v) => setTx(Math.round(v))}
+            />
+            <Slider
+              label={`目标纵向 y = ${ty}`}
+              min={-5}
+              max={5}
+              step={1}
+              size="sm"
+              showValue={false}
+              value={ty}
+              onChange={(v) => setTy(Math.round(v))}
+            />
+
+            <div className="grid grid-cols-3 gap-2 font-mono text-[11px] tabular-nums">
+              <div
+                className={`rounded-xl px-2.5 py-2 text-center ring-1 ring-inset ${
+                  normType === 'l1' ? 'bg-card font-semibold text-foreground ring-foreground/30' : 'bg-card/50 text-muted-foreground ring-border'
+                }`}
+              >
+                <div>L₁</div>
+                <div className="mt-0.5 text-xs">{l1.toFixed(1)}</div>
+              </div>
+              <div
+                className={`rounded-xl px-2.5 py-2 text-center ring-1 ring-inset ${
+                  normType === 'l2' ? 'bg-card font-semibold text-foreground ring-foreground/30' : 'bg-card/50 text-muted-foreground ring-border'
+                }`}
+              >
+                <div>L₂</div>
+                <div className="mt-0.5 text-xs">{l2.toFixed(2)}</div>
+              </div>
+              <div
+                className={`rounded-xl px-2.5 py-2 text-center ring-1 ring-inset ${
+                  normType === 'linf' ? 'bg-card font-semibold text-foreground ring-foreground/30' : 'bg-card/50 text-muted-foreground ring-border'
+                }`}
+              >
+                <div>L∞</div>
+                <div className="mt-0.5 text-xs">{linf.toFixed(1)}</div>
+              </div>
+            </div>
+
+            <p className="text-small leading-[1.65] text-(--qi-ink-2)">
+              <strong className="text-foreground">{meta.role}：</strong>
+              {meta.desc}
+            </p>
+          </div>
+
+          <div className="flex flex-col items-center rounded-2xl bg-(--qi-wash)/60 p-3">
+            <svg viewBox="0 0 290 290" className="h-auto w-full max-w-[270px]" role="img" aria-label="三种范数路径与等距边界对比">
+              {/* Grid */}
+              {[-5, -4, -3, -2, -1, 1, 2, 3, 4, 5].map((k) => (
+                <React.Fragment key={k}>
+                  <line x1={cx + k * sc} y1={20} x2={cx + k * sc} y2={270} stroke="var(--qi-line)" strokeWidth="0.9" />
+                  <line x1={20} y1={cy - k * sc} x2={270} y2={cy - k * sc} stroke="var(--qi-line)" strokeWidth="0.9" />
+                </React.Fragment>
+              ))}
+              <line x1={20} y1={cy} x2={270} y2={cy} stroke="var(--qi-line-strong)" strokeWidth="1.4" />
+              <line x1={cx} y1={20} x2={cx} y2={270} stroke="var(--qi-line-strong)" strokeWidth="1.4" />
+
+              {/* Unit ball (radius = 2 units visually scaled for clarity, labeled R = current norm!) */}
+              {normType === 'l1' && l1 > 0 && (
+                <polygon
+                  points={`${cx},${cy - l1 * sc} ${cx + l1 * sc},${cy} ${cx},${cy + l1 * sc} ${cx - l1 * sc},${cy}`}
+                  fill="var(--qi-k-chat)"
+                  fillOpacity="0.08"
+                  stroke="var(--qi-k-chat)"
+                  strokeOpacity="0.45"
+                  strokeDasharray="4 3"
+                />
+              )}
+              {normType === 'l2' && l2 > 0 && (
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={l2 * sc}
+                  fill="var(--qi-k-chat)"
+                  fillOpacity="0.08"
+                  stroke="var(--qi-k-chat)"
+                  strokeOpacity="0.45"
+                  strokeDasharray="4 3"
+                />
+              )}
+              {normType === 'linf' && linf > 0 && (
+                <rect
+                  x={cx - linf * sc}
+                  y={cy - linf * sc}
+                  width={linf * 2 * sc}
+                  height={linf * 2 * sc}
+                  fill="var(--qi-k-chat)"
+                  fillOpacity="0.08"
+                  stroke="var(--qi-k-chat)"
+                  strokeOpacity="0.45"
+                  strokeDasharray="4 3"
+                />
+              )}
+
+              {/* Path */}
+              {normType === 'l1' && (
+                <polyline
+                  points={`${cx},${cy} ${px},${cy} ${px},${py}`}
+                  fill="none"
+                  stroke="var(--qi-k-chat)"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+              )}
+              {normType === 'l2' && (
+                <line
+                  x1={cx}
+                  y1={cy}
+                  x2={px}
+                  y2={py}
+                  stroke="var(--qi-k-chat)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              )}
+              {normType === 'linf' && (
+                <>
+                  <line x1={cx} y1={cy} x2={px} y2={cy} stroke={Math.abs(tx) >= Math.abs(ty) ? 'var(--qi-k-chat)' : 'var(--qi-ink-4)'} strokeWidth={Math.abs(tx) >= Math.abs(ty) ? 3.2 : 1.8} strokeDasharray={Math.abs(tx) >= Math.abs(ty) ? undefined : '3 3'} />
+                  <line x1={cx} y1={cy} x2={cx} y2={py} stroke={Math.abs(ty) > Math.abs(tx) ? 'var(--qi-k-chat)' : 'var(--qi-ink-4)'} strokeWidth={Math.abs(ty) > Math.abs(tx) ? 3.2 : 1.8} strokeDasharray={Math.abs(ty) > Math.abs(tx) ? undefined : '3 3'} />
+                </>
+              )}
+
+              <circle cx={cx} cy={cy} r={3.5} fill="var(--qi-ink)" />
+              <circle cx={px} cy={py} r={5.5} fill="var(--qi-ink)" />
+              <text x={px + 8} y={py - 6} fontSize="11" fontWeight="600" fontFamily="var(--qi-font-mono)" fill="var(--qi-ink)">
+                ({tx}, {ty})
+              </text>
+            </svg>
+            <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+              虚线框 = 当前范数等距圈（菱形 / 圆形 / 正方形）
+            </p>
+          </div>
+        </div>
+      </div>
+    </Breakout>
+  );
+}
+
 /**
  * Interactive Orthogonal Projection & Gram-Schmidt Visualizer (Chapter 3)
  */

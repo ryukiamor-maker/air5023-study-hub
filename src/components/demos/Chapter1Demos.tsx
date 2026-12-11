@@ -1,9 +1,11 @@
 import * as React from 'react';
+import { Button } from '@/registry/qi/ui/button';
 import { Slider } from '@/registry/qi/ui/slider';
 import { Tabs } from '@/registry/qi/ui/tabs';
 import { StatusBadge } from '@/registry/qi/ui/badge';
+import { CircleAlert, CircleCheck } from '@/registry/qi/lib/icons';
 import { M } from '@/src/components/Math';
-import { Breakout } from '@/src/components/BlogPrimitives';
+import { Breakout, useChapterQuest } from '@/src/components/BlogPrimitives';
 
 /**
  * Interactive L-Shaped Odd Number Tiling for Lecture 1 Induction Example:
@@ -244,6 +246,184 @@ export function LogicTruthTableDemo() {
             </tbody>
           </table>
         </div>
+      </div>
+    </Breakout>
+  );
+}
+
+type ProofMethodId = 'direct' | 'cases' | 'contrapositive' | 'induction' | 'contradiction';
+
+const PROOF_WEAPONS: { id: ProofMethodId; label: string; tag: string }[] = [
+  { id: 'direct', label: '直接证明', tag: 'p ⇒ q' },
+  { id: 'cases', label: '穷举分类', tag: 'Case 1..k' },
+  { id: 'contrapositive', label: '逆否命题', tag: '∼q ⇒ ∼p' },
+  { id: 'induction', label: '数学归纳法', tag: 'n → n+1' },
+  { id: 'contradiction', label: '反证法', tag: '假设 ∼p' },
+];
+
+const PROOF_DRILLS: {
+  id: string;
+  prompt: string;
+  clue: string;
+  answer: ProofMethodId;
+  why: string;
+}[] = [
+  {
+    id: 'd1',
+    prompt: '证明：对所有正整数 n ≥ 1，都有 1 + 2 + … + n = n(n+1)/2。',
+    clue: '暗号：「for all n ≥ 1」+ 求和公式',
+    answer: 'induction',
+    why: '看到「对所有正整数 n ≥ 1」的等式，第一时间掏出数学归纳法：推倒 n=1，再用 P(k) 推 P(k+1)。',
+  },
+  {
+    id: 'd2',
+    prompt: '证明：不存在最大的素数（质数有无穷多个）。',
+    clue: '暗号：「不存在 / 无穷多 / 无理数」',
+    answer: 'contradiction',
+    why: '否定性结论（不存在、唯一、无理数）正面很难下手，直接反证法：先假设素数只有有限个，构造它们的乘积加 1 引爆矛盾！',
+  },
+  {
+    id: 'd3',
+    prompt: '证明：若整数 3n + 2 是奇数，则 n 是奇数。',
+    clue: '暗号：前面复杂（3n+2），后面干净（n）',
+    answer: 'contrapositive',
+    why: '顺着解 3n+2 = 2k+1 会出现分数；改证逆否命题「若 n 为偶（n=2k），则 3n+2 = 6k+2 为偶」，两秒秒杀！',
+  },
+  {
+    id: 'd4',
+    prompt: '证明：任意整数 n 的平方 n² 除以 4，余数只能是 0 或 1。',
+    clue: '暗号：除以 2 或 3 的余数只有有限几种',
+    answer: 'cases',
+    why: '整数非偶即奇（n=2k 或 2k+1），正好切成 2 种互不漏掉的情况，分别平方就能穷举通关。',
+  },
+  {
+    id: 'd5',
+    prompt: '证明：两个偶数的乘积一定是 4 的倍数。',
+    clue: '暗号：定义干净，直接代入就能展开',
+    answer: 'direct',
+    why: '直接把两个偶数写成 2a 和 2b，一乘得到 4ab，连弯都不用拐，直接证明最快！',
+  },
+];
+
+/** 3-second Proof Method Weapon Selector Trainer for Chapter 1 */
+export function ProofSelectorDemo() {
+  const { markDone, isDone } = useChapterQuest('ch1-quest-proof-selector');
+  const [idx, setIdx] = React.useState(0);
+  const [picked, setPicked] = React.useState<ProofMethodId | null>(null);
+  const [solvedIds, setSolvedIds] = React.useState<Set<string>>(() => new Set());
+
+  const drill = PROOF_DRILLS[idx];
+  const isCorrect = picked === drill.answer;
+
+  const choose = (method: ProofMethodId) => {
+    setPicked(method);
+    if (method === drill.answer) {
+      setSolvedIds((prev) => {
+        const next = new Set(prev);
+        next.add(drill.id);
+        if (next.size >= 3) markDone();
+        return next;
+      });
+    }
+  };
+
+  const go = (nextIdx: number) => {
+    setIdx(nextIdx);
+    setPicked(null);
+  };
+
+  return (
+    <Breakout title="3 秒选招训练器 · 看到题干立刻掏出正确证明武器（答对 3 题即通关）">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {PROOF_DRILLS.map((item, i) => {
+              const cleared = solvedIds.has(item.id);
+              const active = i === idx;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => go(i)}
+                  className={`inline-flex h-7 items-center gap-1 rounded-full px-3 font-mono text-xs transition-colors ${
+                    active
+                      ? 'bg-foreground text-background font-semibold'
+                      : cleared
+                        ? 'bg-[color-mix(in_srgb,var(--qi-success)_12%,transparent)] text-foreground ring-1 ring-inset ring-[color-mix(in_srgb,var(--qi-success)_35%,transparent)]'
+                        : 'bg-(--qi-wash) text-muted-foreground ring-1 ring-inset ring-border hover:text-foreground'
+                  }`}
+                >
+                  <span>第 {i + 1} 题</span>
+                  {cleared && <CircleCheck className="size-3 text-(--qi-success)" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+
+          <StatusBadge variant={isDone ? 'accent' : 'outline'} className="font-mono text-[11px] tabular-nums">
+            {isDone ? `已通关 (${solvedIds.size}/5)` : `进度 ${solvedIds.size} / 3`}
+          </StatusBadge>
+        </div>
+
+        <div className="rounded-2xl bg-(--qi-wash) p-4 ring-1 ring-inset ring-border">
+          <div className="font-mono text-[11px] text-muted-foreground">考场模拟题干 #{idx + 1}</div>
+          <p className="mt-1.5 text-[15px] font-semibold text-foreground">{drill.prompt}</p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {PROOF_WEAPONS.map((w) => {
+            const selected = picked === w.id;
+            const right = selected && w.id === drill.answer;
+            const wrong = selected && w.id !== drill.answer;
+            return (
+              <Button
+                key={w.id}
+                size="sm"
+                material={selected ? 'tinted' : 'clear'}
+                pull={false}
+                onClick={() => choose(w.id)}
+                className={
+                  right
+                    ? 'bg-(--qi-success) text-white'
+                    : wrong
+                      ? 'bg-(--qi-danger-bg) text-(--qi-danger)'
+                      : undefined
+                }
+              >
+                <span>{w.label}</span>
+                <span className="font-mono text-[10.5px] opacity-70">{w.tag}</span>
+              </Button>
+            );
+          })}
+        </div>
+
+        {picked && (
+          <div
+            className={`flex items-start justify-between gap-3 rounded-xl px-4 py-3 text-small leading-[1.68] ring-1 ring-inset ${
+              isCorrect
+                ? 'bg-[color-mix(in_srgb,var(--qi-success)_10%,transparent)] text-foreground ring-[color-mix(in_srgb,var(--qi-success)_35%,transparent)]'
+                : 'bg-(--qi-danger-bg) text-foreground ring-(--qi-danger-border)'
+            }`}
+          >
+            <div className="flex items-start gap-2">
+              {isCorrect ? (
+                <CircleCheck className="mt-0.5 size-4 shrink-0 text-(--qi-success)" aria-hidden="true" />
+              ) : (
+                <CircleAlert className="mt-0.5 size-4 shrink-0 text-(--qi-danger)" aria-hidden="true" />
+              )}
+              <div>
+                <strong>{isCorrect ? '选招精准！' : '这把武器有点费劲 — '}</strong>
+                {isCorrect ? drill.why : `再看一眼${drill.clue}，换一把更顺手的武器试试！`}
+              </div>
+            </div>
+
+            {isCorrect && idx < PROOF_DRILLS.length - 1 && (
+              <Button size="sm" material="clear" pull={false} onClick={() => go(idx + 1)}>
+                下一题 →
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     </Breakout>
   );

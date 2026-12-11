@@ -2,8 +2,9 @@ import * as React from 'react';
 import { Slider } from '@/registry/qi/ui/slider';
 import { Tabs } from '@/registry/qi/ui/tabs';
 import { StatusBadge } from '@/registry/qi/ui/badge';
+import { CircleAlert, CircleCheck } from '@/registry/qi/lib/icons';
 import { M } from '@/src/components/Math';
-import { Breakout } from '@/src/components/BlogPrimitives';
+import { Breakout, useChapterQuest } from '@/src/components/BlogPrimitives';
 
 /**
  * Interactive 2D Mobile Robot Change-of-Basis Playground
@@ -480,6 +481,190 @@ export function EigenExplorerDemo() {
               黑箭 = 单位输入 v · 蓝箭 = 变换输出 Av（与 v 共线时变绿！）
             </p>
           </div>
+        </div>
+      </div>
+    </Breakout>
+  );
+}
+
+/** Interactive Assignment 1 Q1 Basis Picker: catch the linearly dependent imposter! */
+export function BasisPickerDemo() {
+  const { markDone, isDone } = useChapterQuest('ch2-quest-basis-picker');
+  const [selected, setSelected] = React.useState<Set<number>>(() => new Set([0, 1, 2]));
+
+  const vectors = [
+    { id: 0, name: 'L(u₁)', x: -2, y: -1, color: 'var(--qi-k-chat)' },
+    { id: 1, name: 'L(u₂)', x: 2, y: -1, color: 'var(--qi-k-mem)' },
+    { id: 2, name: 'L(u₃)', x: 0, y: -2, color: 'var(--qi-k-tools)' },
+  ];
+
+  const toggle = (id: number) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      if (next.size === 2) {
+        const arr = Array.from(next).map((i) => vectors[i]);
+        const det = arr[0].x * arr[1].y - arr[0].y * arr[1].x;
+        if (det !== 0) markDone();
+      }
+      return next;
+    });
+  };
+
+  const pickedList = vectors.filter((v) => selected.has(v.id));
+  const det =
+    pickedList.length === 2
+      ? pickedList[0].x * pickedList[1].y - pickedList[0].y * pickedList[1].x
+      : null;
+
+  let status: 'valid' | 'too-many' | 'too-few' = 'too-many';
+  if (pickedList.length === 2 && det !== 0) status = 'valid';
+  else if (pickedList.length < 2) status = 'too-few';
+
+  const cx = 175;
+  const cy = 62;
+  const sc = 56;
+  const pt = (x: number, y: number) => ({ sx: cx + x * sc, sy: cy - y * sc });
+
+  return (
+    <Breakout title="互动抓卧底 · Assignment 1 Q1：从 3 根输出向量里挑出一组 ℝ² 的合法基 G">
+      <div className="grid items-center gap-6 md:grid-cols-[310px_1fr]">
+        <div className="flex flex-col gap-3.5 rounded-2xl bg-(--qi-wash) p-4 ring-1 ring-inset ring-border">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-medium text-muted-foreground">
+              挑选放进基 G 的向量
+            </span>
+            <StatusBadge variant={isDone ? 'accent' : 'outline'} className="text-[11px]">
+              {status === 'valid' ? '合法基 ✓' : status === 'too-many' ? '线性相关 ✗' : '缺维度 ✗'}
+            </StatusBadge>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            {vectors.map((v) => {
+              const active = selected.has(v.id);
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggle(v.id)}
+                  className={`flex w-full items-center justify-between rounded-full px-4 py-2 text-xs transition-all duration-150 active:scale-[0.985] ${
+                    active
+                      ? 'bg-(--qi-accent) font-medium text-(--qi-on-accent) shade-1'
+                      : 'bg-card text-foreground ring-1 ring-inset ring-border hover:bg-(--qi-wash)'
+                  }`}
+                >
+                  <span className="font-mono">{v.name} = [{v.x}, {v.y}]ᵀ</span>
+                  <span className="text-[11px] opacity-80">{active ? '已选入 G' : '未选'}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            className={`flex items-start gap-2 rounded-xl px-3.5 py-2.5 text-small leading-[1.65] ring-1 ring-inset ${
+              status === 'valid'
+                ? 'bg-[color-mix(in_srgb,var(--qi-success)_10%,transparent)] text-foreground ring-[color-mix(in_srgb,var(--qi-success)_35%,transparent)]'
+                : 'bg-(--qi-danger-bg) text-foreground ring-(--qi-danger-border)'
+            }`}
+          >
+            {status === 'valid' ? (
+              <CircleCheck className="mt-0.5 size-4 shrink-0 text-(--qi-success)" aria-hidden="true" />
+            ) : (
+              <CircleAlert className="mt-0.5 size-4 shrink-0 text-(--qi-danger)" aria-hidden="true" />
+            )}
+            <div>
+              {status === 'too-many' && (
+                <>
+                  <strong>全塞进去会直接丢分！</strong>
+                  仔细看右图平行四边形：L(u₁) + L(u₂) 刚好等于 L(u₃) = [0, −2]ᵀ！在 2D 平面里 3 根向量必有一根多余，点击踢掉任意 1 根试试。
+                </>
+              )}
+              {status === 'too-few' && (
+                <>
+                  <strong>{pickedList.length === 0 ? '一根都没选！' : '只选 1 根撑不起整个平面！'}</strong>
+                  ℝ² 是 2 维空间，恰好需要 2 根不共线的向量。
+                </>
+              )}
+              {status === 'valid' && (
+                <>
+                  <strong>通关！合法 ℝ² 基：</strong>
+                  你挑出的 {pickedList[0].name} 与 {pickedList[1].name} 行列式{' '}
+                  <span className="font-mono font-semibold">det = {det} ≠ 0</span>
+                  ，既不共线又刚好 2 根，可以稳稳张成整个平面！
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center rounded-2xl bg-(--qi-wash)/60 p-3">
+          <svg viewBox="0 0 350 220" className="h-auto w-full max-w-[360px]" role="img" aria-label="A1 Q1 三根像向量共面关系图">
+            {/* Axes */}
+            <line x1={25} y1={cy} x2={325} y2={cy} stroke="var(--qi-line-strong)" strokeWidth="1.2" />
+            <line x1={cx} y1={18} x2={cx} y2={205} stroke="var(--qi-line-strong)" strokeWidth="1.2" />
+            <text x={315} y={cy - 6} fontSize="10.5" fontFamily="var(--qi-font-mono)" fill="var(--qi-muted)">x</text>
+            <text x={cx + 8} y={26} fontSize="10.5" fontFamily="var(--qi-font-mono)" fill="var(--qi-muted)">y</text>
+
+            {/* Parallelogram showing L(u1) + L(u2) = L(u3) when all 3 selected */}
+            {selected.size === 3 && (
+              <>
+                <polygon
+                  points={`${cx},${cy} ${pt(-2, -1).sx},${pt(-2, -1).sy} ${pt(0, -2).sx},${pt(0, -2).sy} ${pt(2, -1).sx},${pt(2, -1).sy}`}
+                  fill="var(--qi-danger)"
+                  fillOpacity="0.08"
+                  stroke="var(--qi-danger)"
+                  strokeOpacity="0.45"
+                  strokeDasharray="4 3"
+                />
+                <text x={cx} y={208} textAnchor="middle" fontSize="10.5" fontFamily="var(--qi-font-mono)" fill="var(--qi-danger)">
+                  平行四边形对角线：L(u₁) + L(u₂) = L(u₃)
+                </text>
+              </>
+            )}
+
+            {/* Span fill when exactly 2 valid vectors picked */}
+            {status === 'valid' && (
+              <polygon
+                points={`${cx},${cy} ${pt(pickedList[0].x, pickedList[0].y).sx},${pt(pickedList[0].x, pickedList[0].y).sy} ${pt(pickedList[0].x + pickedList[1].x, pickedList[0].y + pickedList[1].y).sx},${pt(pickedList[0].x + pickedList[1].x, pickedList[0].y + pickedList[1].y).sy} ${pt(pickedList[1].x, pickedList[1].y).sx},${pt(pickedList[1].x, pickedList[1].y).sy}`}
+                fill="var(--qi-success)"
+                fillOpacity="0.1"
+                stroke="var(--qi-success)"
+                strokeOpacity="0.4"
+                strokeDasharray="3 3"
+              />
+            )}
+
+            {vectors.map((v) => {
+              const active = selected.has(v.id);
+              const tip = pt(v.x, v.y);
+              return (
+                <g key={v.id} opacity={active ? 1 : 0.22}>
+                  <line
+                    x1={cx}
+                    y1={cy}
+                    x2={tip.sx}
+                    y2={tip.sy}
+                    stroke={v.color}
+                    strokeWidth={active ? 3.2 : 1.8}
+                    strokeLinecap="round"
+                  />
+                  <circle cx={tip.sx} cy={tip.sy} r={active ? 5 : 3.5} fill={v.color} />
+                  <text
+                    x={tip.sx + (v.x < 0 ? -48 : v.x > 0 ? 8 : 10)}
+                    y={tip.sy + (v.x === 0 ? 15 : 4)}
+                    fontSize="11"
+                    fontWeight="600"
+                    fontFamily="var(--qi-font-mono)"
+                    fill={v.color}
+                  >
+                    {v.name}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
         </div>
       </div>
     </Breakout>

@@ -159,6 +159,12 @@ export function StudyProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   React.useEffect(() => {
+    const inset = document.querySelector('[data-slot="sidebar-inset"]');
+    if (inset) inset.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    else window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [route]);
+
+  React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
