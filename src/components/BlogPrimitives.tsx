@@ -624,6 +624,80 @@ export function ConceptCheck({
   );
 }
 
+/** Zero-foundation prerequisite refresher placed inline BEFORE any concept that depends on it */
+export function PrereqBox({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="qi-blog-prose">
+      <div className="flex flex-col gap-3 rounded-2xl bg-(--qi-wash) px-5 py-4 ring-1 ring-inset ring-border">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+            <BookOpen className="size-4 text-muted-foreground" aria-hidden="true" />
+            <span>{title}</span>
+          </div>
+          <StatusBadge variant="outline" className="text-[11px]">
+            前置补课
+          </StatusBadge>
+        </div>
+        <div className="flex flex-col gap-2.5 text-body leading-[1.78] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Framed textbook visual illustration (safe white plate in dark mode + clear Chinese explanation) */
+export function VisualFigure({
+  src,
+  alt,
+  title,
+  caption,
+  maxWidth = 420,
+  photo = false,
+}: {
+  src: string;
+  alt: string;
+  title: string;
+  caption: React.ReactNode;
+  maxWidth?: number;
+  photo?: boolean;
+}) {
+  const resolvedSrc = src.startsWith('http')
+    ? src
+    : `${import.meta.env.BASE_URL}${src.replace(/^\/+/, '')}`;
+
+  return (
+    <figure className="qi-blog-prose my-1">
+      <div className="flex flex-col gap-3.5 rounded-2xl bg-card p-5 shade-2">
+        <div className="text-small font-semibold text-foreground">{title}</div>
+        <div
+          className={cn(
+            'flex items-center justify-center overflow-hidden rounded-xl ring-1 ring-inset',
+            photo ? 'bg-(--qi-wash) p-2 ring-border' : 'bg-white p-4 ring-black/8',
+          )}
+        >
+          <img
+            src={resolvedSrc}
+            alt={alt}
+            loading="lazy"
+            style={{ maxWidth }}
+            className="h-auto w-full rounded-lg object-contain"
+          />
+        </div>
+        <figcaption className="text-small leading-[1.74] text-(--qi-ink-2) [&_strong]:font-semibold [&_strong]:text-foreground">
+          {caption}
+        </figcaption>
+      </div>
+    </figure>
+  );
+}
+
 /** Optional reference videos placed quietly at the end of a chapter */
 export function ReferenceVideos({ codes }: { codes: string[] }) {
   return (
