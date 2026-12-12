@@ -84,6 +84,20 @@ const NAV_BY_SPACE: Record<WorkspaceSpace, { group: string; items: NavEntry[] }[
       ],
     },
   ],
+  hw: [
+    {
+      group: '总览',
+      items: [{ id: 'hw-index', label: '作业 13 题总览', group: '总览' }],
+    },
+    {
+      group: '逐题零基础精解',
+      items: [
+        { id: 'hw-1', label: 'Assignment 1 · Q1–Q5', group: '逐题零基础精解', badge: '5 题' },
+        { id: 'hw-2', label: 'Assignment 2 · Q1–Q3', group: '逐题零基础精解', badge: '3 题' },
+        { id: 'hw-3', label: 'Assignment 3 · Q1–Q5', group: '逐题零基础精解', badge: '5 题' },
+      ],
+    },
+  ],
   plan: [
     {
       group: '作战全局',
@@ -123,6 +137,10 @@ const ROUTE_META: Record<RouteId, { spaceLabel: string; group: string; title: st
   'blog-ch8': { spaceLabel: '精讲博客', group: 'Lecture 8', title: '第 8 章 · 机器人控制、PID、计算力矩与 Lyapunov' },
   'blog-ch9': { spaceLabel: '精讲博客', group: 'Lecture 9', title: '第 9 章 · 可观测性、Luenberger 观测器与分离原理' },
   'blog-ch10': { spaceLabel: '精讲博客', group: 'Lecture 10', title: '第 10 章 · 全维观测器、贝叶斯高斯融合与随机估计' },
+  'hw-index': { spaceLabel: '作业精解', group: 'HW1–HW3', title: '作业逐题零基础精解总览' },
+  'hw-1': { spaceLabel: '作业精解', group: 'Assignment 1', title: 'Assignment 1 · Q1–Q5 零基础精解' },
+  'hw-2': { spaceLabel: '作业精解', group: 'Assignment 2', title: 'Assignment 2 · Q1–Q3 零基础精解' },
+  'hw-3': { spaceLabel: '作业精解', group: 'Assignment 3', title: 'Assignment 3 · Q1–Q5 零基础精解' },
   'plan-overview': { spaceLabel: '五天计划', group: '作战全局', title: '五天零基础作战地图' },
   'plan-day1': { spaceLabel: '五天计划', group: 'Day 1', title: 'Day 1 · 证明与线代' },
   'plan-day2': { spaceLabel: '五天计划', group: 'Day 2', title: 'Day 2 · 矩阵分解与位姿' },
@@ -185,6 +203,7 @@ function SidebarInner() {
             }}
             options={[
               { value: 'blog', label: '博客' },
+              { value: 'hw', label: '作业' },
               { value: 'plan', label: '计划' },
               { value: 'vault', label: '资料' },
             ]}
@@ -234,6 +253,14 @@ function SidebarInner() {
                   <SidebarMenuButton onClick={() => handleNav('blog-ch1')}>
                     <BookOpen className="size-4 text-muted-foreground" />
                     <span className="truncate">进入零基础精讲博客</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
+              {space !== 'hw' && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton onClick={() => handleNav('hw-index')}>
+                    <FileText className="size-4 text-muted-foreground" />
+                    <span className="truncate">进入作业逐题精解</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}

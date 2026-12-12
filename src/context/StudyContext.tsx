@@ -3,7 +3,7 @@ import { ALL_VIDEOS, VIDEO_BY_CODE, VIDEO_BY_ID, type LocalVideo } from '@/src/d
 import { DAY_PLANS } from '@/src/data/studyPlanData';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
-export type WorkspaceSpace = 'blog' | 'plan' | 'vault';
+export type WorkspaceSpace = 'blog' | 'hw' | 'plan' | 'vault';
 
 export type RouteId =
   | 'blog-index'
@@ -17,6 +17,10 @@ export type RouteId =
   | 'blog-ch8'
   | 'blog-ch9'
   | 'blog-ch10'
+  | 'hw-index'
+  | 'hw-1'
+  | 'hw-2'
+  | 'hw-3'
   | 'plan-overview'
   | 'plan-day1'
   | 'plan-day2'
@@ -30,12 +34,14 @@ export type RouteId =
 
 export function spaceOfRoute(route: RouteId): WorkspaceSpace {
   if (route.startsWith('blog-')) return 'blog';
+  if (route.startsWith('hw-')) return 'hw';
   if (route.startsWith('plan-')) return 'plan';
   return 'vault';
 }
 
 export const SPACE_DEFAULT_ROUTE: Record<WorkspaceSpace, RouteId> = {
   blog: 'blog-index',
+  hw: 'hw-index',
   plan: 'plan-overview',
   vault: 'vault-playbook',
 };
@@ -52,6 +58,10 @@ const VALID_ROUTES = new Set<RouteId>([
   'blog-ch8',
   'blog-ch9',
   'blog-ch10',
+  'hw-index',
+  'hw-1',
+  'hw-2',
+  'hw-3',
   'plan-overview',
   'plan-day1',
   'plan-day2',

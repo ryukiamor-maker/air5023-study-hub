@@ -7,6 +7,17 @@ import { Chapter2Blog } from '@/src/pages/blog/Chapter2Blog';
 import { Chapter3Blog } from '@/src/pages/blog/Chapter3Blog';
 import { PlanDayPage, PlanOverviewPage } from '@/src/pages/StudyPlanPages';
 import { VaultCatalogPage, VaultCheatSheetPage, VaultPdfsPage, VaultPlaybookPage } from '@/src/pages/VaultPages';
+import { HomeworkIndexPage } from '@/src/pages/homework/HomeworkIndexPage';
+
+const Homework1Page = React.lazy(() =>
+  import('@/src/pages/homework/Homework1Page').then((m) => ({ default: m.Homework1Page })),
+);
+const Homework2Page = React.lazy(() =>
+  import('@/src/pages/homework/Homework2Page').then((m) => ({ default: m.Homework2Page })),
+);
+const Homework3Page = React.lazy(() =>
+  import('@/src/pages/homework/Homework3Page').then((m) => ({ default: m.Homework3Page })),
+);
 
 const Chapter4Blog = React.lazy(() =>
   import('@/src/pages/blog/Chapter4Blog').then((m) => ({ default: m.Chapter4Blog })),
@@ -65,6 +76,14 @@ function ActivePage() {
       return <Chapter9Blog />;
     case 'blog-ch10':
       return <Chapter10Blog />;
+    case 'hw-index':
+      return <HomeworkIndexPage />;
+    case 'hw-1':
+      return <Homework1Page />;
+    case 'hw-2':
+      return <Homework2Page />;
+    case 'hw-3':
+      return <Homework3Page />;
     case 'plan-overview':
       return <PlanOverviewPage />;
     case 'plan-day1':

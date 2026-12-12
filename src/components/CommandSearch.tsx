@@ -87,6 +87,24 @@ export function CommandSearch() {
 
     const blogItems: SearchItem[] = [
       {
+        value: 'hw:1',
+        label: 'Assignment 1 · Q1–Q5 零基础抽丝剥茧精解',
+        description: '换基矩阵、正交投影、标准正交基、2D 旋转换基与最小二乘、40 分 SVD 与谱分解',
+        keywords: ['hw1', 'assignment 1', '作业1', 'q1', 'q2', 'q3', 'q4', 'q5', 'svd', '最小二乘', '换基', '投影'],
+      },
+      {
+        value: 'hw:2',
+        label: 'Assignment 2 · Q1–Q3 零基础抽丝剥茧精解',
+        description: 'D-H 存在唯一性证明、50 分 2R 雅可比/伪逆/奇异点、1-DOF 牛顿-欧拉与拉格朗日动力学',
+        keywords: ['hw2', 'assignment 2', '作业2', 'dh', 'd-h', '雅可比', 'jacobian', '奇异点', '伪逆', '动力学', '拉格朗日', '牛顿欧拉'],
+      },
+      {
+        value: 'hw:3',
+        label: 'Assignment 3 · Q1–Q5 零基础抽丝剥茧精解',
+        description: '直流电机建模与极点配置（已纠错）、能控能观、二次型 Sylvester、Lyapunov 与 LaSalle、高斯二阶矩',
+        keywords: ['hw3', 'assignment 3', '作业3', '直流电机', '极点配置', '能控', '能观', '二次型', 'sylvester', 'lyapunov', 'lasalle', '高斯'],
+      },
+      {
         value: 'vault:playbook',
         label: '开卷实战剧本 PDF（HW1-HW3 全题型 + Casio fx-991CN X）',
         description: '8 页 A4 紧凑开卷手册：英文关键词雷达、13 类题型模板、英文证明照抄与已纠错解答',
@@ -103,6 +121,9 @@ export function CommandSearch() {
         };
       }),
     ];
+    map.set('hw:1', { kind: 'route', route: 'hw-1' });
+    map.set('hw:2', { kind: 'route', route: 'hw-2' });
+    map.set('hw:3', { kind: 'route', route: 'hw-3' });
     map.set('vault:playbook', { kind: 'route', route: 'vault-playbook' });
 
     const videoItems: SearchItem[] = ALL_VIDEOS.map((v) => {
