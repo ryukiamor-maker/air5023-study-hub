@@ -25,13 +25,13 @@ const HOMEWORK_SETS: HomeworkSetMeta[] = [
     num: 'HW1',
     label: 'Assignment 1 · 100 pts',
     title: '线性代数核心与奇异值分解（SVD）',
-    summary: '围绕向量空间、换基矩阵、正交投影、标准正交基、最小二乘与 40 分 SVD 压轴题，从最基础的矩阵乘法与点积讲起。',
+    summary: '15 个小问，先讲概念再跟着原题计算。含中英题干、坐标旋转演示、fx-999CN CW II 按键和逐题复盘。',
     questions: [
-      { code: 'Q1', pts: '10pt', title: '线性映射与换基矩阵', focus: '像向量、线性无关判别、V⁻¹[g₁ g₂]' },
+      { code: 'Q1', pts: '10pt', title: '线性映射与换基矩阵', focus: '为什么只选两根？用 F 表示 G，按列填结果' },
       { code: 'Q2', pts: '15pt', title: '向量正交、投影与单位化', focus: 'u·v = 0、正交投影公式、模长单位化' },
       { code: 'Q3', pts: '15pt', title: '标准正交基与正交矩阵', focus: '6 项正交验证、免求逆展开、Q⁻¹ = Qᵀ' },
-      { code: 'Q4', pts: '20pt', title: '2D 机器人旋转与最小二乘', focus: '旋转阵 P(θ) 推导、正规方程 (WᵀW)⁻¹Wᵀr' },
-      { code: 'Q5', pts: '40pt', title: 'SVD、谱分解与机器人应用', focus: 'AᵀA 特征对、uᵢ = Avᵢ/σᵢ 神技、谱分解对比与 5 大应用' },
+      { code: 'Q4', pts: '20pt', title: '2D 机器人旋转与最小二乘', focus: '转动坐标轴，分清方向，再按行解两次方程组' },
+      { code: 'Q5', pts: '40pt', title: 'SVD、谱分解与机器人应用', focus: '特征对、两种 SVD、谱分解对比与 5 个应用' },
     ],
   },
   {
@@ -124,7 +124,10 @@ export function HomeworkIndexPage() {
                 <button
                   key={`${hw.num}-${q.code}`}
                   type="button"
-                  onClick={() => navigate(hw.route)}
+                  onClick={() => {
+                    if (hw.route === 'hw-1') window.location.hash = `#/hw-1?q=${q.code.toLowerCase()}`;
+                    else navigate(hw.route);
+                  }}
                   className="group flex flex-col gap-1 rounded-xl bg-(--qi-wash) px-3.5 py-3 text-left ring-1 ring-inset ring-border transition-colors hover:bg-(--qi-wash-strong)"
                 >
                   <div className="flex items-baseline justify-between gap-2">

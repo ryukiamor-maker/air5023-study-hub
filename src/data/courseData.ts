@@ -1410,8 +1410,8 @@ export const COURSE_PDFS: LocalPdf[] = [
     "id": "Assignment 1",
     "title": "Assignment 1 (Q1–Q5)",
     "category": "Assignment",
-    "relPath": "Assignment/Assignment 1.pdf",
-    "url": "/course-media/Assignment/Assignment%201.pdf"
+    "relPath": "Assignment/HW1.pdf",
+    "url": "/course-media/Assignment/HW1.pdf"
   }
 ];
 

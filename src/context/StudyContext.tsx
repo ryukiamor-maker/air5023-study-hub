@@ -76,7 +76,7 @@ const VALID_ROUTES = new Set<RouteId>([
 
 function readHashRoute(): RouteId {
   if (typeof window === 'undefined') return 'blog-index';
-  const raw = window.location.hash.replace(/^#\/?/, '') as RouteId;
+  const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0] as RouteId;
   return VALID_ROUTES.has(raw) ? raw : 'blog-index';
 }
 

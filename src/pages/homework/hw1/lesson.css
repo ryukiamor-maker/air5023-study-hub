@@ -1,0 +1,67 @@
+.hw1 [id^='hw1-'] {
+  scroll-margin-top: 122px;
+}
+.hw1 [tabindex='-1']:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--border);
+  outline-offset: 3px;
+}
+.hw1 > section,
+.hw1 .qi-blog-prose,
+.hw1 .qi-math-block {
+  min-width: 0;
+}
+.hw1-part + .hw1-part {
+  margin-top: 1.25rem;
+}
+.hw1-part + .hw1-part > div:first-child {
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border);
+}
+.hw1 [lang='en'] {
+  overflow-wrap: anywhere;
+  line-height: 1.72;
+}
+.hw1 .qi-blog-prose figure:has(.qi-math-block) {
+  margin-block: 0.125rem;
+  padding: 0.8rem 1rem;
+}
+.hw1 .qi-blog-prose .qi-blog-prose figure:has(.qi-math-block) {
+  padding-inline: 0.35rem;
+}
+.hw1 kbd {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 0 0.36em;
+  font: 500 0.9em/1.55 var(--qi-font-mono);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.hw1 label:focus-within {
+  outline: 2px solid var(--qi-ink);
+}
+.hw1 dialog {
+  margin: auto;
+}
+@container (max-width: 440px) {
+  .hw1 .qi-blog-h2-line {
+    gap: 8px;
+    font-size: 18px;
+  }
+  .hw1 .qi-blog-h2-line::after {
+    display: none;
+  }
+  .hw1 .qi-blog-prose figure:has(.qi-math-block) {
+    padding-inline: 0.5rem;
+  }
+  .hw1 .qi-math-block {
+    font-size: 14px;
+  }
+  .hw1 td,
+  .hw1 th {
+    padding-inline: 0.4rem;
+  }
+  .hw1 .qi-math-inline {
+    overflow-wrap: normal;
+  }
+}

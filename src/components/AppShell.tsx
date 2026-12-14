@@ -406,7 +406,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SidebarTrigger label="切换侧边栏 (⌘B)" />
 
             {/* All controls strictly sm (32px) with >= 8px gap */}
-            <div className="ml-auto flex shrink-0 items-center gap-2">
+            <div className="ml-auto flex shrink-0 items-center gap-2 max-[380px]:[&_button]:px-2">
               <Button
                 size="sm"
                 material="clear"
@@ -418,7 +418,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <History className="size-4" aria-hidden="true" />
                 <span className="hidden text-xs xl:inline">记录</span>
                 {totalRecords > 0 && (
-                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums max-[380px]:sr-only">
                     {totalRecords}
                   </span>
                 )}

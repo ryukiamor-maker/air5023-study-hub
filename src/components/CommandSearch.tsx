@@ -88,9 +88,9 @@ export function CommandSearch() {
     const blogItems: SearchItem[] = [
       {
         value: 'hw:1',
-        label: 'Assignment 1 · Q1–Q5 零基础抽丝剥茧精解',
+        label: 'Assignment 1 · Q1–Q5 零基础精解 · 15 小问',
         description: '换基矩阵、正交投影、标准正交基、2D 旋转换基与最小二乘、40 分 SVD 与谱分解',
-        keywords: ['hw1', 'assignment 1', '作业1', 'q1', 'q2', 'q3', 'q4', 'q5', 'svd', '最小二乘', '换基', '投影'],
+        keywords: ['hw1', 'assignment 1', '作业1', 'q1', 'q2', 'q3', 'q4', 'q5', 'svd', '最小二乘', '换基', '投影', 'basis', 'orthonormal', 'projection', 'least squares', 'eigenvalues', '计算器', 'casio'],
       },
       {
         value: 'hw:2',
